@@ -96,3 +96,12 @@ ${localConfig(file, dir, port, other)}
     });
   });
 }
+
+// INFO: every request waiting for a source holds a PHP worker – production caps them per address before PHP
+for (const file of ['nginx.ploi.conf.example', 'nginx.conf.example']) {
+  it(`${file} limits API connections per address`, () => {
+    const conf = readFileSync(join(ROOT, file), 'utf8');
+    assert.match(conf, /^limit_conn_zone \$binary_remote_addr zone=news_reader_api:\d+m;$/m);
+    assert.match(conf, /location = \/api\/index\.php \{[^}]*limit_conn news_reader_api \d+;/);
+  });
+}
