@@ -52,6 +52,7 @@ function nr_collect_key(array $source): string
 function nr_collect_read(string $url): array
 {
     $rec = nr_cache_read($url, 'src');
+    if (isset($rec['data']['error'])) return [$url, $rec];
     $source = $rec['data']['source'] ?? null;
     $key = is_string($rec['data']['key'] ?? null) && is_array($source) ? $rec['data']['key'] : $url;
     $cached = nr_cache_read($key);
@@ -68,11 +69,10 @@ function nr_collect_write(string $url, array $data): void
     nr_cache_write($url, ['key' => $key, 'source' => $data['source']], 'src');
 }
 
-// INFO: an error belongs to the requested URL – its record goes, so the error is what the next request finds
+// INFO: an error belongs to the requested URL – it replaces that URL's record, never an entry other URLs share
 function nr_collect_write_error(string $url, array $error, int $ttl): void
 {
-    @unlink(nr_cache_path($url, 'json', 'src'));
-    nr_cache_write($url, ['error' => $error, 'ttl' => $ttl]);
+    nr_cache_write($url, ['error' => $error, 'ttl' => $ttl], 'src');
 }
 
 // INFO: per-URL lock so that concurrent requests do not hit the source in parallel. Waits at most $wait

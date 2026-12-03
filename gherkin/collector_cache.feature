@@ -26,6 +26,7 @@ Feature: Sources are fetched once and shared by everyone who follows them
   Scenario: Errors are cached per requested address
     Then "NO_FEED_DETECTED", "PLATFORM_NO_FEED" and 401/403 answers are cached for 1 hour
     And temporary upstream failures for 2 minutes
+    And an error never replaces the copy that other addresses of the same source share
 
   Scenario: Only one request fetches a source at a time
     Given another request is fetching the same source

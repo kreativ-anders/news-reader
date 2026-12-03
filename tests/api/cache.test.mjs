@@ -46,6 +46,36 @@ describe('cached errors', () => {
   });
 });
 
+describe('errors per requested address', () => {
+  it('a failed direct request does not replace the entry other addresses share', async () => {
+    const feed = s.fx.url + '/server-error';
+    const page = s.fx.url + '/shares-this-feed';
+    const now = Math.floor(Date.now() / 1000);
+    writeFileSync(cacheFile(page, 'src'), JSON.stringify({
+      key: feed,
+      source: { inputUrl: page, url: page, feedUrl: feed, type: 'rss', strategy: 'discovered', title: 'Page' },
+      cachedAt: now,
+      schema: SCHEMA,
+    }));
+    writeFileSync(cacheFile(feed), JSON.stringify({
+      entries: [{ id: 'e1', url: feed + '#1', title: 'Shared entry' }],
+      meta: { fetchedAt: new Date().toISOString() },
+      cachedAt: now,
+      schema: SCHEMA,
+    }));
+
+    assertError(await s.collect(feed), 422, 'UPSTREAM_HTTP_ERROR');
+    const again = await s.collect(feed);
+    assertError(again, 422, 'UPSTREAM_HTTP_ERROR');
+    assert.equal(again.header('x-collector-cache'), 'HIT', 'the error is cached for the requested address');
+
+    const shared = await s.collect(page);
+    assert.equal(shared.status, 200, shared.text.slice(0, 300));
+    assert.equal(shared.header('x-collector-cache'), 'HIT');
+    assert.equal(shared.json.entries[0].title, 'Shared entry');
+  });
+});
+
 describe('one entry per source', () => {
   it('addresses that lead to the same feed share its entry, each with its own source', async () => {
     const feedUrl = s.fx.url + '/feeds/rss.xml';
