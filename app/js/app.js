@@ -1209,7 +1209,12 @@ async function deviceAction(act, id) {
   }
   if (act !== 'remove') return;
   const keyless = (await sync.devices()).filter((x) => x.id !== id && (!x.data.pub || x.pubChanged)).length;
-  const body = `<p>${t('devices.remove_body', { name: esc(d.data.name) })}</p>${keyless ? `<p>${t('devices.keyless', { n: keyless })}</p>` : ''}`;
+  // INFO: every device that gets the new key is named, so one the user does not know stands out before it gets it
+  const own = await db.kvGet('deviceId');
+  const holders = (await sync.keyHolders([id])).filter((x) => x.id !== own).map((x) => `<strong>${esc(x.data.name || '?')}</strong>`);
+  const body = `<p>${t('devices.remove_body', { name: esc(d.data.name) })}</p>`
+    + (holders.length ? `<p>${t('devices.remove_holders', { names: holders.join(', ') })}</p>` : '')
+    + (keyless ? `<p>${t('devices.keyless', { n: keyless })}</p>` : '');
   if (!await dialog({ title: t('devices.remove_title'), body, ok: t('devices.remove_ok'), danger: true })) return;
   await rekey(() => sync.revoke(id), 'devices.removed');
 }

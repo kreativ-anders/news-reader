@@ -351,6 +351,7 @@
     "remove": "Entfernen",
     "remove_title": "Gerät entfernen?",
     "remove_body": "<strong>{name}</strong> wird ausgesperrt: News erzeugt einen neuen Schlüssel, deine anderen Geräte wechseln automatisch, und der alte Sync-Schlüssel funktioniert nicht mehr. Was das entfernte Gerät schon geladen hat, bleibt darauf.",
+    "remove_holders": "Den neuen Schlüssel bekommen: {names}. Kennst du eines nicht? Entferne es ebenfalls.",
     "remove_ok": "Gerät entfernen",
     "removed": "Gerät entfernt – neuer Schlüssel aktiv",
     "removed_self_title": "Dieses Gerät wurde entfernt",

@@ -351,6 +351,7 @@
     "remove": "Quitar",
     "remove_title": "¿Quitar este dispositivo?",
     "remove_body": "<strong>{name}</strong> queda excluido: News crea una clave nueva, tus otros dispositivos cambian a ella automáticamente y la clave de sincronización antigua deja de funcionar. El dispositivo quitado conserva lo que ya descargó.",
+    "remove_holders": "La nueva clave llega a: {names}. ¿No reconoces alguno? Quítalo también.",
     "remove_ok": "Quitar dispositivo",
     "removed": "Dispositivo quitado: nueva clave activa",
     "removed_self_title": "Este dispositivo se ha quitado",

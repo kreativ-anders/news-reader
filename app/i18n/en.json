@@ -351,6 +351,7 @@
     "remove": "Remove",
     "remove_title": "Remove this device?",
     "remove_body": "<strong>{name}</strong> is locked out: News creates a new key, your other devices switch to it automatically, and the old sync key stops working. The removed device keeps what it has already downloaded.",
+    "remove_holders": "The new key goes to: {names}. Don’t recognise one? Remove it too.",
     "remove_ok": "Remove device",
     "removed": "Device removed – new key active",
     "removed_self_title": "This device was removed",

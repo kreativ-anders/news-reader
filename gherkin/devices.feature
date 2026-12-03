@@ -12,7 +12,8 @@ Feature: Paired devices can be seen, renamed and removed
 
   Scenario: Removing a device locks it out
     When I remove a device
-    Then the sync key changes and the remaining devices follow automatically
+    Then before I confirm, I see every other device that gets the new key
+    And the sync key changes and the remaining devices follow automatically
     And the removed device finds no new key and unpairs
 
   Scenario: Changing the key invalidates old pairing links
