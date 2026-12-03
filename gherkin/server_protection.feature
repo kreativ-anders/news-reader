@@ -14,6 +14,7 @@ Feature: The server is safe to run on the open internet
 
     Scenario: No DNS rebinding
       Then the connection is pinned to the checked IP addresses
+      And a connection to any other address is aborted before the request is sent
       And proxies from the environment are ignored
 
   Rule: Every fetch is bounded

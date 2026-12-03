@@ -144,6 +144,12 @@ function nr_request_curl(string $url, string $accept, int $timeout, array $extra
         // INFO: "-host:port" drops an entry an earlier request of this handle added
         $hostPort = $host . ':' . nr_url_port($url);
         curl_setopt($ch, CURLOPT_RESOLVE, ['-' . $hostPort, $hostPort . ':' . $addr]);
+        // INFO: curl may normalize the host (percent-encoding, IDN) so the entry above does not match:
+        // refuse any connection to an address that was not approved, before the request is sent
+        if (defined('CURLOPT_PREREQFUNCTION')) {
+            curl_setopt($ch, CURLOPT_PREREQFUNCTION, fn($ch, string $ip): int =>
+                nr_is_pinned_ip($ip, $pin) ? CURL_PREREQFUNC_OK : CURL_PREREQFUNC_ABORT);
+        }
     }
 
     if (NR_CA_BUNDLE !== '' && is_file(NR_CA_BUNDLE)) {
@@ -369,6 +375,17 @@ function nr_pinned_ips(string $host, ?array $ips = null): array
     $host = strtolower(trim($host, '[]'));
     if ($ips !== null) $pins[$host] = array_values($ips);
     return $pins[$host] ?? [];
+}
+
+// INFO: compares binary forms, so "::ffff:1.2.3.4" and "::ffff:102:304" are the same address
+function nr_is_pinned_ip(string $ip, array $pin): bool
+{
+    $bin = @inet_pton(trim($ip, '[]'));
+    if ($bin === false) return false;
+    foreach ($pin as $p) {
+        if (@inet_pton($p) === $bin) return true;
+    }
+    return false;
 }
 
 function nr_resolve_host(string $host): array
