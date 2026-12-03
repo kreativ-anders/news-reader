@@ -1,5 +1,9 @@
 # News Reader – plain nginx (production). Adjust: server_name, root, PHP-FPM socket, certificate paths.
 
+# Connections to the API at once per address: a source being fetched holds a PHP worker, and so does every request
+# waiting for it (NR_LOCK_WAIT). The app opens at most 4 at once (FETCH_PARALLEL).
+limit_conn_zone $binary_remote_addr zone=news_reader_api:10m;
+
 # ?lang=… is an explicit choice and never redirected.
 map "$arg_lang:$http_accept_language" $news_reader_thanks_lang {
   default "";
@@ -87,6 +91,8 @@ server {
 
   location = /api/index.php {
     access_log off;
+    limit_conn news_reader_api 8;
+    limit_conn_status 429;
     try_files $uri =404;
     fastcgi_pass unix:/run/php/php8.5-fpm.sock;
     include fastcgi_params;
