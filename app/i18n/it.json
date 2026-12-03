@@ -351,6 +351,7 @@
     "remove": "Rimuovi",
     "remove_title": "Rimuovere questo dispositivo?",
     "remove_body": "<strong>{name}</strong> viene escluso: News crea una nuova chiave, gli altri tuoi dispositivi passano ad essa automaticamente e la vecchia chiave di sync smette di funzionare. Il dispositivo rimosso conserva ciò che ha già scaricato.",
+    "remove_holders": "La nuova chiave va a: {names}. Non ne riconosci uno? Rimuovi anche quello.",
     "remove_ok": "Rimuovi dispositivo",
     "removed": "Dispositivo rimosso – nuova chiave attiva",
     "removed_self_title": "Questo dispositivo è stato rimosso",

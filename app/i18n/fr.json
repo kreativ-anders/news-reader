@@ -351,6 +351,7 @@
     "remove": "Retirer",
     "remove_title": "Retirer cet appareil ?",
     "remove_body": "<strong>{name}</strong> est exclu : News crée une nouvelle clé, vos autres appareils basculent automatiquement et l’ancienne clé de synchro ne fonctionne plus. L’appareil retiré garde ce qu’il a déjà téléchargé.",
+    "remove_holders": "La nouvelle clé est transmise à : {names}. Un appareil vous est inconnu ? Retirez-le aussi.",
     "remove_ok": "Retirer l’appareil",
     "removed": "Appareil retiré – nouvelle clé active",
     "removed_self_title": "Cet appareil a été retiré",

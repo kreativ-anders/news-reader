@@ -61,6 +61,7 @@ test('devices are listed and renamed; removing one locks it out with a new key',
   await expect.poll(() => app.pending(), { timeout: 15_000 }).toBe(0);
 
   await row(cId).locator('[data-device-act="remove"]').click();
+  await expect(page.locator('#dlgBody')).toContainText('The new key goes to: Phone.');
   await page.locator('#dlgOk').click();
   await expect(page.locator('#toast')).toBeVisible({ timeout: 15_000 });
   await expect(rows(page)).toHaveCount(2);
