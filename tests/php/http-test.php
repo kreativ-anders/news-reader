@@ -29,6 +29,16 @@ test('validate target: scheme and private literals are rejected', function () {
     }
 });
 
+test('connections go only to pinned addresses', function () {
+    $pin = ['93.184.216.34', '2606:2800:220:1:248:1893:25c8:1946'];
+    assert_true(nr_is_pinned_ip('93.184.216.34', $pin));
+    assert_true(nr_is_pinned_ip('2606:2800:0220:0001:0248:1893:25c8:1946', $pin), 'other spelling, same address');
+    foreach (['127.0.0.1', '10.0.0.1', '93.184.216.35', '', 'not-an-ip'] as $ip) {
+        assert_false(nr_is_pinned_ip($ip, $pin), "$ip is not pinned");
+    }
+    assert_false(nr_is_pinned_ip('93.184.216.34', []), 'empty pin');
+});
+
 test('absolute URLs', function () {
     $b = 'https://ex.test/blog/post/index.html?x=1';
     assert_same('https://ex.test/a', nr_absolute_url('/a', $b));

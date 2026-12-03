@@ -239,7 +239,7 @@ Every answer carries `X-Sync-Max-Bytes: <NR_SYNC_MAX_BYTES>` (exposed via CORS).
 ## Security
 
 - Only `http(s)` without credentials, only `NR_ALLOWED_PORTS`; every redirect hop re-validated (`Location` is used as sent).
-- SSRF: loopback, private, link-local, site-local, CGNAT, benchmark, multicast, reserved, ULA, documentation (`3fff::/20`), SRv6 (`5f00::/16`) and embedded IPv4 (mapped, SIIT, compatible, NAT64 incl. `64:ff9b:1::/48`, 6to4) rejected (`NR_ALLOW_PRIVATE_HOSTS = false`). Connections are pinned to the validated IPs (curl `CURLOPT_RESOLVE`, stream fallback via IP + `Host`/SNI) – no DNS rebinding; environment proxies are ignored.
+- SSRF: loopback, private, link-local, site-local, CGNAT, benchmark, multicast, reserved, ULA, documentation (`3fff::/20`), SRv6 (`5f00::/16`) and embedded IPv4 (mapped, SIIT, compatible, NAT64 incl. `64:ff9b:1::/48`, 6to4) rejected (`NR_ALLOW_PRIVATE_HOSTS = false`). Connections are pinned to the validated IPs (curl `CURLOPT_RESOLVE` plus a `CURLOPT_PREREQFUNCTION` check that aborts a connection to any other address before the request is sent, stream fallback via IP + `Host`/SNI) – no DNS rebinding; environment proxies are ignored.
 - Upstream: body and gzip output capped, slow transfers aborted, wall-clock budget per API call, global and per-client fetch slots, parse work capped; HTML is parsed without `LIBXML_PARSEHUGE` (depth limit ~256).
 - Disk: cache size budget and a free-space floor; per-feed full-text budget.
 - XML: `LIBXML_NONET`, no `LIBXML_NOENT` / `LIBXML_PARSEHUGE` (entity-expansion protection stays on).
