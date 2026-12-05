@@ -50,7 +50,7 @@ Every module in `app/js/`, `app/sw.js`, `src/` and `api/index.php` must appear i
 | `articles.feature` | `/api/article` extraction, sanitising, errors | API `article`; PHP `readable` |
 | `sync_server.feature` | Sync data storage, races, CORS, expiry, limits | API `sync`, `gc`; PHP `sync` |
 | `server_protection.feature` | SSRF, bounds, fetch slots, rate limits, blocked paths, API headers | API `security`, `ratelimit`, `slots`, `nginx`; PHP `http`, `security` |
-| `site.feature` | Language pages, thanks redirect, 404 page per language, theme, install, events, preview | E2E `site`; API `nginx`, `security`; JS `og-image`, `i18n` |
+| `site.feature` | Language pages, thanks redirect, 404 page per language, app page without JavaScript, theme, install, events, preview | E2E `site`; API `nginx`, `security`; JS `og-image`, `i18n` |
 | `discover.feature` | Discover feeds page: curated list per language, Add into the app, bookmark, suggestion by e-mail, links from site and app | E2E `discover`, `site` |
 | `executable/discover_list.feature` | `tools/discover-feeds.json` complete, YouTube as channel feeds, every page offers exactly its list | **runs** `tests/js/discover-list.bdd.test.mjs` |
 | `executable/feed_identity.feature` | `normalizeUrl`, `extractUrl`, pinned `feedId`, `cleanTitle` | **runs** `tests/js/feed-identity.bdd.test.mjs` |

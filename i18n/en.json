@@ -31,7 +31,7 @@
   "hero": {
     "news_reader": "Open-source RSS reader",
     "read_what_matters_skip": "Read what matters. <em class=\"accent\">Skip the rest.</em>",
-    "news_is_a_calm": "News is a calm RSS reader for your phone and your desktop. No endless scrolling, no algorithm – just your sources and what matters to you. Every new post gets one quick decision: read now, later or not interested. Your devices stay in sync, end-to-end encrypted, no account needed.",
+    "news_is_a_calm": "News is a calm, open-source RSS reader for your phone and your desktop. You see the posts from your sources, newest first, and no algorithm reorders them. Every new post gets one quick decision: read now, later or not interested. Your devices stay in sync with end-to-end encryption, and you don't need an account.",
     "open_news": "Open News",
     "host_your_own": "Host your own",
     "free_amp_open_source": "Free &amp; open source · opens right away, no account · works offline",

@@ -31,7 +31,7 @@
   "hero": {
     "news_reader": "Lettore RSS open source",
     "read_what_matters_skip": "Leggi ciò che conta. <em class=\"accent\">Salta il resto.</em>",
-    "news_is_a_calm": "News è un lettore RSS tranquillo per smartphone e desktop. Niente scroll infinito, niente algoritmo – solo le tue fonti: quello che conta resta, il resto si salta. Ogni nuovo articolo riceve una decisione veloce: leggi ora, più tardi o non mi interessa. I tuoi dispositivi restano sincronizzati, cifrati end-to-end, senza account.",
+    "news_is_a_calm": "News è un lettore RSS open source e tranquillo per smartphone e desktop. Vedi gli articoli delle tue fonti, dai più recenti, e nessun algoritmo li riordina. Ogni nuovo articolo riceve una decisione veloce: leggi ora, più tardi o non mi interessa. I tuoi dispositivi restano sincronizzati con cifratura end-to-end, e non ti serve un account.",
     "open_news": "Apri News",
     "host_your_own": "Ospitalo tu",
     "free_amp_open_source": "Gratis &amp; open source · si apre subito, senza account · funziona offline",

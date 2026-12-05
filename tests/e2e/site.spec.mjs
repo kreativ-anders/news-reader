@@ -337,3 +337,16 @@ test('without JavaScript every section shows and the switch stays hidden', async
   await expect(page.locator('#build')).toBeVisible();
   await ctx.close();
 });
+
+test('without JavaScript /app/ has a title, a heading, a short text and a way back', async ({ browser, request }) => {
+  const html = await (await request.get(API() + '/app/')).text();
+  expect(html).not.toMatch(/<(b|strong)\b[^>]*><\/\1>/);
+  const ctx = await browser.newContext({ javaScriptEnabled: false });
+  const page = await ctx.newPage();
+  await page.goto(API() + '/app/');
+  await expect(page).toHaveTitle(/News.*RSS reader/);
+  await expect(page.locator('h1')).toHaveText(/RSS reader/);
+  await expect(page.locator('.empty')).toBeVisible();
+  await expect(page.locator('a[href="../"]')).toBeVisible();
+  await ctx.close();
+});

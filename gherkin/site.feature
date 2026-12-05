@@ -1,4 +1,4 @@
-# Source: index.html, site.js, track.js, tools/build-i18n.php, i18n/en.json, app/js/i18n.js, thanks.html, 404.html, nginx.ploi.conf.example
+# Source: index.html, app/index.html, site.js, track.js, tools/build-i18n.php, i18n/en.json, app/js/i18n.js, thanks.html, 404.html, nginx.ploi.conf.example
 # Implementation: site.js
 @site
 Feature: The project site explains News in five languages
@@ -43,6 +43,13 @@ Feature: The project site explains News in five languages
     When I follow a link to a section of the other part, like "Self-host" in the navigation
     Then the switch changes over before the page scrolls there
     And without JavaScript there is no switch and every section shows
+
+  Scenario: The app address explains itself without JavaScript
+    When a search engine or a browser without JavaScript opens /app/
+    Then the page title names News as an RSS reader
+    And a heading and a short text say what News does and that it needs JavaScript
+    And a link leads to the start page
+    And the app shell has no empty bold tags
 
   Scenario: Installing the app
     Given Chromium offers installation
