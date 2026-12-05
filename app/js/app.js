@@ -1067,7 +1067,7 @@ function renderFeeds() {
     <section class="panel">
       <h2>${t('feeds.io_title')}</h2>
       <p id="ioText">${t('feeds.io_text')}</p>
-      <div class="row"><button class="btn btn-ghost" type="button" id="opmlPick">${ICON.upload}<span>${t('feeds.import')}</span></button><button class="btn btn-ghost" type="button" id="opmlOut"${feeds.length ? '' : ' disabled'}>${ICON.download}<span>${t('feeds.export')}</span></button><a class="btn btn-ghost" href="${esc(bookmarklet)}" onclick="return false" aria-describedby="ioText">+ News</a></div>
+      <div class="row"><button class="btn btn-ghost" type="button" id="opmlPick">${ICON.upload}<span>${t('feeds.import')}</span></button><button class="btn btn-ghost" type="button" id="opmlOut"${feeds.length ? '' : ' disabled'}>${ICON.download}<span>${t('feeds.export')}</span></button><a class="btn btn-ghost" href="${esc(bookmarklet)}" data-bookmarklet aria-describedby="ioText">+ News</a></div>
       <div class="result" id="opmlResult" aria-live="polite"></div>
     </section>`;
   if (S.share) {
@@ -1397,6 +1397,8 @@ window.addEventListener('popstate', () => {
 
 document.addEventListener('click', async (ev) => {
   const el = ev.target;
+  // INFO: the bookmarklet is meant to be dragged to the bookmarks bar – a click does nothing (no inline handler: CSP)
+  if (el.closest('[data-bookmarklet]')) return ev.preventDefault();
   if (el === $('#srcDrawer')) return $('#srcDrawer').close();
   if (el.closest('#srcMenu')) return openDrawer();
   const filterBtn = el.closest('[data-filter]');
