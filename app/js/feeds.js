@@ -177,6 +177,18 @@ ${lines.join('\n')}
 `;
 }
 
+export const BACKUP_EVERY_MS = 120 * 864e5;
+export const BACKUP_SNOOZE_MS = 30 * 864e5;
+
+// INFO: what an OPML backup restores – addresses and folders; titles are left out, a rename needs no new backup
+export const feedSig = (feeds) => feeds.map((f) => `${f.url}\t${f.g || ''}`).sort().join('\n');
+
+// INFO: state = { at, sig, snooze } of the last export (or the first start); paired devices back each other up
+export function backupDue(state, sig, now, { paired = false, off = false } = {}) {
+  if (off || paired || !state || !sig || sig === state.sig) return false;
+  return now >= state.at + BACKUP_EVERY_MS && now >= (state.snooze || 0);
+}
+
 // INFO: platform wording around the real name, e.g. "Stories by Jane Doe on Medium" → "Jane Doe", "Heise – RSS Feed" → "Heise"
 const TITLE_NOISE = [
   /^stories by (.+?) on medium$/i,
