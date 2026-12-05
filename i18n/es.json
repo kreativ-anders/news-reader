@@ -186,7 +186,7 @@
     "can_the_server_operator": "¿Puede quien gestiona el servidor leer mis feeds o mi lista de lectura?",
     "no_feeds_reading_list": "No. Feeds, Bandeja, lista de lectura y progreso se cifran en tu dispositivo (AES-256-GCM) antes de subirse. El servidor guarda un archivo sellado para tus dispositivos, con el nombre de un hash del token de acceso – sin base de datos, nada legible que filtrar. Como cualquier web, el servidor sí ve tu dirección IP cuando te conectas.",
     "what_if_i_lose": "¿Y si pierdo todos mis dispositivos?",
-    "then_the_vault_cannot": "Entonces nadie puede abrir tus datos sincronizados – ni siquiera nosotros. Es el precio del cifrado de extremo a extremo de verdad. ¿Quieres una copia de seguridad? Exporta tus feeds en OPML de vez en cuando.",
+    "then_the_vault_cannot": "Entonces nadie puede abrir tus datos sincronizados – ni siquiera nosotros. Es el precio del cifrado de extremo a extremo de verdad. ¿Quieres una copia de seguridad? Exporta tus feeds en OPML de vez en cuando – la app te lo recuerda cuando tu lista ha cambiado.",
     "who_runs": "¿Quién gestiona news-reader.app?",
     "who_runs_text": "News Reader lo gestiona kreativ-anders desde Núremberg, Alemania (Manuel Steinberg, consulta el <a href=\"./imprint.html\">aviso legal</a>). Su uso es gratis. El servidor lo pagan quienes aportan lo que quieren. Puedes llevarte tus datos cuando quieras: exporta tus fuentes en OPML o aloja tu propia copia, porque News Reader tiene licencia MIT.",
     "what_is_the_collector": "¿Qué es el Collector?",

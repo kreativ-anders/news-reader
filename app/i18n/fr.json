@@ -261,6 +261,9 @@
     "key_r": "actualiser les flux",
     "key_num": "changer de vue",
     "local_title": "Sur cet appareil",
+    "backup_reminder": "Me rappeler de sauvegarder mes flux",
+    "backup_on": "Oui, quand mes flux ont changé",
+    "backup_off": "Non",
     "local_text": "{feeds}, {items} et {entries}.",
     "reset": "Réinitialiser cet appareil",
     "density": "Mise en page",
@@ -294,6 +297,12 @@
     "key_arrows": "suivant / précédent une fois un article sélectionné",
     "key_esc": "annuler la sélection, fermer",
     "key_ctrlk": "rechercher et aller à (toujours actif)"
+  },
+  "backup": {
+    "title": "Sauvegarder vos flux ?",
+    "body": "<p>Vos flux ne sont enregistrés que sur cet appareil. Enregistrez maintenant un fichier avec votre liste – si ce navigateur perd un jour ses données, vous pourrez l’importer à nouveau dans Flux.</p>",
+    "ok": "Exporter maintenant",
+    "later": "Plus tard"
   },
   "dlg": {
     "clear_done_title": "Vider la liste « Terminé » ?",

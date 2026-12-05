@@ -186,7 +186,7 @@
     "can_the_server_operator": "Kann der Serverbetreiber meine Feeds oder meine Leseliste lesen?",
     "no_feeds_reading_list": "Nein. Feeds, Eingang, Leseliste und Lesestand werden auf deinem Gerät verschlüsselt (AES-256-GCM), bevor sie hochgeladen werden. Der Server speichert für deine Geräte eine versiegelte Datei, benannt nach einem Hash des Zugangs-Tokens – keine Datenbank, nichts Lesbares, das durchsickern könnte. Wie bei jeder Website sieht der Webserver beim Verbinden allerdings deine IP-Adresse.",
     "what_if_i_lose": "Was passiert, wenn ich alle meine Geräte verliere?",
-    "then_the_vault_cannot": "Dann kann niemand deine synchronisierten Daten öffnen – auch wir nicht. Das ist der Preis echter Ende-zu-Ende-Verschlüsselung. Lust auf ein Backup? Exportiere deine Feeds ab und zu als OPML.",
+    "then_the_vault_cannot": "Dann kann niemand deine synchronisierten Daten öffnen – auch wir nicht. Das ist der Preis echter Ende-zu-Ende-Verschlüsselung. Lust auf ein Backup? Exportiere deine Feeds ab und zu als OPML – die App erinnert dich, wenn sich deine Liste geändert hat.",
     "who_runs": "Wer betreibt news-reader.app?",
     "who_runs_text": "News Reader wird von kreativ-anders aus Nürnberg betrieben (Manuel Steinberg, siehe <a href=\"./imprint.html\">Impressum</a>). Die Nutzung ist kostenlos. Den Server bezahlen alle, die freiwillig etwas geben. Deine Daten nimmst du jederzeit mit: Exportiere deine Feeds als OPML oder betreibe eine eigene Kopie, denn News Reader steht unter MIT-Lizenz.",
     "what_is_the_collector": "Was ist der Collector?",

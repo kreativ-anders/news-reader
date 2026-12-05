@@ -47,6 +47,18 @@ Feature: Following feeds from any web address
     Then its feeds are added with the folder of their enclosing outline
     And this works even when the server is busy or unreachable – the next refresh fills them
 
+  Scenario: A reminder to back up the feeds
+    Given this device is not paired
+    And my last OPML export (or the first start) is at least four months ago
+    And I followed, unfollowed or re-filed feeds since
+    When I open the app
+    Then a dialog offers "Export now" and "Later"
+    And after either choice the focus is on the heading of the view
+    And "Later" asks again in a month at the earliest
+    And any OPML export, from the dialog or from Feeds, starts the four months anew
+    And Settings → On this device can switch the reminder off
+    And nothing about it leaves the device
+
   Scenario: Rename and unfollow
     When I rename a feed
     Then the new name is used everywhere and synced

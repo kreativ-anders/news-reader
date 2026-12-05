@@ -261,6 +261,9 @@
     "key_r": "actualizar feeds",
     "key_num": "cambiar de vista",
     "local_title": "En este dispositivo",
+    "backup_reminder": "Recordarme hacer una copia de mis feeds",
+    "backup_on": "Sí, cuando mis feeds hayan cambiado",
+    "backup_off": "No",
     "local_text": "{feeds}, {items} y {entries}.",
     "reset": "Restablecer este dispositivo",
     "density": "Diseño",
@@ -294,6 +297,12 @@
     "key_arrows": "siguiente / anterior con una entrada seleccionada",
     "key_esc": "quitar la selección, cerrar",
     "key_ctrlk": "buscar e ir a (siempre activo)"
+  },
+  "backup": {
+    "title": "¿Guardar una copia de tus feeds?",
+    "body": "<p>Tus feeds solo están en este dispositivo. Guarda ahora un archivo con tu lista – si este navegador pierde sus datos, podrás importarlo de nuevo en Feeds.</p>",
+    "ok": "Exportar ahora",
+    "later": "Más tarde"
   },
   "dlg": {
     "clear_done_title": "¿Vaciar la lista «Hecho»?",

@@ -7,11 +7,11 @@
 import * as db from './db.js';
 import { Sync, serverBase, defaultServer, isValidKey, cryptoAvailable, isIdleDevice, syncFill } from './sync.js';
 import { esc, httpUrl, hostOf as host } from './util.js';
-import { normalizeUrl, extractUrl, feedId, fetchFeed, openWait, pool, parseOpml, buildOpml, cleanTitle } from './feeds.js';
+import { normalizeUrl, extractUrl, feedId, fetchFeed, openWait, pool, parseOpml, buildOpml, cleanTitle, feedSig, backupDue, BACKUP_SNOOZE_MS } from './feeds.js';
 import { LANGS, getLang, setLang, loadI18n, applyI18n, getTheme, setTheme, applyTheme } from './i18n.js';
 import { OfflineStore, openReader, readerOpen } from './offline.js';
 
-const VERSION = '0.8.27';
+const VERSION = '0.8.28';
 
 const PAGE = 150;
 // INFO: opening the app asks for fresh copies – not more often, the Collector ignores refresh=1 for younger copies anyway
@@ -1164,6 +1164,7 @@ async function renderSettings() {
     <section class="panel">
       <h2>${t('settings.local_title')}</h2>
       <p>${local}</p>
+      <div class="grid2"><label class="field"><span>${t('settings.backup_reminder')}</span><select id="backupSel">${['on', 'off'].map((m) => opt(m, t('settings.backup_' + m), backupOff() ? 'off' : 'on')).join('')}</select></label></div>
       <div class="row"><button class="btn btn-danger" type="button" id="resetLocal">${t('settings.reset')}</button></div>
     </section>`;
   paintSize(sync.status);
@@ -1570,6 +1571,7 @@ document.addEventListener('change', async (ev) => {
   if (id === 'densitySel') setDensity(ev.target.value);
   if (id === 'actsSel') setActs(ev.target.value);
   if (id === 'keysSel') store.set('news.keys', ev.target.value);
+  if (id === 'backupSel') store.set('news.backupReminder', ev.target.value);
   if (id === 'badgeSel') await setBadge(ev.target.value);
   if (id === 'swipeRight' || id === 'swipeLeft') {
     S.swipe = { right: $('#swipeRight').value, left: $('#swipeLeft').value };
@@ -1712,6 +1714,25 @@ function exportOpml() {
   a.download = `news-${new Date().toISOString().slice(0, 10)}.opml`;
   a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  db.kvSet('backup', { at: Date.now(), sig: currentSig() }).catch(() => {});
+}
+
+const currentSig = () => feedSig(liveFeeds().map((f) => f.data));
+const backupOff = () => store.get('news.backupReminder') === 'off';
+
+// INFO: once per start – the first start only sets the baseline, so a new feed list waits the full interval too
+async function backupTip() {
+  if ($('#dlg')?.open) return;
+  const now = Date.now();
+  const state = await db.kvGet('backup');
+  if (!state) return db.kvSet('backup', { at: now, sig: '' });
+  if (!backupDue(state, currentSig(), now, { paired: !!await db.kvGet('vaultKey'), off: backupOff() }) || $('#dlg')?.open) return;
+  const ok = await dialog({ title: t('backup.title'), body: t('backup.body'), ok: t('backup.ok'), cancel: t('backup.later') });
+  // INFO: nothing had focus at boot – the closed dialog leaves it on <body> or on its own button
+  const f = document.activeElement;
+  if (!f || f === document.body || $('#dlg').contains(f)) (viewHeading() || viewEl).focus({ preventScroll: true });
+  if (ok) exportOpml();
+  else await db.kvSet('backup', { ...state, snooze: Date.now() + BACKUP_SNOOZE_MS });
 }
 
 function parsePairing(raw) {
@@ -2106,4 +2127,6 @@ function swipeTip() {
   scheduleRetry();
   openRefresh();
   swipeTip();
+  // INFO: data-backup-checked tells the E2E tests the check is over
+  backupTip().catch(() => {}).finally(() => { document.documentElement.dataset.backupChecked = '1'; });
 })();

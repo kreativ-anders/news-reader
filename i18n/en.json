@@ -186,7 +186,7 @@
     "can_the_server_operator": "Can the server operator read my feeds or reading list?",
     "no_feeds_reading_list": "No. Feeds, reading list and progress are encrypted on your device (AES-256-GCM) before they are uploaded. The server stores one sealed file for your devices, named after a hash of the access token – no database, nothing readable to leak. Like any website, the web server does see your IP address when you connect.",
     "what_if_i_lose": "What if I lose all my devices?",
-    "then_the_vault_cannot": "Then nobody can open your synced data – not even us. That is the price of real end-to-end encryption. Want a backup? Export your feeds as OPML every now and then.",
+    "then_the_vault_cannot": "Then nobody can open your synced data – not even us. That is the price of real end-to-end encryption. Want a backup? Export your feeds as OPML every now and then – the app reminds you when your list has changed.",
     "who_runs": "Who runs news-reader.app?",
     "who_runs_text": "News Reader is run by kreativ-anders in Nuremberg, Germany (Manuel Steinberg, see the <a href=\"./imprint.html\">imprint</a>). It is free to use. People who chip in what they want pay for the server. You can take your data with you at any time: export your feeds as OPML or run your own copy, because News Reader is MIT-licensed.",
     "what_is_the_collector": "What is the Collector?",
