@@ -1727,7 +1727,11 @@ async function backupTip() {
   const state = await db.kvGet('backup');
   if (!state) return db.kvSet('backup', { at: now, sig: '' });
   if (!backupDue(state, currentSig(), now, { paired: !!await db.kvGet('vaultKey'), off: backupOff() }) || $('#dlg')?.open) return;
-  if (await dialog({ title: t('backup.title'), body: t('backup.body'), ok: t('backup.ok'), cancel: t('backup.later') })) exportOpml();
+  const ok = await dialog({ title: t('backup.title'), body: t('backup.body'), ok: t('backup.ok'), cancel: t('backup.later') });
+  // INFO: nothing had focus at boot – the closed dialog leaves it on <body> or on its own button
+  const f = document.activeElement;
+  if (!f || f === document.body || $('#dlg').contains(f)) (viewHeading() || viewEl).focus({ preventScroll: true });
+  if (ok) exportOpml();
   else await db.kvSet('backup', { ...state, snooze: Date.now() + BACKUP_SNOOZE_MS });
 }
 
@@ -2123,5 +2127,6 @@ function swipeTip() {
   scheduleRetry();
   openRefresh();
   swipeTip();
-  backupTip().catch(() => {});
+  // INFO: data-backup-checked tells the E2E tests the check is over
+  backupTip().catch(() => {}).finally(() => { document.documentElement.dataset.backupChecked = '1'; });
 })();

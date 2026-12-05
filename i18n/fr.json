@@ -186,7 +186,7 @@
     "can_the_server_operator": "L’hébergeur du serveur peut-il lire mes flux ou ma liste de lecture ?",
     "no_feeds_reading_list": "Non. Flux, Réception, liste de lecture et progression sont chiffrés sur votre appareil (AES-256-GCM) avant l’envoi. Le serveur stocke un fichier scellé pour vos appareils, nommé d’après un hash du jeton d’accès – pas de base de données, rien de lisible à divulguer. Comme pour tout site web, le serveur voit tout de même votre adresse IP lors de la connexion.",
     "what_if_i_lose": "Et si je perds tous mes appareils ?",
-    "then_the_vault_cannot": "Alors personne ne peut ouvrir vos données synchronisées – pas même nous. C’est le prix d’un vrai chiffrement de bout en bout. Envie d’une sauvegarde ? Exportez vos flux en OPML de temps en temps.",
+    "then_the_vault_cannot": "Alors personne ne peut ouvrir vos données synchronisées – pas même nous. C’est le prix d’un vrai chiffrement de bout en bout. Envie d’une sauvegarde ? Exportez vos flux en OPML de temps en temps – l’app vous le rappelle quand votre liste a changé.",
     "who_runs": "Qui exploite news-reader.app ?",
     "who_runs_text": "News Reader est exploité par kreativ-anders, à Nuremberg en Allemagne (Manuel Steinberg, voir les <a href=\"./imprint.html\">mentions légales</a>). L’utilisation est gratuite. Le serveur est financé par celles et ceux qui donnent ce qu’ils veulent. Vous pouvez reprendre vos données à tout moment : exportez vos flux en OPML ou hébergez votre propre copie, car News Reader est sous licence MIT.",
     "what_is_the_collector": "Qu’est-ce que le Collector ?",

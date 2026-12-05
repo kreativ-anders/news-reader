@@ -53,6 +53,7 @@ Feature: Following feeds from any web address
     And I followed, unfollowed or re-filed feeds since
     When I open the app
     Then a dialog offers "Export now" and "Later"
+    And after either choice the focus is on the heading of the view
     And "Later" asks again in a month at the earliest
     And any OPML export, from the dialog or from Feeds, starts the four months anew
     And Settings → On this device can switch the reminder off

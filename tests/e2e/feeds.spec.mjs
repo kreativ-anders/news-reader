@@ -363,8 +363,7 @@ test('backup reminder comes after four months with changed feeds, and an export 
 
   await page.clock.setFixedTime(t0 + 400 * day);
   await app.open();
-  await expect(page.locator('#view')).not.toBeEmpty();
-  await page.waitForTimeout(300);
+  await expect.poll(() => page.evaluate(() => document.documentElement.dataset.backupChecked)).toBe('1');
   await expect(dlg).not.toBeVisible();
 });
 
@@ -380,18 +379,19 @@ test('backup reminder: "Later" waits a month, Settings can switch it off', async
   await expect(dlg).toBeVisible();
   await page.locator('#dlgCancel').click();
   await expect(dlg).not.toBeVisible();
+  await expect(page.locator('#view h1')).toBeFocused();
   await expect.poll(async () => (await app.kv('backup'))?.snooze).toBe(t0 + 151 * day);
 
   await page.clock.setFixedTime(t0 + 140 * day);
   await app.open();
-  await page.waitForTimeout(300);
+  await expect.poll(() => page.evaluate(() => document.documentElement.dataset.backupChecked)).toBe('1');
   await expect(dlg).not.toBeVisible();
 
   await app.go('settings');
   await page.locator('#backupSel').selectOption('off');
   await page.clock.setFixedTime(t0 + 160 * day);
   await app.open();
-  await page.waitForTimeout(300);
+  await expect.poll(() => page.evaluate(() => document.documentElement.dataset.backupChecked)).toBe('1');
   await expect(dlg).not.toBeVisible();
 
   await page.evaluate(() => localStorage.removeItem('news.backupReminder'));
