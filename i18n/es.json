@@ -25,7 +25,8 @@
     "faq": "FAQ",
     "open_news": "Abrir News",
     "main_label": "Menú principal",
-    "home_label": "Inicio de News Reader"
+    "home_label": "Inicio de News Reader",
+    "discover": "Descubrir feeds"
   },
   "hero": {
     "news_reader": "Lector RSS de código abierto",
@@ -74,7 +75,10 @@
     "not_interested": "No me interesa",
     "gone_without_guilt_one": "Fuera, sin remordimientos. Un deslizamiento en el móvil, una tecla en el escritorio. <kbd>x</kbd>",
     "simple_rules_no_ai": "Reglas simples. Sin IA.",
-    "simple_rules_no_ai_text": "Otros lectores se llaman «inteligentes» y dejan que una IA analice lo que abres, saltas y guardas. News no te mira mientras lees. Las entradas llegan de la más nueva a la más antigua y solo se mueven cuando tú decides – nada se ordena por relevancia, se resume ni se oculta a tus espaldas. Reglas simples y transparentes, para una tarea simple: leer tus feeds."
+    "simple_rules_no_ai_text": "Otros lectores se llaman «inteligentes» y dejan que una IA analice lo que abres, saltas y guardas. News no te mira mientras lees. Las entradas llegan de la más nueva a la más antigua y solo se mueven cuando tú decides – nada se ordena por relevancia, se resume ni se oculta a tus espaldas. Reglas simples y transparentes, para una tarea simple: leer tus feeds.",
+    "discover_title": "¿No sabes por dónde empezar?",
+    "discover_text": "Hemos elegido fuentes conocidas de noticias, política, deporte, tecnología y YouTube. Con un clic las añades a News.",
+    "discover_link": "Descubrir feeds"
   },
   "features": {
     "everything_a_reader_needs": "Todo lo que necesita un lector. Nada que no necesite.",
@@ -196,7 +200,9 @@
     "what_do_i_need": "¿Qué necesito para alojarlo?",
     "php_with": "PHP 8.5+ con dom, libxml y mbstring (curl recomendado), un servidor web con HTTPS y una carpeta var/ con permiso de escritura. Sin servidor de base de datos, sin paso de build, sin procesos en segundo plano. Incluye una configuración de nginx.",
     "can_i_switch": "¿Puedo traer mis feeds de otro lector?",
-    "yes_export_opml": "Sí. Casi todos los lectores de feeds exportan tus suscripciones como archivo OPML – impórtalo en News en Feeds y listo. News también exporta OPML, así que eres libre de irte cuando quieras."
+    "yes_export_opml": "Sí. Casi todos los lectores de feeds exportan tus suscripciones como archivo OPML – impórtalo en News en Feeds y listo. News también exporta OPML, así que eres libre de irte cuando quieras.",
+    "how_find_feed": "¿Cómo encuentro el feed RSS de una web?",
+    "how_find_feed_text": "Normalmente no hace falta. Pega la dirección normal de la web en News y encontrará el feed por sí solo. Para empezar rápido, <a href=\"./feeds.html\">Descubrir feeds</a> reúne fuentes conocidas que añades con un clic."
   },
   "final": {
     "start_reading": "Empieza a leer.",
@@ -249,7 +255,7 @@
     "pirsch_h": "Estadísticas de visitas con Pirsch Analytics",
     "pirsch_1": "Todas las páginas de este sitio usan Pirsch Analytics, un servicio de analítica web sin cookies diseñado según el principio de privacidad desde el diseño. La app News en sí no usa ninguna analítica. Para contar visitantes, al recibir una visita a una página Pirsch obtiene un ID de visitante a partir de la dirección IP, el agente de usuario, la fecha y un salt mediante una función hash unidireccional.",
     "pirsch_2": "La dirección IP no se almacena ni total ni parcialmente y queda anonimizada de forma irreversible por el hash. Como se incluyen la fecha y un salt propio de cada sitio, los visitantes no pueden ser reconocidos durante más de 24 horas ni rastreados entre sitios. Una ubicación aproximada (país, ciudad) se obtiene de una base de datos local. Pirsch no instala cookies ni guarda nada en tu dispositivo. Solo se registra la página visitada, sin parámetros ni anclas – nunca el contenido de tus feeds o de tu lista de lectura, los enlaces de vinculación ni las direcciones que compartes con la app.",
-    "pirsch_events": "También contamos algunos clics como eventos anónimos, para ver qué información ayuda: abrir e instalar la app, los enlaces a GitHub, a la documentación de la API y a la página de pago, abrir una pregunta de las FAQ, elegir un ejemplo del Collector, cambiar de idioma, tema o animaciones y las visitas a páginas inexistentes. Cada evento solo lleva valores fijos como su nombre, su posición en la página, el idioma de la página o la opción elegida – nunca texto que escribas ni nada que te identifique. Se cuenta con el mismo ID de visitante anónimo que las visitas a páginas. Base jurídica: art. 6, apdo. 1, letra f RGPD.",
+    "pirsch_events": "También contamos algunos clics como eventos anónimos, para ver qué información ayuda: abrir e instalar la app, los enlaces a GitHub, a la documentación de la API y a la página de pago, abrir una pregunta de las FAQ, añadir un feed de la lista «Descubrir feeds», copiar el botón de marcador, elegir un ejemplo del Collector, cambiar de idioma, tema o animaciones y las visitas a páginas inexistentes. Cada evento solo lleva valores fijos como su nombre, su posición en la página, el idioma de la página o la opción elegida – nunca texto que escribas ni nada que te identifique. Se cuenta con el mismo ID de visitante anónimo que las visitas a páginas. Base jurídica: art. 6, apdo. 1, letra f RGPD.",
     "pirsch_3": "Proveedor: Emvi Software GmbH, Nickelstraße 1b, 33378 Rheda-Wiedenbrück, Alemania. El tratamiento se realiza en servidores en Alemania; no se transfieren datos a terceros países. Base jurídica: art. 6, apdo. 1, letra f RGPD – nuestro interés legítimo en entender qué contenidos se encuentran y se usan. Más información: <a href=\"https://docs.pirsch.io/privacy\" rel=\"noopener\">privacidad en Pirsch Analytics</a>.",
     "storage_h": "Ajustes locales en lugar de cookies",
     "storage_text": "Este sitio no instala cookies. Si eliges un idioma o un tema de color, esa elección se guarda en el almacenamiento local de tu navegador (<code>nr.lang</code>, <code>nr.theme</code>) y nunca se transmite. La app News guarda ahí también sus ajustes de visualización (<code>news.*</code>) y almacena tus feeds, entradas, copias sin conexión y la clave de sincronización en la base de datos de tu navegador (IndexedDB). Nada de esto se transmite, salvo lo descrito abajo – en la sincronización solo cifrado. Es estrictamente necesario para ofrecer las funciones que has pedido (§ 25, apdo. 2, n.º 2 TDDDG). Puedes borrarlo en cualquier momento en los ajustes del navegador.",
@@ -274,7 +280,9 @@
     "rights_1": "Tienes derecho de acceso (art. 15 RGPD), rectificación (art. 16), supresión (art. 17), limitación del tratamiento (art. 18), portabilidad (art. 20) y oposición (art. 21). Para ejercerlos, contáctanos con los datos indicados arriba. También puedes presentar una reclamación ante una autoridad de control, por ejemplo la competente para nosotros: Bayerisches Landesamt für Datenschutzaufsicht (BayLDA), Promenade 18, 91522 Ansbach, Alemania, <a href=\"https://www.lda.bayern.de\" rel=\"noopener\">www.lda.bayern.de</a>.",
     "rights_2": "Las estadísticas y las cachés no contienen datos que se te puedan atribuir (sin cookies, sin direcciones IP guardadas, reconocimiento de 24 horas como máximo), por lo que normalmente no podemos asignar registros concretos a una persona.",
     "rights_3": "Tus datos de lectura están en tus dispositivos, y tus datos sincronizados están cifrados con una clave que solo tienes tú. Puedes exportar tus feeds como OPML en cualquier momento y borrarlo todo en la app.",
-    "updated": "Última actualización: septiembre de 2026."
+    "updated": "Última actualización: diciembre de 2026.",
+    "mail_h": "Sugerencias de feeds por correo",
+    "mail_text": "Si sugieres un feed, tu programa de correo nos envía un correo electrónico normal. Usamos tu dirección y tu mensaje solo para revisar la sugerencia y responderte, y no los guardamos más tiempo del necesario para ello. Base jurídica: art. 6, apdo. 1, letra f RGPD."
   },
   "imprint": {
     "meta_title": "Aviso legal – News Reader",
@@ -311,5 +319,38 @@
     "api": "Documentación de la API",
     "source": "Código fuente en GitHub",
     "languages": "Otros idiomas"
+  },
+  "discover": {
+    "meta_title": "Descubrir feeds RSS – News Reader",
+    "meta_description": "Feeds de noticias, política, deporte, tecnología y YouTube para añadir a News con un clic. Y un botón de marcador para cualquier web.",
+    "title": "Descubrir feeds",
+    "lead": "Elige unas cuantas fuentes para empezar. «Añadir» abre News con la dirección ya escrita: solo te queda pulsar Seguir.",
+    "jump_label": "Temas",
+    "cat_news": "Noticias",
+    "cat_politics": "Política",
+    "cat_sport": "Deporte",
+    "cat_tech": "Tecnología",
+    "cat_youtube": "YouTube",
+    "add": "+ Añadir",
+    "add_named": "Añadir {name} a News",
+    "english_title": "En inglés",
+    "english_text": "Grandes fuentes en inglés, por si también lees en inglés.",
+    "checked": "Comprobamos todas las direcciones por última vez el {date}. Nadie paga por estar en esta lista.",
+    "date_format": "d/m/Y",
+    "any_title": "¿No está tu web?",
+    "any_text": "Pega su dirección normal en News, por ejemplo elpais.com o la dirección de un blog. News encuentra el feed por sí solo. Si la web no tiene, News lee las entradas nuevas directamente de la página.",
+    "any_youtube": "En YouTube basta con la dirección del canal, por ejemplo youtube.com/@kurzgesagt.",
+    "any_find": "¿Quieres buscar el feed tú mismo? Fíjate en el icono naranja de RSS o en un enlace llamado RSS o Feed. Muchas webs también lo tienen en /feed o /rss tras su dirección.",
+    "bm_title": "Añade webs mientras navegas",
+    "bm_text": "Arrastra este botón a tu barra de marcadores. Cuando estés en una web que quieras seguir, haz clic en el marcador y News se abre con su dirección.",
+    "bm_bar": "¿No ves la barra de marcadores? Pulsa Ctrl+Mayús+B para mostrarla, o ⌘+Mayús+B en Mac.",
+    "bm_copy": "Copiar el marcador",
+    "bm_copied": "Copiado. Crea un marcador nuevo y pega esto como su dirección (URL).",
+    "bm_copy_failed": "Tu navegador no permite copiar aquí. Arrastra el botón a la barra.",
+    "bm_phone": "En el móvil, instala primero News. En Android verás News en el menú Compartir de cualquier web. En iPhone, copia la dirección de la web y pégala en News, en Feeds.",
+    "miss_title": "¿Te falta un feed?",
+    "miss_text": "Dinos qué web te gustaría ver aquí. Si encaja en la lista, la añadimos.",
+    "miss_button": "Sugerir un feed",
+    "miss_subject": "Sugerencia de feed para News Reader"
   }
 }

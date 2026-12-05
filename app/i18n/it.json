@@ -197,7 +197,9 @@
     "strategy_feed": "feed",
     "strategy_sitemap": "sitemap",
     "strategy_page": "dalla pagina",
-    "strategy_client": "dal tuo dispositivo"
+    "strategy_client": "dal tuo dispositivo",
+    "discover_text": "Non sai cosa seguire?",
+    "discover_link": "Scopri feed"
   },
   "settings": {
     "title": "Impostazioni",

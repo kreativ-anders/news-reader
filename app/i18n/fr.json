@@ -197,7 +197,9 @@
     "strategy_feed": "flux",
     "strategy_sitemap": "sitemap",
     "strategy_page": "depuis la page",
-    "strategy_client": "depuis votre appareil"
+    "strategy_client": "depuis votre appareil",
+    "discover_text": "Vous ne savez pas quoi suivre ?",
+    "discover_link": "Découvrir des flux"
   },
   "settings": {
     "title": "Réglages",

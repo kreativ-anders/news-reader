@@ -51,6 +51,56 @@
     <xhtml:link rel="alternate" hreflang="x-default" href="https://news-reader.app/"/>
   </url>
   <url>
+    <loc>https://news-reader.app/feeds.html</loc>
+    <lastmod>2026-12-05</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://news-reader.app/feeds.html"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://news-reader.app/de/feeds.html"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://news-reader.app/fr/feeds.html"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://news-reader.app/it/feeds.html"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://news-reader.app/es/feeds.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://news-reader.app/feeds.html"/>
+  </url>
+  <url>
+    <loc>https://news-reader.app/de/feeds.html</loc>
+    <lastmod>2026-12-05</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://news-reader.app/feeds.html"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://news-reader.app/de/feeds.html"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://news-reader.app/fr/feeds.html"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://news-reader.app/it/feeds.html"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://news-reader.app/es/feeds.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://news-reader.app/feeds.html"/>
+  </url>
+  <url>
+    <loc>https://news-reader.app/fr/feeds.html</loc>
+    <lastmod>2026-12-05</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://news-reader.app/feeds.html"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://news-reader.app/de/feeds.html"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://news-reader.app/fr/feeds.html"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://news-reader.app/it/feeds.html"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://news-reader.app/es/feeds.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://news-reader.app/feeds.html"/>
+  </url>
+  <url>
+    <loc>https://news-reader.app/it/feeds.html</loc>
+    <lastmod>2026-12-05</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://news-reader.app/feeds.html"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://news-reader.app/de/feeds.html"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://news-reader.app/fr/feeds.html"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://news-reader.app/it/feeds.html"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://news-reader.app/es/feeds.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://news-reader.app/feeds.html"/>
+  </url>
+  <url>
+    <loc>https://news-reader.app/es/feeds.html</loc>
+    <lastmod>2026-12-05</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://news-reader.app/feeds.html"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://news-reader.app/de/feeds.html"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://news-reader.app/fr/feeds.html"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://news-reader.app/it/feeds.html"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://news-reader.app/es/feeds.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://news-reader.app/feeds.html"/>
+  </url>
+  <url>
     <loc>https://news-reader.app/privacy.html</loc>
     <lastmod>2026-12-05</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://news-reader.app/privacy.html"/>

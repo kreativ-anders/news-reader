@@ -197,7 +197,9 @@
     "strategy_feed": "Feed",
     "strategy_sitemap": "Sitemap",
     "strategy_page": "aus der Seite",
-    "strategy_client": "von deinem Gerät"
+    "strategy_client": "von deinem Gerät",
+    "discover_text": "Du weißt nicht, wem du folgen sollst?",
+    "discover_link": "Feeds entdecken"
   },
   "settings": {
     "title": "Einstellungen",
