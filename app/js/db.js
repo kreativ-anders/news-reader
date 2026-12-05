@@ -23,11 +23,26 @@ function open() {
       if (!db.objectStoreNames.contains('kv')) db.createObjectStore('kv', { keyPath: 'k' });
       if (!db.objectStoreNames.contains('articles')) db.createObjectStore('articles', { keyPath: 'id' });
     };
-    req.onsuccess = () => resolve(req.result);
-    req.onerror = () => reject(req.error);
+    req.onsuccess = () => {
+      req.result.onclose = () => { dbPromise = null; };
+      resolve(req.result);
+    };
+    req.onerror = () => { dbPromise = null; reject(req.error); };
     req.onblocked = () => reject(new Error('Database blocked – close other News tabs.'));
   });
   return dbPromise;
+}
+
+// WARNING: iOS may close the connection of an installed app that sat in the background, without a close event. The
+//          cached connection would then fail every call until the app is restarted – one fresh open is tried instead.
+async function transaction(stores, mode = 'readonly') {
+  try {
+    return (await open()).transaction(stores, mode);
+  } catch (e) {
+    if (e?.name !== 'InvalidStateError') throw e;
+    dbPromise = null;
+    return (await open()).transaction(stores, mode);
+  }
 }
 
 const done = (req) => new Promise((resolve, reject) => {
@@ -42,23 +57,19 @@ const txDone = (tx) => new Promise((resolve, reject) => {
 });
 
 export async function getAll(store) {
-  const db = await open();
-  return done(db.transaction(store).objectStore(store).getAll());
+  return done((await transaction(store)).objectStore(store).getAll());
 }
 
 export async function get(store, key) {
-  const db = await open();
-  return done(db.transaction(store).objectStore(store).get(key));
+  return done((await transaction(store)).objectStore(store).get(key));
 }
 
 export async function count(store) {
-  const db = await open();
-  return done(db.transaction(store).objectStore(store).count());
+  return done((await transaction(store)).objectStore(store).count());
 }
 
 export async function write(stores, fn) {
-  const db = await open();
-  const tx = db.transaction(stores, 'readwrite');
+  const tx = await transaction(stores, 'readwrite');
   const result = fn(tx);
   await txDone(tx);
   return result;
@@ -91,8 +102,7 @@ export async function putLocal(records) {
 // INFO: a marker is only removed if the record was not changed again meanwhile
 export async function outboxAck(markers) {
   if (!markers.length) return;
-  const db = await open();
-  const tx = db.transaction(['outbox'], 'readwrite');
+  const tx = await transaction(['outbox'], 'readwrite');
   const ob = tx.objectStore('outbox');
   const cur = new Map((await done(ob.getAll())).map((m) => [key(m), m.updatedAt]));
   for (const m of markers) if (cur.get(key(m)) === m.updatedAt) ob.delete([m.kind, m.id]);
@@ -105,8 +115,7 @@ export async function outboxClear() {
 
 // INFO: returns the remaining records – the snapshot that goes into the sync vault
 export async function prune(drop) {
-  const db = await open();
-  const tx = db.transaction(['records', 'outbox'], 'readwrite');
+  const tx = await transaction(['records', 'outbox'], 'readwrite');
   const all = await done(tx.objectStore('records').getAll());
   const keep = [];
   for (const r of all) {
@@ -133,8 +142,7 @@ export async function outboxAll() {
 //       A local record with such a timestamp (accepted before this check) loses against any valid one.
 export async function applyRemote(records, skip = () => false) {
   const now = Date.now();
-  const db = await open();
-  const tx = db.transaction(['records'], 'readwrite');
+  const tx = await transaction(['records'], 'readwrite');
   const rs = tx.objectStore('records');
   const cur = new Map((await done(rs.getAll())).map((r) => [key(r), r.updatedAt]));
   const applied = [];
@@ -155,8 +163,7 @@ export async function applyRemote(records, skip = () => false) {
 //       never over a decision or an entry this device fetched itself. Returns the records that were added.
 export async function addCarried(records, minTime) {
   if (!records.length) return [];
-  const db = await open();
-  const tx = db.transaction(['records', 'entries'], 'readwrite');
+  const tx = await transaction(['records', 'entries'], 'readwrite');
   const rs = tx.objectStore('records'), es = tx.objectStore('entries');
   const [all, known] = await Promise.all([done(rs.getAll()), done(es.getAllKeys())]);
   const live = new Set(all.filter((r) => r.kind === 'feed' && !r.data?.d).map((r) => r.id));
@@ -183,8 +190,7 @@ export async function putEntries(entries, removeIds = []) {
 }
 
 export async function entriesForFeed(feedId) {
-  const db = await open();
-  return done(db.transaction('entries').objectStore('entries').index('feedId').getAll(feedId));
+  return done((await transaction('entries')).objectStore('entries').index('feedId').getAll(feedId));
 }
 
 export async function deleteEntriesForFeed(feedId) {
