@@ -52,6 +52,13 @@ Feature: Paired devices share feeds and decisions, end-to-end encrypted
     Then those records are dropped (see executable/vault_records.feature)
     And decompressing the sync data stops at 32 MB
 
+  Scenario: Changes from another device never empty the app
+    Given another device sorted all my posts
+    When this device syncs after it returns from the background
+    Then my feeds stay on screen while the lists reload, and the first-run screen never appears
+    And if the system closed the storage meanwhile, the app opens it again
+    And if reloading still fails, the old lists stay until I return to the app
+
   Scenario: Sync data over the size limit shrinks itself
     Given an upload is refused as too large
     Then the oldest finished posts are removed and the upload is retried once

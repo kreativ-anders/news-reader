@@ -26,6 +26,7 @@
   },
   "act": {
     "reading": "Jetzt lesen",
+    "reading_hint": "Öffnet den Beitrag und legt ihn unter Erledigt ab – wie ein Klick auf die Überschrift",
     "later": "Später",
     "dismissed": "Nicht interessiert",
     "done": "Erledigt",

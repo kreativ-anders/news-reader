@@ -26,6 +26,7 @@
   },
   "act": {
     "reading": "Lire maintenant",
+    "reading_hint": "Ouvre l’article et le range dans Terminé – comme un clic sur son titre",
     "later": "Plus tard",
     "dismissed": "Pas intéressé",
     "done": "Terminé",

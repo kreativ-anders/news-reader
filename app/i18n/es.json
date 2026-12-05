@@ -26,6 +26,7 @@
   },
   "act": {
     "reading": "Leer ahora",
+    "reading_hint": "Abre la entrada y la pasa a Hecho – igual que un clic en su título",
     "later": "Más tarde",
     "dismissed": "No me interesa",
     "done": "Hecho",

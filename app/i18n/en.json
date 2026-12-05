@@ -26,6 +26,7 @@
   },
   "act": {
     "reading": "Read now",
+    "reading_hint": "Opens the post and moves it to Done – like a click on its headline",
     "later": "Later",
     "dismissed": "Not interested",
     "done": "Done",

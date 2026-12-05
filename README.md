@@ -105,7 +105,7 @@ node tools/build-og-images.mjs --site=https://news-reader.app/
 
 ## Development and tests
 
-`.github/workflows/ci.yml` runs on every push and pull request – fully offline: `tests/fixtures/` plays "the internet" (feeds, sitemaps, article pages, redirects, errors); the API runs in a throw-away copy of the repo (`tests/support/servers.mjs`), so the working tree, `var/` and real vaults are never touched.
+`.github/workflows/ci.yml` runs on every push and pull request – fully offline: `tests/fixtures/` plays "the internet" (feeds, sitemaps, article pages, redirects, errors); the API runs in a throw-away copy of the repo (`tests/support/servers.mjs`), so the working tree, `var/` and real vaults are never touched. Actions are pinned to commit SHAs; `.github/dependabot.yml` proposes updates for them and the npm test tooling weekly.
 
 | Suite | Command | Covers |
 |---|---|---|
