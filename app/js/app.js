@@ -11,7 +11,7 @@ import { normalizeUrl, extractUrl, feedId, fetchFeed, openWait, pool, parseOpml,
 import { LANGS, getLang, setLang, loadI18n, applyI18n, getTheme, setTheme, applyTheme } from './i18n.js';
 import { OfflineStore, openReader, readerOpen } from './offline.js';
 
-const VERSION = '0.8.25';
+const VERSION = '0.8.26';
 
 const PAGE = 150;
 // INFO: opening the app asks for fresh copies – not more often, the Collector ignores refresh=1 for younger copies anyway
