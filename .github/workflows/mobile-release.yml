@@ -1,0 +1,137 @@
+name: Mobile release
+
+# Actions → Mobile release → Run workflow, with bump = patch, minor or major.
+#
+# 1. Runs the Flutter checks (flutter.yml).
+# 2. Reads flutter/pubspec.yaml (version X.Y.Z+N), bumps X.Y.Z and always raises the build number N by one –
+#    App Store and Google Play refuse a build number they have seen. lib/main.dart shows the same X.Y.Z.
+# 3. Commits that on a new branch release/mobile-vX.Y.Z on top of the tested commit, through the GitHub API, which
+#    signs it (.github/scripts/commit-signed.sh). Nothing goes to main directly: the ruleset takes changes only
+#    through pull requests, and GITHUB_TOKEN cannot bypass it.
+# 4. Tags that commit mobile-vX.Y.Z (the web app keeps its own VERSION in app/js/app.js) and publishes a GitHub
+#    release with the changes to the app since the last mobile tag. Before 1.0.0 it is a pre-release.
+# 5. Opens a pull request to main. If Actions may not open pull requests (Settings → Actions → General), the run
+#    summary links to open it by hand.
+#
+# Store builds and uploads are not part of this yet: they need the developer accounts and signing keys (issue #3).
+
+on:
+  workflow_dispatch:
+    inputs:
+      bump:
+        description: Version bump
+        type: choice
+        options: [patch, minor, major]
+        default: patch
+
+permissions:
+  contents: read
+
+concurrency:
+  group: mobile-release
+  cancel-in-progress: false
+
+jobs:
+  test:
+    if: github.ref == 'refs/heads/main'
+    uses: ./.github/workflows/flutter.yml
+
+  release:
+    needs: test
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      pull-requests: write
+      actions: write
+    steps:
+      # INFO: credentials stay in this checkout, because this job fetches the commits it makes. It runs no third-party code.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+          fetch-tags: true
+
+      - name: Compute version
+        id: version
+        env:
+          BUMP: ${{ inputs.bump }}
+        run: |
+          current=$(sed -nE 's/^version: ([0-9]+\.[0-9]+\.[0-9]+)\+([0-9]+)$/\1+\2/p' flutter/pubspec.yaml)
+          [ -n "$current" ] || { echo "::error::flutter/pubspec.yaml needs 'version: X.Y.Z+N'"; exit 1; }
+          IFS=. read -r major minor patch <<< "${current%+*}"
+          build="${current#*+}"
+          case "$BUMP" in
+            major) next="$((major + 1)).0.0" ;;
+            minor) next="$major.$((minor + 1)).0" ;;
+            patch) next="$major.$minor.$((patch + 1))" ;;
+            *) echo "::error::Unknown bump: $BUMP"; exit 1 ;;
+          esac
+          if git rev-parse -q --verify "refs/tags/mobile-v$next" > /dev/null; then
+            echo "::error::Tag mobile-v$next exists already."; exit 1
+          fi
+          last=$(git tag --list 'mobile-v[0-9]*.[0-9]*.[0-9]*' --sort=-v:refname | head -n 1)
+          echo "next=$next" >> "$GITHUB_OUTPUT"
+          echo "build=$((build + 1))" >> "$GITHUB_OUTPUT"
+          echo "last=$last" >> "$GITHUB_OUTPUT"
+          echo "Releasing mobile-v$next, build $((build + 1)) (was $current, last tag: ${last:-none})"
+
+      - name: Commit version, tag and push the tag
+        id: tag
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NEXT: ${{ steps.version.outputs.next }}
+          BUILD: ${{ steps.version.outputs.build }}
+        run: |
+          branch="release/mobile-v$NEXT"
+          sed -i -E "s/^version: .*/version: $NEXT+$BUILD/" flutter/pubspec.yaml
+          sed -i -E "s/^const version = '[0-9.]+';/const version = '$NEXT';/" flutter/lib/main.dart
+          git diff --quiet -- flutter/lib/main.dart && { echo "::error::No version constant in flutter/lib/main.dart"; exit 1; }
+          gh api "repos/$GITHUB_REPOSITORY/git/refs" -f ref="refs/heads/$branch" -f sha="$(git rev-parse HEAD)" > /dev/null
+          .github/scripts/commit-signed.sh "$branch" "🔖 Mobile release v$NEXT ($BUILD)" > /dev/null
+          sha=$(git rev-parse HEAD)
+          gh api "repos/$GITHUB_REPOSITORY/git/refs" -f ref="refs/tags/mobile-v$NEXT" -f sha="$sha" > /dev/null
+          git tag "mobile-v$NEXT" "$sha"
+          echo "sha=$sha" >> "$GITHUB_OUTPUT"
+
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NEXT: ${{ steps.version.outputs.next }}
+          BUILD: ${{ steps.version.outputs.build }}
+          LAST: ${{ steps.version.outputs.last }}
+        run: |
+          notes="$RUNNER_TEMP/notes.md"
+          range="mobile-v$NEXT"
+          [ -n "$LAST" ] && range="$LAST..mobile-v$NEXT"
+          {
+            echo "News Reader for iOS and Android, version $NEXT (build $BUILD)."
+            echo
+            echo "## Changes${LAST:+ since $LAST}"
+            echo
+            git log "$range" --no-merges --pretty=format:'- %s (%h)' -- flutter app/i18n gherkin/mobile_app.feature gherkin/executable
+            echo
+          } > "$notes"
+          prerelease=()
+          if [ "${NEXT%%.*}" = 0 ]; then prerelease=(--prerelease); fi
+          gh release create "mobile-v$NEXT" --verify-tag --latest=false --title "Mobile v$NEXT" --notes-file "$notes" "${prerelease[@]}"
+
+      - name: Open a pull request with the version
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NEXT: ${{ steps.version.outputs.next }}
+          BUILD: ${{ steps.version.outputs.build }}
+        run: |
+          branch="release/mobile-v$NEXT"
+          # INFO: commits made with GITHUB_TOKEN start no workflows, a dispatch does
+          gh workflow run flutter.yml --ref "$branch"
+          gh workflow run ci.yml --ref "$branch"
+          title="🔖 Mobile release v$NEXT ($BUILD)"
+          body="Sets flutter/pubspec.yaml to $NEXT+$BUILD and the version shown in the app to $NEXT. Tagged mobile-v$NEXT; the checks were started by the release run."
+          if url=$(gh pr create --base main --head "$branch" --title "$title" --body "$body"); then
+            echo "Pull request: $url" >> "$GITHUB_STEP_SUMMARY"
+          else
+            link="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/compare/main...$branch?expand=1"
+            echo "::warning::Could not open the pull request. Open it by hand: $link"
+            echo "Released mobile-v$NEXT. Open the pull request by hand: $link" >> "$GITHUB_STEP_SUMMARY"
+          fi

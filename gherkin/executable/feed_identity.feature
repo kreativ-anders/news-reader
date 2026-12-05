@@ -1,4 +1,4 @@
-# Source: app/js/feeds.js
+# Source: app/js/feeds.js, flutter/lib/core/feed_id.dart
 # Implementation: app/js/feeds.js
 # Executable: tests/js/feed-identity.bdd.test.mjs
 @executable @feeds @sync-format

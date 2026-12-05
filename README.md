@@ -72,6 +72,20 @@ Item flow: *Inbox* → *Read now* (opens the original in a new tab and files it 
 
 **Input** – swipe (default right = *Later*, left = *Not interested*; configurable), keys `j`/`k`, `↓`/`↑` (once a card is selected), `o`/`Enter`, `l`, `x`, `d`, `u`, `r`, `1`–`4` (Inbox, Later, Done, Feeds), `/`, Ctrl/⌘ K, `v`, `Esc`, `?` (overview).
 
+## Native app (`flutter/`)
+
+A first, slim Flutter app for iOS and Android (issue #3), one Flutter project – desktop targets can be added to it later with `flutter create --platforms=macos,windows,linux .`. It is not served: the example configs and `tests/support/router.php` answer `/flutter` with 404.
+
+- `lib/core/` – pure Dart, no Flutter imports: `feed_id.dart` (bit-identical port of `normalizeUrl`, `feedId`, `cleanTitle` from `app/js/feeds.js`), `records.dart` (the PWA's feed and item record shapes), `store.dart` (one JSON file per device, written atomically), `collector.dart` (`/api/collect` over `dart:io`), `reader.dart` (Inbox, Later, Done rules of `app/js/app.js`).
+- `lib/ui/home.dart` – Material 3 screens in the PWA's order: Inbox, Later, Done, Feeds, Settings. Every swipe is also a button.
+- `lib/i18n.dart` – reads `assets/i18n/*.json`, a copy of `app/i18n/*.json` (`dart run tool/copy_i18n.dart`; a test fails while they differ).
+- Packages: only the Flutter SDK and the Flutter team's own plugins (`path_provider`, `url_launcher`, `flutter_localizations`); no third-party SDKs, no analytics.
+- Not yet: sync and pairing, OPML, folders, offline copies, share sheet, background refresh.
+
+`cd flutter && flutter test` runs the app's tests, including `gherkin/executable/feed_identity.feature` through a small Dart runner (`test/support/gherkin.dart`), so PWA and app compute the same feed ids. `flutter run` starts it on a simulator or device.
+
+**Release:** Actions → *Mobile release* → patch, minor or major (`.github/workflows/mobile-release.yml`). After the Flutter checks it raises the version in `pubspec.yaml` and `lib/main.dart` plus the build number, tags `mobile-vX.Y.Z`, publishes a GitHub pre-release and opens the version PR. Store builds and uploads follow once the developer accounts exist.
+
 ## Build and release
 
 The generated language pages are committed. Re-run the build only after changing `index.html`, `feeds.html`, `tools/discover-feeds.json`, `privacy.html`, `imprint.html`, `thanks.html`, `404.html` or `i18n/*.json`, or to build for another domain ([self-hosting](https://github.com/kreativ-anders/news-reader/wiki/Installation#update)):
@@ -118,6 +132,8 @@ node tools/build-og-images.mjs --site=https://news-reader.app/
 | Docs | part of `npm run test:js` | the `wiki/` submodule names every `NR_*` setting and every server error code, its links resolve, and links into it from README, site, API docs and `llms.txt` point to existing pages |
 | nginx | part of `npm run test:api` | the three example configs under a real nginx (skipped without one): localized 404 page, blocked paths |
 | E2E | `npm run test:e2e` | Playwright/Chromium desktop + mobile: every view and language, onboarding, item flow, keyboard, swipe, OPML, share target, two-device sync incl. hardening, offline reader, service worker, site pages – any JS exception or `console.error` fails |
+
+**Native app** – `cd flutter && flutter analyze && flutter test` (Flutter stable); its tests link to features with `// Gherkin:` like the others.
 
 **Behaviour spec** – `gherkin/` describes what the app, the API and the site do as Gherkin scenarios; `gherkin/README.md` is the index. Features in `gherkin/executable/` run step by step in `npm run test:js` / `test:api` through a small dependency-free runner (`tests/support/gherkin.mjs`, `*.bdd.test.mjs`). `tests/js/gherkin.test.mjs` fails when a feature names a missing file, a test marker (`// Gherkin: gherkin/<x>.feature`) points nowhere, a feature has no covering test, a module is in no feature's `# Source:`, or the index is out of date.
 

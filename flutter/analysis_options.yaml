@@ -1,0 +1,16 @@
+# INFO: no lint package – the analyzer's own checks plus strict typing
+analyzer:
+  exclude:
+    - build/**
+    - android/**
+    - ios/**
+  language:
+    strict-casts: true
+    strict-raw-types: true
+linter:
+  rules:
+    - avoid_print
+    - prefer_const_constructors
+    - prefer_final_locals
+    - unawaited_futures
+    - use_build_context_synchronously

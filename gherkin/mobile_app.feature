@@ -1,0 +1,60 @@
+# Source: flutter/lib/main.dart, flutter/lib/ui/home.dart, flutter/lib/core/reader.dart, flutter/lib/core/records.dart, flutter/lib/core/store.dart, flutter/lib/core/collector.dart, flutter/lib/core/feed_id.dart, flutter/lib/i18n.dart
+# Implementation: flutter/lib/core/reader.dart
+@native @flow
+Feature: The native app (iOS and Android) follows the same rules as the web app
+  The Flutter app in flutter/ is a first, slim version of the native app (issue #3). It keeps the rules of the
+  web app: reading data stays on the device, posts arrive newest first and move only by the user's decision.
+  Records have the web app's shape, so pairing can follow without a format change. Not in this version yet:
+  sync and pairing, OPML, folders, offline copies, share sheet, background refresh.
+
+  Scenario: First run invites to follow a website
+    Given I follow no feed yet
+    When I open the app
+    Then the Inbox says my front page is empty
+    And "Add your first feed" opens Feeds
+
+  Scenario: Following a website fills the Inbox like on the web
+    When I follow "example.com/feed" in Feeds
+    Then the app asks the Collector of my server, never the source directly
+    And the feed gets the same feed id as in the web app
+    And the Inbox shows its posts of the last 14 days, at least the newest 3, newest first
+    And a feed I already follow is refused, and server errors get the web app's friendly texts
+
+  Scenario: Posts move only by my decision, and every move can be undone
+    When I choose Read now, Later or Not interested on a post in the Inbox
+    Then Read now opens the original in the browser and files the post under Done, like tapping its headline
+    And Later and Not interested move it to Later or Done › Not interested
+    And a toast offers to undo for a few seconds
+    And swiping right (Later) or left (Not interested) is only a shortcut: every action is also a button
+
+  Scenario: Later and Done stay complete
+    Given I saved a post for later
+    When its feed no longer lists it, or I unfollow the feed
+    Then Later still shows its title and link, from the snapshot in its record
+
+  Scenario: Opening the app checks for new posts
+    When I open the app or bring it back after 15 minutes
+    Then all followed feeds are checked, three at a time
+    And pulling down the Inbox or the refresh button checks them at once
+    And a feed that fails keeps its posts and shows the reason in Feeds
+
+  Scenario: Everything stays on the device
+    When I close and reopen the app
+    Then feeds, decisions, language, appearance and server are still there, from one file in the app's own storage
+    And a damaged file is kept aside instead of being overwritten
+
+  Scenario: Settings mirror the web app
+    When I open Settings
+    Then I can pick the language (English, Deutsch, Français, Italiano, Español) and the appearance
+    And I can enter my own server, which must be a web address
+    And privacy, imprint and kreativ-anders open in the browser
+
+  Scenario: A mobile release raises version and build number
+    When the "Mobile release" workflow runs with patch, minor or major
+    Then flutter/pubspec.yaml and the version in Settings get the next version, and the build number rises by one
+    And the release commit is tagged mobile-vX.Y.Z and reaches main through a pull request
+
+  Scenario: The app speaks the web app's texts
+    Then every text comes from app/i18n/*.json, copied to flutter/assets/i18n/ by tool/copy_i18n.dart
+    And plurals and placeholders follow app/js/i18n.js
+    And views appear in the web app's order: Inbox, Later, Done, Feeds, Settings

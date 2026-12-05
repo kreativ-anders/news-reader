@@ -115,7 +115,7 @@ server {
         try_files $uri =404;
     }
 
-    location ~ ^/(src|var|vendor|tests|tools|gherkin|wiki)(/|$) {
+    location ~ ^/(src|var|vendor|tests|tools|gherkin|wiki|flutter)(/|$) {
         return 404;
     }
 

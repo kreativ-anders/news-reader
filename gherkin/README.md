@@ -51,9 +51,10 @@ Every module in `app/js/`, `app/sw.js`, `src/` and `api/index.php` must appear i
 | `sync_server.feature` | Sync data storage, races, CORS, expiry, limits | API `sync`, `gc`; PHP `sync` |
 | `server_protection.feature` | SSRF, bounds, fetch slots, rate limits, blocked paths, API headers | API `security`, `ratelimit`, `slots`, `nginx`; PHP `http`, `security` |
 | `site.feature` | Language pages, thanks redirect, 404 page per language, app page without JavaScript, theme, install, events, preview | E2E `site`; API `nginx`, `security`; JS `og-image`, `i18n` |
+| `mobile_app.feature` | Native app (Flutter, iOS/Android) MVP: follow, Inbox decisions with undo, Later/Done, refresh, local storage, settings, shared texts | Flutter `reader`, `app`, `i18n` (`cd flutter && flutter test`) |
 | `discover.feature` | Discover feeds page: curated list per language, Add into the app, bookmark, suggestion by e-mail, links from site and app | E2E `discover`, `site` |
 | `executable/discover_list.feature` | `tools/discover-feeds.json` complete, YouTube as channel feeds, every page offers exactly its list | **runs** `tests/js/discover-list.bdd.test.mjs` |
-| `executable/feed_identity.feature` | `normalizeUrl`, `extractUrl`, pinned `feedId`, `cleanTitle` | **runs** `tests/js/feed-identity.bdd.test.mjs` |
+| `executable/feed_identity.feature` | `normalizeUrl`, `extractUrl`, pinned `feedId`, `cleanTitle` | **runs** `tests/js/feed-identity.bdd.test.mjs` and, for the native app, `flutter/test/feed_identity_test.dart` |
 | `executable/vault_records.feature` | `validRecord` – which records from other devices are taken | **runs** `tests/js/vault-records.bdd.test.mjs` |
 | `executable/pruning.feature` | `prunable` periods, `slim` sync records, size of a heavy reader, `syncFill` | **runs** `tests/js/pruning.bdd.test.mjs` |
 | `executable/idle_devices.feature` | `isIdleDevice` – which paired devices count as inactive | **runs** `tests/js/idle-devices.bdd.test.mjs` |
