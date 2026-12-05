@@ -13,6 +13,7 @@ Feature: Every new post gets one decision
     When I open the app
     Then the empty Inbox explains Read now, Later and Not interested
     And it offers "Add your first feed", which focuses the address field, OPML import and pairing
+    And small links below lead to privacy, imprint and kreativ-anders, the provider
     And on touch screens a one-time tip explains swiping
 
   Scenario: Read now opens the original and files the post under Done
@@ -20,6 +21,7 @@ Feature: Every new post gets one decision
     Then the original opens in a new tab
     And the post moves to Done
     And a toast offers to undo
+    And the button's tooltip says it opens the post and moves it to Done, like a click on the headline
 
   Scenario: Later keeps the post for reading
     When I choose Later on a post

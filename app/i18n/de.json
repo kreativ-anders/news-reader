@@ -26,6 +26,7 @@
   },
   "act": {
     "reading": "Jetzt lesen",
+    "reading_hint": "Öffnet den Beitrag und legt ihn unter Erledigt ab – wie ein Klick auf die Überschrift",
     "later": "Später",
     "dismissed": "Nicht interessiert",
     "done": "Erledigt",
@@ -204,6 +205,7 @@
     "update_reload": "Neue Version bereit – neu laden",
     "privacy": "Datenschutz",
     "imprint": "Impressum",
+    "by": "ein Projekt von <a href=\"https://kreativ-anders.de\" target=\"_blank\" rel=\"noopener noreferrer\">kreativ-anders</a>",
     "look_title": "Sprache &amp; Darstellung",
     "language": "Sprache",
     "theme": "Darstellung",

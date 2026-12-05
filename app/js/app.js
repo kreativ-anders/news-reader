@@ -209,14 +209,16 @@ function errText(code, message = '', status = 0) {
 }
 const errHtml = (e) => `<span class="err" title="${esc(e.message || '')}">${esc(errText(e.code, e.message, e.status))}</span>`;
 
+// INFO: everything is read first and swapped in at once – a redraw while reading (or a failed read) keeps the old
+//       lists instead of an empty app that asks for the first feed
 async function loadAll() {
-  S.feeds.clear(); S.items.clear(); S.entries.clear();
-  for (const r of await db.getAll('records')) {
-    if (r.kind === 'feed') S.feeds.set(r.id, r);
-    else if (r.kind === 'item') S.items.set(r.id, r);
+  const [records, entries, last, fetchState, swipe] = await Promise.all([db.getAll('records'), db.getAll('entries'), db.kvGet('lastRefresh', 0), db.kvGet('fetchState', {}), db.kvGet('swipe', {})]);
+  const feeds = new Map(), items = new Map();
+  for (const r of records) {
+    if (r.kind === 'feed') feeds.set(r.id, r);
+    else if (r.kind === 'item') items.set(r.id, r);
   }
-  const [entries, last, fetchState, swipe] = await Promise.all([db.getAll('entries'), db.kvGet('lastRefresh', 0), db.kvGet('fetchState', {}), db.kvGet('swipe', {})]);
-  for (const e of entries) S.entries.set(e.id, e);
+  S.feeds = feeds; S.items = items; S.entries = new Map(entries.map((e) => [e.id, e]));
   S.lastRefresh = last;
   Object.entries(fetchState).forEach(([k, v]) => S.fetch.set(k, v));
   S.swipe = { ...SWIPE_DEFAULT, ...swipe };
@@ -579,6 +581,8 @@ function counts() {
 }
 
 // INFO: [target state, label key, icon, css class, keyboard key]
+// INFO: Read now does the same as the headline – the tooltip says so, so the button reads as the decision it is
+const ACT_HINT = { 'act.reading': 'act.reading_hint' };
 const ACTIONS = {
   inbox: [['reading', 'act.reading', ICON.now, 'main', 'o'], ['later', 'act.later', ICON.later, '', 'l'], ['dismissed', 'act.dismissed', ICON.x, 'x', 'x']],
   later: [['reading', 'act.reading', ICON.now, 'main', 'o'], ['done', 'act.done', ICON.done, '', 'd'], ['dismissed', 'act.remove', ICON.x, 'x', 'x']],
@@ -628,7 +632,7 @@ function card(it, view) {
   const [right, left] = swipeFor(view);
   const when = view === 'inbox' ? it.time : it.changed;
   const acts = ACTIONS[view].map(([s, label, icon, cls, key]) =>
-    `<button type="button" class="act ${cls}" data-act="${s}" title="${esc(t(label))}${key ? ` (${key})` : ''}" aria-label="${esc(t(label))}" aria-describedby="t-${esc(it.id)}"${key ? ` aria-keyshortcuts="${key}"` : ''}>${icon}${cls === 'main' ? `<span>${t(label)}</span>` : ''}</button>`).join('');
+    `<button type="button" class="act ${cls}" data-act="${s}" title="${esc(t(ACT_HINT[label] || label))}${key ? ` (${key})` : ''}" aria-label="${esc(t(label))}" aria-describedby="t-${esc(it.id)}"${key ? ` aria-keyshortcuts="${key}"` : ''}>${icon}${cls === 'main' ? `<span>${t(label)}</span>` : ''}</button>`).join('');
   const words = offline.words(it.id);
   const saved = offline.has(it.id) ? `<span class="offline" title="${esc(t('reader.saved'))}">${ICON.offline}<span class="sr">${t('reader.saved')}</span>${words ? `<span>${t('reader.minutes', { n: Math.max(1, Math.round(words / 220)) })}</span>` : ''}</span>` : '';
   const image = S.dupImg.has(it.image) ? '' : httpUrl(it.image);
@@ -945,6 +949,13 @@ function context() {
     </span></div>`;
 }
 
+// INFO: legal pages of the landing site, in the app's language – in Settings and on the first-run screen, so they are
+//       reachable before anything else is set up
+function legalLinks() {
+  const site = '../' + (t.lang === 'en' ? '' : t.lang + '/');
+  return `<p class="legal"><a href="${site}privacy.html">${t('settings.privacy')}</a> · <a href="${site}imprint.html">${t('settings.imprint')}</a> · ${t('settings.by')}</p>`;
+}
+
 // INFO: first run explains the three choices; afterwards the line shows today's progress instead
 function inboxLine(n) {
   if (!n) return t('inbox.nothing_new');
@@ -960,7 +971,7 @@ function renderInbox() {
   if (!feeds.length) {
     viewEl.innerHTML = `<div class="vh"><div><h1 tabindex="-1">${t('inbox.title')}</h1></div></div>
       <div class="empty onboard">${ICON.view.inbox}<strong>${t('inbox.empty_title')}</strong><span>${t('inbox.empty_text')}</span><span>${t('inbox.empty_how')}</span>
-      <span class="row"><button class="btn btn-primary" data-view="feeds" type="button">${t('inbox.add_first')}</button><button class="btn btn-ghost" type="button" id="startImport">${ICON.upload}<span>${t('inbox.import')}</span></button><button class="btn btn-ghost" type="button" id="startPair">${t('inbox.pair')}</button></span></div>`;
+      <span class="row"><button class="btn btn-primary" data-view="feeds" type="button">${t('inbox.add_first')}</button><button class="btn btn-ghost" type="button" id="startImport">${ICON.upload}<span>${t('inbox.import')}</span></button><button class="btn btn-ghost" type="button" id="startPair">${t('inbox.pair')}</button></span>${legalLinks()}</div>`;
     return;
   }
   const all = inboxEntries();
@@ -1056,7 +1067,7 @@ function renderFeeds() {
     <section class="panel">
       <h2>${t('feeds.io_title')}</h2>
       <p id="ioText">${t('feeds.io_text')}</p>
-      <div class="row"><button class="btn btn-ghost" type="button" id="opmlPick">${ICON.upload}<span>${t('feeds.import')}</span></button><button class="btn btn-ghost" type="button" id="opmlOut"${feeds.length ? '' : ' disabled'}>${ICON.download}<span>${t('feeds.export')}</span></button><a class="btn btn-ghost" href="${esc(bookmarklet)}" onclick="return false" aria-describedby="ioText">+ News</a></div>
+      <div class="row"><button class="btn btn-ghost" type="button" id="opmlPick">${ICON.upload}<span>${t('feeds.import')}</span></button><button class="btn btn-ghost" type="button" id="opmlOut"${feeds.length ? '' : ' disabled'}>${ICON.download}<span>${t('feeds.export')}</span></button><a class="btn btn-ghost" href="${esc(bookmarklet)}" data-bookmarklet aria-describedby="ioText">+ News</a></div>
       <div class="result" id="opmlResult" aria-live="polite"></div>
     </section>`;
   if (S.share) {
@@ -1073,11 +1084,10 @@ async function renderSettings() {
   const opt = (value, label, cur) => `<option value="${value}"${value === cur ? ' selected' : ''}>${label}</option>`;
   const swipeOpts = (cur) => SWIPE_CHOICES.map((s) => opt(s, t(s === 'none' ? 'act.none' : 'act.' + s), cur)).join('');
   if (S.view !== 'settings') return; // INFO: the user navigated away while the settings were loading
-  const site = '../' + (t.lang === 'en' ? '' : t.lang + '/'); // INFO: legal pages of the landing site, in the app's language
   const local = t('settings.local_text', {
     feeds: t('settings.local_feeds', { n: liveFeeds().length }), items: t('settings.local_items', { n: S.items.size }), entries: t('settings.local_entries', { n: S.entries.size }),
   });
-  viewEl.innerHTML = `<div class="vh"><div><h1 tabindex="-1">${t('settings.title')}</h1><p>${t('settings.subtitle', { version: VERSION })}</p>${S.updateReady ? `<div class="row"><button class="btn btn-ghost" type="button" data-reload>${t('settings.update_reload')}</button></div>` : ''}<p class="legal"><a href="${site}privacy.html">${t('settings.privacy')}</a> · <a href="${site}imprint.html">${t('settings.imprint')}</a></p></div></div>
+  viewEl.innerHTML = `<div class="vh"><div><h1 tabindex="-1">${t('settings.title')}</h1><p>${t('settings.subtitle', { version: VERSION })}</p>${S.updateReady ? `<div class="row"><button class="btn btn-ghost" type="button" data-reload>${t('settings.update_reload')}</button></div>` : ''}${legalLinks()}</div></div>
     <section class="panel">
       <h2>${t('settings.look_title')}</h2>
       <div class="grid2">
@@ -1387,6 +1397,8 @@ window.addEventListener('popstate', () => {
 
 document.addEventListener('click', async (ev) => {
   const el = ev.target;
+  // INFO: the bookmarklet is meant to be dragged to the bookmarks bar – a click does nothing (no inline handler: CSP)
+  if (el.closest('[data-bookmarklet]')) return ev.preventDefault();
   if (el === $('#srcDrawer')) return $('#srcDrawer').close();
   if (el.closest('#srcMenu')) return openDrawer();
   const filterBtn = el.closest('[data-filter]');
@@ -1994,11 +2006,18 @@ sync.addEventListener('removed', (e) => {
   const k = e.detail?.stale ? 'devices.stale_link' : 'devices.removed_self';
   dialog({ title: t(k + '_title'), body: `<p>${t(k + '_body')}</p>`, cancel: '' });
 });
+let staleLists = false;
 sync.addEventListener('remote', async (e) => {
   const newFeeds = e.detail.filter((r) => r.kind === 'feed' && !r.data.d && !S.feeds.has(r.id));
   const gone = e.detail.filter((r) => r.kind === 'feed' && r.data.d);
-  for (const r of gone) await db.deleteEntriesForFeed(r.id);
-  await loadAll();
+  try {
+    for (const r of gone) await db.deleteEntriesForFeed(r.id);
+    await loadAll();
+  } catch {
+    // INFO: the changes are stored – the next return to the app loads them
+    staleLists = true;
+    return;
+  }
   renderSoft();
   if (e.detail.some((r) => r.kind === 'item')) scheduleOffline();
   if (newFeeds.length) {
@@ -2026,6 +2045,7 @@ offline.addEventListener('change', () => {
 window.addEventListener('offline', () => sync.run());
 document.addEventListener('visibilitychange', () => {
   if (document.visibilityState !== 'visible') return;
+  if (staleLists) loadAll().then(() => { staleLists = false; renderSoft(); }, () => {});
   flushOpened();
   sync.run();
   checkUpdate();

@@ -26,6 +26,7 @@
   },
   "act": {
     "reading": "Lire maintenant",
+    "reading_hint": "Ouvre l’article et le range dans Terminé – comme un clic sur son titre",
     "later": "Plus tard",
     "dismissed": "Pas intéressé",
     "done": "Terminé",
@@ -204,6 +205,7 @@
     "update_reload": "Nouvelle version prête – recharger",
     "privacy": "Confidentialité",
     "imprint": "Mentions légales",
+    "by": "un projet de <a href=\"https://kreativ-anders.de\" target=\"_blank\" rel=\"noopener noreferrer\">kreativ-anders</a>",
     "look_title": "Langue et apparence",
     "language": "Langue",
     "theme": "Apparence",

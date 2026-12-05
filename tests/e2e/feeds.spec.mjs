@@ -307,6 +307,12 @@ test('share target / bookmarklet prefill the follow form', async ({ app, page })
 
   await app.open(`?text=${encodeURIComponent(`Look at ${shared} please`)}`);
   await expect(page.locator('#addUrl')).toHaveValue(shared);
+
+  // INFO: a click on the bookmarklet stays on the page (the fixture fails on any CSP report from an inline handler)
+  const before = page.url();
+  await page.locator('[data-bookmarklet]').click();
+  await expect(page.locator('[data-view="feeds"][aria-current="page"]').first()).toBeVisible();
+  expect(page.url()).toBe(before);
 });
 
 test('a saved copy says whether the source failed or was just not asked, and how old it is', async ({ app, page }) => {
