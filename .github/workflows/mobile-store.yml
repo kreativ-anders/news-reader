@@ -1,0 +1,130 @@
+name: Mobile store
+
+# Builds the signed apps of a mobile-vX.Y.Z tag and uploads them for testing: iOS → TestFlight, Android → Google
+# Play internal testing (flutter/fastlane/Fastfile). Store release to everyone stays a manual step in the consoles.
+#
+# Started by mobile-release.yml on the new tag (a tag pushed with GITHUB_TOKEN starts no workflow, a dispatch does),
+# or by hand: Actions → Mobile store → Run workflow → pick the tag. Branches are refused.
+#
+# Secrets live in the environment "app-stores" (Settings → Environments). Limit it to tags mobile-v* and, if you
+# like, add yourself as required reviewer – then no other ref and no pull request can ever read them.
+# A platform whose secrets are missing is skipped with a notice, so the workflow runs before the accounts exist.
+#
+#   iOS      ASC_KEY_ID, ASC_ISSUER_ID, ASC_KEY_P8      App Store Connect API key (role App Manager)
+#            MATCH_GIT_URL, MATCH_PASSWORD,             fastlane match: private repo with the encrypted signing
+#            MATCH_GIT_BASIC_AUTHORIZATION              certificate and profile, read only (base64 "user:token")
+#            variable APPLE_TEAM_ID                     Apple Developer team id (not a secret)
+#   Android  PLAY_SERVICE_ACCOUNT_JSON                  Google Play service account, access to this app only
+#            ANDROID_UPLOAD_KEYSTORE_BASE64,            upload key (Play App Signing keeps the app signing key)
+#            ANDROID_UPLOAD_KEYSTORE_PASSWORD,
+#            ANDROID_UPLOAD_KEY_ALIAS, ANDROID_UPLOAD_KEY_PASSWORD
+#            variable PLAY_RELEASE_STATUS (optional)    draft (default, required until the first review) or completed
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: mobile-store-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  android:
+    name: Android → Play internal testing
+    if: startsWith(github.ref, 'refs/tags/mobile-v')
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    environment: app-stores
+    steps:
+      - name: Secrets set?
+        id: ready
+        env:
+          KEYSTORE: ${{ secrets.ANDROID_UPLOAD_KEYSTORE_BASE64 }}
+          PLAY: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+        run: |
+          if [ -n "$KEYSTORE" ] && [ -n "$PLAY" ]; then echo "ok=true" >> "$GITHUB_OUTPUT"; exit 0; fi
+          echo "::notice::Android upload skipped – the secrets of the environment app-stores are not set yet."
+
+      # INFO: no credentials in the checkout – fastlane's gems run in this job
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        if: steps.ready.outputs.ok
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        if: steps.ready.outputs.ok
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - uses: ./.github/actions/setup-flutter
+        if: steps.ready.outputs.ok
+
+      - uses: ruby/setup-ruby@7eaac3fe3108dfb746bef3a3c1a21344d57923c7 # v1.348.0
+        if: steps.ready.outputs.ok
+        with:
+          working-directory: flutter
+          bundler-cache: true
+
+      - name: Build and upload
+        if: steps.ready.outputs.ok
+        working-directory: flutter
+        env:
+          KEYSTORE: ${{ secrets.ANDROID_UPLOAD_KEYSTORE_BASE64 }}
+          NR_UPLOAD_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_UPLOAD_KEYSTORE_PASSWORD }}
+          NR_UPLOAD_KEY_ALIAS: ${{ secrets.ANDROID_UPLOAD_KEY_ALIAS }}
+          NR_UPLOAD_KEY_PASSWORD: ${{ secrets.ANDROID_UPLOAD_KEY_PASSWORD }}
+          PLAY_SERVICE_ACCOUNT_JSON: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+          PLAY_RELEASE_STATUS: ${{ vars.PLAY_RELEASE_STATUS || 'draft' }}
+        run: |
+          export NR_UPLOAD_KEYSTORE="$RUNNER_TEMP/upload.jks"
+          trap 'rm -f "$NR_UPLOAD_KEYSTORE"' EXIT
+          printf '%s' "$KEYSTORE" | base64 --decode > "$NR_UPLOAD_KEYSTORE"
+          unset KEYSTORE
+          bundle exec fastlane android beta
+
+  ios:
+    name: iOS → TestFlight
+    if: startsWith(github.ref, 'refs/tags/mobile-v')
+    runs-on: macos-latest
+    timeout-minutes: 45
+    environment: app-stores
+    steps:
+      - name: Secrets set?
+        id: ready
+        env:
+          ASC: ${{ secrets.ASC_KEY_P8 }}
+          MATCH: ${{ secrets.MATCH_PASSWORD }}
+          TEAM: ${{ vars.APPLE_TEAM_ID }}
+        run: |
+          if [ -n "$ASC" ] && [ -n "$MATCH" ] && [ -n "$TEAM" ]; then echo "ok=true" >> "$GITHUB_OUTPUT"; exit 0; fi
+          echo "::notice::iOS upload skipped – the secrets and APPLE_TEAM_ID of the environment app-stores are not set yet."
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        if: steps.ready.outputs.ok
+        with:
+          persist-credentials: false
+
+      - uses: ./.github/actions/setup-flutter
+        if: steps.ready.outputs.ok
+
+      - uses: ruby/setup-ruby@7eaac3fe3108dfb746bef3a3c1a21344d57923c7 # v1.348.0
+        if: steps.ready.outputs.ok
+        with:
+          working-directory: flutter
+          bundler-cache: true
+
+      - name: Build and upload
+        if: steps.ready.outputs.ok
+        working-directory: flutter
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+          MATCH_GIT_URL: ${{ secrets.MATCH_GIT_URL }}
+          MATCH_PASSWORD: ${{ secrets.MATCH_PASSWORD }}
+          MATCH_GIT_BASIC_AUTHORIZATION: ${{ secrets.MATCH_GIT_BASIC_AUTHORIZATION }}
+          FASTLANE_TEAM_ID: ${{ vars.APPLE_TEAM_ID }}
+        run: bundle exec fastlane ios beta

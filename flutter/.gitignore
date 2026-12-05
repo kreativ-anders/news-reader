@@ -46,3 +46,16 @@ app.*.map.json
 
 # Widget Preview related
 .widget_preview/
+
+# INFO: release tooling – generated files and anything that could hold a credential
+/fastlane/report.xml
+/fastlane/README.md
+/fastlane/test_output/
+/vendor/bundle/
+/.bundle/
+*.jks
+*.keystore
+*.p8
+*.p12
+*.mobileprovision
+key.properties
