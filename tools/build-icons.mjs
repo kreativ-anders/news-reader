@@ -9,7 +9,7 @@ import { fileURLToPath } from 'node:url';
 import { chromium } from '@playwright/test';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
-const TOUCH = 'apple-touch-icon-v4.png';
+const TOUCH = 'apple-touch-icon-v5.png';
 const svg = (f) => readFileSync(join(ROOT, 'brand', f), 'utf8').replace(/<title>.*?<\/title>/, '');
 
 // INFO: full bleed without alpha – iOS fills transparency with black and a mask cuts the corners itself
