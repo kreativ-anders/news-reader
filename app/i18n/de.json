@@ -259,6 +259,9 @@
     "key_r": "Feeds aktualisieren",
     "key_num": "Ansicht wechseln",
     "local_title": "Auf diesem Gerät",
+    "backup_reminder": "An Sicherung der Feeds erinnern",
+    "backup_on": "Ja, wenn sich meine Feeds geändert haben",
+    "backup_off": "Nein",
     "local_text": "{feeds}, {items} und {entries}.",
     "reset": "Dieses Gerät zurücksetzen",
     "density": "Layout",
@@ -292,6 +295,12 @@
     "key_arrows": "nächster / vorheriger, sobald ein Beitrag gewählt ist",
     "key_esc": "Auswahl aufheben, schließen",
     "key_ctrlk": "suchen und springen (immer aktiv)"
+  },
+  "backup": {
+    "title": "Feeds sichern?",
+    "body": "<p>Deine Feeds liegen nur auf diesem Gerät. Speichere jetzt eine Datei mit deiner Liste – falls dieser Browser seine Daten verliert, kannst du sie unter Feeds wieder importieren.</p>",
+    "ok": "Jetzt exportieren",
+    "later": "Später"
   },
   "dlg": {
     "clear_done_title": "Erledigt-Liste leeren?",

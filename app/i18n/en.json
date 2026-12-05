@@ -259,6 +259,9 @@
     "key_r": "refresh feeds",
     "key_num": "switch view",
     "local_title": "On this device",
+    "backup_reminder": "Remind me to back up my feeds",
+    "backup_on": "Yes, when my feeds changed",
+    "backup_off": "No",
     "local_text": "{feeds}, {items} and {entries}.",
     "reset": "Reset this device",
     "density": "Layout",
@@ -292,6 +295,12 @@
     "key_arrows": "next / previous once a post is selected",
     "key_esc": "clear the selection, close",
     "key_ctrlk": "search and go to (always on)"
+  },
+  "backup": {
+    "title": "Back up your feeds?",
+    "body": "<p>Your feeds live only on this device. Save a file with your list now – if this browser ever loses its data, you can import it again under Feeds.</p>",
+    "ok": "Export now",
+    "later": "Later"
   },
   "dlg": {
     "clear_done_title": "Clear the Done list?",

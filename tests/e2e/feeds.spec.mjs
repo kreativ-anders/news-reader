@@ -338,3 +338,63 @@ test('a saved copy says whether the source failed or was just not asked, and how
   await expect(row.locator('.err')).toHaveCount(0);
   await expect(row).toContainText(/· showing the copy from 3 h/);
 });
+
+test('backup reminder comes after four months with changed feeds, and an export resets it', async ({ app, page }) => {
+  const t0 = Date.parse('2027-01-10T09:00:00Z');
+  const day = 864e5;
+  await page.clock.setFixedTime(t0);
+  await app.open();
+  await app.follow(`${FX()}/feeds/rdf.xml`);
+  const dlg = page.locator('#dlg');
+  await page.clock.setFixedTime(t0 + 119 * day);
+  await app.open('#feeds');
+  await expect(page.locator('.feedrow')).toHaveCount(1);
+  await expect(dlg).not.toBeVisible();
+
+  await page.clock.setFixedTime(t0 + 121 * day);
+  await app.open();
+  await expect(dlg).toBeVisible();
+  await expect(dlg).toContainText('Back up your feeds?');
+  await expect(page.locator('#dlgCancel')).toHaveText('Later');
+  const [download] = await Promise.all([page.waitForEvent('download'), page.locator('#dlgOk').click()]);
+  expect(download.suggestedFilename()).toMatch(/\.opml$/);
+  await expect(dlg).not.toBeVisible();
+  await expect.poll(async () => (await app.kv('backup'))?.at).toBe(t0 + 121 * day);
+
+  await page.clock.setFixedTime(t0 + 400 * day);
+  await app.open();
+  await expect(page.locator('#view')).not.toBeEmpty();
+  await page.waitForTimeout(300);
+  await expect(dlg).not.toBeVisible();
+});
+
+test('backup reminder: "Later" waits a month, Settings can switch it off', async ({ app, page }) => {
+  const t0 = Date.parse('2027-01-10T09:00:00Z');
+  const day = 864e5;
+  await page.clock.setFixedTime(t0);
+  await app.open();
+  await app.follow(`${FX()}/feeds/rdf.xml`);
+  const dlg = page.locator('#dlg');
+  await page.clock.setFixedTime(t0 + 121 * day);
+  await app.open();
+  await expect(dlg).toBeVisible();
+  await page.locator('#dlgCancel').click();
+  await expect(dlg).not.toBeVisible();
+  await expect.poll(async () => (await app.kv('backup'))?.snooze).toBe(t0 + 151 * day);
+
+  await page.clock.setFixedTime(t0 + 140 * day);
+  await app.open();
+  await page.waitForTimeout(300);
+  await expect(dlg).not.toBeVisible();
+
+  await app.go('settings');
+  await page.locator('#backupSel').selectOption('off');
+  await page.clock.setFixedTime(t0 + 160 * day);
+  await app.open();
+  await page.waitForTimeout(300);
+  await expect(dlg).not.toBeVisible();
+
+  await page.evaluate(() => localStorage.removeItem('news.backupReminder'));
+  await app.open();
+  await expect(dlg).toBeVisible();
+});
