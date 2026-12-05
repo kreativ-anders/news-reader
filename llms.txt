@@ -21,6 +21,7 @@ Key facts:
 - [README](https://github.com/kreativ-anders/news-reader/blob/main/README.md): the app – behaviour, storage, accessibility, i18n, build and tests
 - [Self-hosting wiki](https://github.com/kreativ-anders/news-reader/wiki): server setup, configuration and limits, Collector / Article / Sync API incl. sync data format, security, white-label
 - [Landing page](https://news-reader.app/): product overview, features, sync explanation, Collector strategies, self-hosting and FAQ
+- [Discover feeds](https://news-reader.app/feeds.html): well-known feeds per language and topic, added to the app via `/app/?add=<feed URL>`
 - [Privacy policy](https://news-reader.app/privacy.html) · [Imprint](https://news-reader.app/imprint.html)
 - [API](https://news-reader.app/docs/api/): short overview of the three endpoints (Collector, Article, Sync)
 

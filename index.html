@@ -167,6 +167,14 @@
                 },
                 {
                     "@type": "Question",
+                    "name": "How do I find a site’s RSS feed?",
+                    "acceptedAnswer": {
+                        "@type": "Answer",
+                        "text": "Usually you don’t have to. Paste the site’s normal address into News and it finds the feed by itself. For a quick start, Discover feeds lists well-known sources you can add with one click."
+                    }
+                },
+                {
+                    "@type": "Question",
                     "name": "What if a website has no RSS feed?",
                     "acceptedAnswer": {
                         "@type": "Answer",
@@ -398,6 +406,7 @@
       <a class="brand" href="./" aria-label="News Reader home" data-i18n-attr="aria-label:nav.home_label"><svg class="nr-mark" viewBox="0 0 64 64" aria-hidden="true"><rect class="d" x="5" y="8" width="12" height="12" rx="3"/><rect class="f" x="23" y="8" width="36" height="12" rx="3"/><rect class="g" x="5" y="30" width="54" height="9" rx="2"/><rect class="g" x="5" y="47" width="38" height="9" rx="2"/></svg>News <small>Reader</small></a>
       <ul>
         <li><a href="#reader" data-i18n="nav.reader">Reader</a></li>
+        <li><a href="./feeds.html" data-i18n="nav.discover">Discover feeds</a></li>
         <li><a href="#sync" data-i18n="nav.sync">Sync</a></li>
         <li><a href="#collector" data-i18n="nav.collector">Collector</a></li>
         <li><a href="#build" data-i18n="nav.build_your_own">Self-host</a></li>
@@ -482,6 +491,10 @@
         <div class="card rules">
           <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/></svg></div>
           <div><h3 data-i18n="reader.simple_rules_no_ai">Simple rules. No AI.</h3><p data-i18n="reader.simple_rules_no_ai_text">Other readers call themselves “smart” and let an AI study what you open, skip and save. News doesn’t watch you read. Posts arrive newest first and only move when you decide – nothing gets ranked, summarized or hidden behind your back. Simple rules you can see through, for a simple job: reading your feeds.</p></div>
+        </div>
+        <div class="card rules discover-teaser">
+          <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11a9 9 0 0 1 9 9M4 4a16 16 0 0 1 16 16"/><circle cx="5" cy="19" r="1"/></svg></div>
+          <div><h3 data-i18n="reader.discover_title">Not sure where to start?</h3><p data-i18n="reader.discover_text">We picked well-known sources for news, politics, sport, tech and YouTube. One click adds them to News.</p><p><a class="btn btn-ghost" href="./feeds.html" data-i18n="reader.discover_link">Discover feeds</a></p></div>
         </div>
       </div>
     </section>
@@ -774,6 +787,7 @@
           <details><summary data-i18n="faq.what_if_i_lose">What if I lose all my devices?</summary><p data-i18n="faq.then_the_vault_cannot">Then nobody can open your synced data – not even us. That is the price of real end-to-end encryption. Want a backup? Export your feeds as OPML every now and then.</p></details>
           <details><summary data-i18n="faq.who_runs">Who runs news-reader.app?</summary><p data-i18n="faq.who_runs_text">News Reader is run by kreativ-anders in Nuremberg, Germany (Manuel Steinberg, see the <a href="./imprint.html">imprint</a>). It is free to use. People who chip in what they want pay for the server. You can take your data with you at any time: export your feeds as OPML or run your own copy, because News Reader is MIT-licensed.</p></details>
           <details><summary data-i18n="faq.what_is_the_collector">What is the Collector?</summary><p data-i18n="faq.the_collector_is_the">The part of News Reader that fetches your sources. Give it any website or feed address and it finds the new posts – from the site’s feed if there is one, otherwise from its sitemap or the page itself. If a site turns the server away, the app tries to load it straight from your device. Developers can use it directly as a small web API: <code>GET /api/collect?url=…</code>.</p></details>
+          <details><summary data-i18n="faq.how_find_feed">How do I find a site’s RSS feed?</summary><p data-i18n="faq.how_find_feed_text">Usually you don’t have to. Paste the site’s normal address into News and it finds the feed by itself. For a quick start, <a href="./feeds.html">Discover feeds</a> lists well-known sources you can add with one click.</p></details>
           <details><summary data-i18n="faq.what_if_a_website">What if a website has no RSS feed?</summary><p data-i18n="faq.news_can_still_follow">News can still follow it. The Collector then reads the site’s sitemap or picks the newest posts straight from the page.</p></details>
           <details><summary data-i18n="faq.can_i_host_my">Can I host my own News Reader under my own brand?</summary><p data-i18n="faq.yes_it_is_mit">Yes – it is MIT-licensed. Colours and fonts live in one theme file, name and icons in the web app manifest. Run it for yourself, your family, your team or your readers, on your own domain.</p></details>
           <details><summary data-i18n="faq.for_organisations">Is News Reader suitable for companies and public institutions?</summary><p data-i18n="faq.for_organisations_text">Yes. You run it on your own infrastructure, so all data stays under your control and within your jurisdiction. There are no user accounts, no personal profiles and no database, sync data is end-to-end encrypted, and the MIT license means no per-seat fees and no dependency on a vendor. Internal sources on private hosts can be allowed explicitly.</p></details>
@@ -818,7 +832,7 @@
   <footer>
     <div class="wrap">
       <span data-i18n="footer.copyright">© <span id="y">2026</span> News Reader · a project by <a href="https://kreativ-anders.de" rel="noopener">kreativ-anders</a> · MIT license</span>
-      <span><a href="app/">News</a> · <a href="#collector">Collector</a> · <a href="docs/api/">API</a> · <a href="https://github.com/kreativ-anders/news-reader" rel="noopener">GitHub</a></span>
+      <span><a href="app/">News</a> · <a href="./feeds.html" data-i18n="nav.discover">Discover feeds</a> · <a href="#collector">Collector</a> · <a href="docs/api/">API</a> · <a href="https://github.com/kreativ-anders/news-reader" rel="noopener">GitHub</a></span>
       <span><a href="./privacy.html" data-i18n="footer.privacy">Privacy</a> · <a href="./imprint.html" data-i18n="footer.imprint">Imprint</a> · <a href="https://buy.stripe.com/aFa9ATbxpe2u03T2aies002" rel="noopener" data-i18n="footer.support">Pay what you want</a> · <button type="button" id="motionBtn" class="linkbtn" aria-pressed="false" data-i18n="ui.pause_motion">Pause animations</button></span>
     </div>
   </footer>

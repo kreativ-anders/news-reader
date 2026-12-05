@@ -197,7 +197,9 @@
     "strategy_feed": "feed",
     "strategy_sitemap": "sitemap",
     "strategy_page": "de la página",
-    "strategy_client": "desde tu dispositivo"
+    "strategy_client": "desde tu dispositivo",
+    "discover_text": "¿No sabes qué seguir?",
+    "discover_link": "Descubrir feeds"
   },
   "settings": {
     "title": "Ajustes",

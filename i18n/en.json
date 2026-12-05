@@ -25,7 +25,8 @@
     "faq": "FAQ",
     "open_news": "Open News",
     "main_label": "Main",
-    "home_label": "News Reader home"
+    "home_label": "News Reader home",
+    "discover": "Discover feeds"
   },
   "hero": {
     "news_reader": "Open-source RSS reader",
@@ -74,7 +75,10 @@
     "not_interested": "Not interested",
     "gone_without_guilt_one": "Gone, no guilt. One swipe on your phone, one key on your desktop. <kbd>x</kbd>",
     "simple_rules_no_ai": "Simple rules. No AI.",
-    "simple_rules_no_ai_text": "Other readers call themselves “smart” and let an AI study what you open, skip and save. News doesn’t watch you read. Posts arrive newest first and only move when you decide – nothing gets ranked, summarized or hidden behind your back. Simple rules you can see through, for a simple job: reading your feeds."
+    "simple_rules_no_ai_text": "Other readers call themselves “smart” and let an AI study what you open, skip and save. News doesn’t watch you read. Posts arrive newest first and only move when you decide – nothing gets ranked, summarized or hidden behind your back. Simple rules you can see through, for a simple job: reading your feeds.",
+    "discover_title": "Not sure where to start?",
+    "discover_text": "We picked well-known sources for news, politics, sport, tech and YouTube. One click adds them to News.",
+    "discover_link": "Discover feeds"
   },
   "features": {
     "everything_a_reader_needs": "Everything a reader needs. Nothing it doesn't.",
@@ -196,7 +200,9 @@
     "what_do_i_need": "What do I need to host it?",
     "php_with": "PHP 8.5+ with dom, libxml and mbstring (curl recommended), a web server with HTTPS and a writable var/ folder. No database server, no build step, no background workers. An nginx config is included.",
     "can_i_switch": "Can I bring my feeds from another reader?",
-    "yes_export_opml": "Yes. Almost every feed reader can export your subscriptions as an OPML file – import it in News under Feeds and you are done. News exports OPML too, so you are free to leave any time."
+    "yes_export_opml": "Yes. Almost every feed reader can export your subscriptions as an OPML file – import it in News under Feeds and you are done. News exports OPML too, so you are free to leave any time.",
+    "how_find_feed": "How do I find a site’s RSS feed?",
+    "how_find_feed_text": "Usually you don’t have to. Paste the site’s normal address into News and it finds the feed by itself. For a quick start, <a href=\"./feeds.html\">Discover feeds</a> lists well-known sources you can add with one click."
   },
   "final": {
     "start_reading": "Start reading.",
@@ -249,7 +255,7 @@
     "pirsch_h": "Visitor statistics with Pirsch Analytics",
     "pirsch_1": "All pages of this website use Pirsch Analytics, a cookie-free web analytics service built on privacy by design. The News app itself uses no analytics at all. To count visitors, Pirsch derives a visitor ID from the IP address, the user agent, the date and a salt using a one-way hash function when a page view arrives.",
     "pirsch_2": "The IP address is stored neither in full nor in part and is irreversibly anonymised by the hash. Because the date and a per-website salt are included, visitors cannot be recognised for longer than 24 hours and cannot be tracked across websites. A rough location (country, city) is derived from a locally hosted database. Pirsch sets no cookies and stores nothing on your device. Only the page viewed is recorded, without query parameters or anchors – never the content of your feeds, your reading list, pairing links or addresses you share with the app.",
-    "pirsch_events": "We also count a few clicks as anonymous events, to see which information helps: opening and installing the app, the links to GitHub, the API documentation and the payment page, opening an FAQ question, choosing a Collector example, switching language, theme or animations, and visits to missing pages. Each event only carries fixed values such as the event name, its position on the page, the page language or the chosen option – never text you enter and nothing that identifies you. It is counted with the same anonymous visitor ID as page views. Legal basis: Art. 6(1)(f) GDPR.",
+    "pirsch_events": "We also count a few clicks as anonymous events, to see which information helps: opening and installing the app, the links to GitHub, the API documentation and the payment page, opening an FAQ question, adding a feed from the list on “Discover feeds”, copying the bookmark button, choosing a Collector example, switching language, theme or animations, and visits to missing pages. Each event only carries fixed values such as the event name, its position on the page, the page language or the chosen option – never text you enter and nothing that identifies you. It is counted with the same anonymous visitor ID as page views. Legal basis: Art. 6(1)(f) GDPR.",
     "pirsch_3": "Provider: Emvi Software GmbH, Nickelstraße 1b, 33378 Rheda-Wiedenbrück, Germany. Processing takes place on servers in Germany; no data is transferred to third countries. Legal basis: Art. 6(1)(f) GDPR – our legitimate interest in understanding which content is found and used. More: <a href=\"https://docs.pirsch.io/privacy\" rel=\"noopener\">privacy at Pirsch Analytics</a>.",
     "storage_h": "Local settings instead of cookies",
     "storage_text": "This website sets no cookies. If you choose a language or a colour theme, that choice is saved in your browser’s local storage (<code>nr.lang</code>, <code>nr.theme</code>) and never transmitted. The News app also keeps its display settings (<code>news.*</code>) there and stores your feeds, entries, offline copies and sync key in your browser’s database (IndexedDB). None of this is transmitted except as described below – for sync only in encrypted form. This is strictly necessary to provide the functions you asked for (§ 25(2) no. 2 TDDDG). You can delete it at any time in your browser settings.",
@@ -274,7 +280,9 @@
     "rights_1": "You have the right of access (Art. 15 GDPR), rectification (Art. 16), erasure (Art. 17), restriction of processing (Art. 18), data portability (Art. 20) and to object (Art. 21). To exercise them, contact us using the details above. You may also lodge a complaint with a data protection supervisory authority, for example the one responsible for us: Bayerisches Landesamt für Datenschutzaufsicht (BayLDA), Promenade 18, 91522 Ansbach, Germany, <a href=\"https://www.lda.bayern.de\" rel=\"noopener\">www.lda.bayern.de</a>.",
     "rights_2": "Statistics and caches contain no data that could be attributed to you (no cookies, no stored IP addresses, recognition for at most 24 hours), so we usually cannot assign individual records to a person.",
     "rights_3": "Your reading data is on your devices, and your synced data is encrypted with a key only you hold. You can export your feeds as OPML at any time and delete everything in the app.",
-    "updated": "Last updated: September 2026."
+    "updated": "Last updated: December 2026.",
+    "mail_h": "Feed suggestions by e-mail",
+    "mail_text": "If you suggest a feed, your e-mail program sends us an ordinary e-mail. We use your address and message only to look at your suggestion and to answer you, and we do not keep them longer than that requires. Legal basis: Art. 6(1)(f) GDPR."
   },
   "imprint": {
     "meta_title": "Imprint – News Reader",
@@ -311,5 +319,38 @@
     "api": "API documentation",
     "source": "Source code on GitHub",
     "languages": "Other languages"
+  },
+  "discover": {
+    "meta_title": "Discover RSS feeds – News Reader",
+    "meta_description": "News, politics, sport, tech and YouTube feeds you can add to News with one click, plus a bookmark button for any site you read.",
+    "title": "Discover feeds",
+    "lead": "Pick a few sources to start with. “Add” opens News with the address already filled in, so all that is left is a tap on Follow.",
+    "jump_label": "Topics",
+    "cat_news": "News",
+    "cat_politics": "Politics",
+    "cat_sport": "Sport",
+    "cat_tech": "Tech",
+    "cat_youtube": "YouTube",
+    "add": "+ Add",
+    "add_named": "Add {name} to News",
+    "english_title": "In English",
+    "english_text": "Big English-language sources, in case you read those too.",
+    "checked": "We last checked every address on {date}. Nobody pays to be on this list.",
+    "date_format": "j M Y",
+    "any_title": "Your site isn’t listed?",
+    "any_text": "Paste its normal address into News, like theverge.com or the address of a blog. News finds the feed by itself. If the site has none, News reads the new posts straight from the page.",
+    "any_youtube": "For YouTube, the channel address is enough, for example youtube.com/@kurzgesagt.",
+    "any_find": "Want to find the feed yourself? Look for the orange RSS icon or a link called RSS or Feed. Many sites also have one at /feed or /rss after their address.",
+    "bm_title": "Add sites while you browse",
+    "bm_text": "Drag this button to your bookmarks bar. When you are on a site you want to follow, click the bookmark and News opens with its address.",
+    "bm_bar": "No bookmarks bar? Press Ctrl+Shift+B to show it, or ⌘+Shift+B on a Mac.",
+    "bm_copy": "Copy the bookmark",
+    "bm_copied": "Copied. Add a new bookmark and paste this as its address (URL).",
+    "bm_copy_failed": "Your browser doesn’t allow copying here. Drag the button to the bar instead.",
+    "bm_phone": "On your phone, install News first. On Android you will then find News in the Share menu of any site. On iPhone, copy the site’s address and paste it into News under Feeds.",
+    "miss_title": "Missing a feed?",
+    "miss_text": "Tell us which site you would like to see here. If it suits the list, we’ll add it.",
+    "miss_button": "Suggest a feed",
+    "miss_subject": "Feed suggestion for News Reader"
   }
 }

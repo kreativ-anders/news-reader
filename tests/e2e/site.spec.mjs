@@ -3,7 +3,7 @@
 import { test, expect, API } from './fixtures.mjs';
 
 const LANGS = ['en', 'de', 'fr', 'it', 'es'];
-const PAGES = ['', 'privacy.html', 'imprint.html', 'thanks.html']
+const PAGES = ['', 'feeds.html', 'privacy.html', 'imprint.html', 'thanks.html']
   .flatMap((page) => LANGS.map((lang) => [`/${lang === 'en' ? '' : lang + '/'}${page}`, lang]));
 
 for (const [path, lang] of PAGES) {
@@ -98,7 +98,7 @@ test('API docs page loads and links resolve', async ({ page, request }) => {
 
 test('sitemap and robots are valid', async ({ request }) => {
   const sitemap = await (await request.get(API() + '/sitemap.xml')).text();
-  expect((sitemap.match(/<url>/g) || []).length).toBe(17); // 5 languages × (index, privacy, imprint) + app + API docs
+  expect((sitemap.match(/<url>/g) || []).length).toBe(22); // 5 languages × (index, feeds, privacy, imprint) + app + API docs
   expect(sitemap).toMatch(/\/de\/privacy\.html<\/loc>/);
   expect(sitemap).not.toMatch(/thanks\.html/);
   expect(sitemap).toMatch(/\/app\/<\/loc>/);

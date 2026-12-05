@@ -1,5 +1,5 @@
 // Following, refreshing, unfollowing feeds; OPML; share target / bookmarklet.
-// Gherkin: gherkin/feeds.feature, gherkin/refresh.feature
+// Gherkin: gherkin/feeds.feature, gherkin/refresh.feature, gherkin/discover.feature
 import { writeFileSync } from 'node:fs';
 import { test, expect, API, FX } from './fixtures.mjs';
 
@@ -337,4 +337,21 @@ test('a saved copy says whether the source failed or was just not asked, and how
   await expect(row).toContainText('· not refreshed this time');
   await expect(row.locator('.err')).toHaveCount(0);
   await expect(row).toContainText(/· showing the copy from 3 h/);
+});
+
+test('a shared feed that is already followed is named right away and never added twice', async ({ app, page }) => {
+  await app.open();
+  await app.follow(`${FX()}/feeds/rdf.xml`);
+  await app.follow(`${FX()}/guess/`); // a page that resolves to /guess/feed
+  await expect(page.locator('.feedrow')).toHaveCount(2);
+  for (const feed of [`${FX()}/feeds/rdf.xml`, `${FX()}/guess/feed`]) {
+    await page.goto(`${API()}/app/?add=${encodeURIComponent(feed)}`);
+    await expect(page.locator('#addUrl')).toHaveValue(feed);
+    await expect(page.locator('#addResult')).toHaveText('You already follow this one.');
+    await page.locator('#addForm button[type="submit"]').click();
+    await expect(page.locator('#addResult .err')).toBeVisible();
+    await expect(page.locator('.feedrow')).toHaveCount(2);
+  }
+  await page.goto(`${API()}/app/?add=${encodeURIComponent(`${FX()}/feeds/rss.xml`)}`);
+  await expect(page.locator('#addResult')).toHaveText('Link received – tap Follow to subscribe.');
 });
