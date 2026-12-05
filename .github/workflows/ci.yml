@@ -11,7 +11,9 @@
 name: CI
 
 on:
+  # INFO: other branches are tested via their PR – an unfiltered push trigger ran every PR commit twice
   push:
+    branches: [main]
   pull_request:
   workflow_dispatch:
 
