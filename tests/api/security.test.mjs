@@ -52,7 +52,7 @@ describe('rate limits (production config)', () => {
 });
 
 describe('never served', () => {
-  for (const path of ['/src/config.php', '/src/sync.php', '/var/rate/.salt', '/tools/build-i18n.php', '/gherkin/sync.feature', '/.gitignore', '/.git/config']) {
+  for (const path of ['/src/config.php', '/src/sync.php', '/var/rate/.salt', '/tools/build-i18n.php', '/gherkin/sync.feature', '/wiki/Home.md', '/.gitignore', '/.git/config']) {
     it(path, async () => {
       const r = await s.get(path);
       assert.equal(r.status, 404);

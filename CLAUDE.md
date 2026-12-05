@@ -1,6 +1,6 @@
 # CLAUDE.md – rules for working on News Reader
 
-Local-first RSS reader: PWA in `app/`, PHP front controller `api/index.php` + `src/`, static site with generated language copies. `README.md` is the technical reference, `gherkin/` the behaviour spec (index: `gherkin/README.md`); read the relevant section and feature before changing behaviour.
+Local-first RSS reader: PWA in `app/`, PHP front controller `api/index.php` + `src/`, static site with generated language copies. `README.md` is the technical reference for the app, the `wiki/` submodule (GitHub wiki, English) the self-hosting guide incl. config and API, `gherkin/` the behaviour spec (index: `gherkin/README.md`); read the relevant section and feature before changing behaviour.
 
 ## Principles
 
@@ -27,7 +27,7 @@ Local-first RSS reader: PWA in `app/`, PHP front controller `api/index.php` + `s
 
 ## UX and accessibility
 
-- Voice: plain and friendly, informal *du/tu* (French *vous*); no jargon in the app or on the site's user sections. Technical terms belong in README, API docs and the Collector/Self-host sections.
+- Voice: plain and friendly, informal *du/tu* (French *vous*); no jargon in the app or on the site's user sections. Technical terms belong in README, wiki, API docs and the Collector/Self-host sections.
 - Terminology is fixed across app, site and docs: *Inbox, Read now, Later, Not interested, Done, Feeds, Sources, Folder, Sync, Pair*. Say "sync data" to users, not "vault".
 - WCAG 2.2 AA is the floor: real focus management after every redraw and view change, visible focus in forced colours, labelled controls, errors tied to their field (`aria-invalid`), no hover-only or swipe-only functions, reduced motion respected, single-key shortcuts switchable.
 - Order matters: DOM order = reading order; lists newest first; settings from most to least relevant; nav, keys `1`–`5` and view order stay aligned.
@@ -48,8 +48,8 @@ Local-first RSS reader: PWA in `app/`, PHP front controller `api/index.php` + `s
 | inline `<script>` in `app/index.html` | its sha256 in the `<meta>` CSP |
 | inline `<script>` of a site page | CSP hashes in `nginx.conf.example` and `wharf.conf.example` |
 | cache entry format | `NR_CACHE_SCHEMA` |
-| API behaviour, limits, codes, headers | `README.md`, `docs/api/index.html`, `llms.txt` |
-| what is stored or sent | `privacy.*` in `i18n/*.json` (all languages), README *Storage* |
+| API behaviour, limits, codes, headers, `NR_*` settings | `wiki/` (push in the submodule, then commit the pointer), `docs/api/index.html`, `llms.txt` |
+| what is stored or sent | `privacy.*` in `i18n/*.json` (all languages), README *Storage*, wiki *Sync API* / *Security* |
 | user-facing features | site texts / FAQ (plain words), app help texts, `gherkin/*.feature` |
 | a top-level folder that must not be public | deny rule in all `*.conf.example` and `tests/support/router.php` |
 

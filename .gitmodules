@@ -1,0 +1,4 @@
+[submodule "wiki"]
+	path = wiki
+	url = https://github.com/kreativ-anders/news-reader.wiki.git
+	branch = master

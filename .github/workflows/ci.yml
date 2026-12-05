@@ -71,6 +71,8 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v7
+        with:
+          submodules: true # INFO: wiki/ – the docs test checks it against the code
 
       - uses: shivammathur/setup-php@v2
         with:

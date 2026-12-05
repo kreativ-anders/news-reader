@@ -38,6 +38,7 @@ Feature: The project site explains News in five languages
     Given the start page
     When I choose "host it myself" in the switch below the hero
     Then the Collector and self-host sections show and the reader sections hide
+    And the self-host section links to the full guide in the self-hosting wiki
     And the choice is remembered for my next visit
     When I follow a link to a section of the other part, like "Self-host" in the navigation
     Then the switch changes over before the page scrolls there
