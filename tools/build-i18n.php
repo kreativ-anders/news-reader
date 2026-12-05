@@ -4,6 +4,7 @@
 //       i18n/en.json is the single text source; <page> markup + i18n/<lang>.json → <lang>/<page>,
 //       hreflang alternates, sitemap.xml, og:image per language (og-image-<lang>.png from tools/build-og-images.mjs). One static page per language because search engines index one language per URL.
 //       EXTRA_PAGES (single-language) only get their canonical updated and a sitemap entry.
+//       feeds.html: the curated list in tools/discover-feeds.json is rendered per language between <!-- i18n:discover --> markers.
 declare(strict_types=1);
 
 if (PHP_SAPI !== 'cli') {
@@ -13,7 +14,7 @@ if (PHP_SAPI !== 'cli') {
 
 const LANGS   = ['en', 'de', 'fr', 'it', 'es'];          // INFO: first = x-default, served at "/"
 const LOCALES = ['en' => 'en_US', 'de' => 'de_DE', 'fr' => 'fr_FR', 'it' => 'it_IT', 'es' => 'es_ES'];
-const PAGES   = ['index.html' => true, 'privacy.html' => true, 'imprint.html' => true, 'thanks.html' => false, '404.html' => null]; // INFO: page => listed in sitemap; null = error page (see below)
+const PAGES   = ['index.html' => true, 'feeds.html' => true, 'privacy.html' => true, 'imprint.html' => true, 'thanks.html' => false, '404.html' => null]; // INFO: page => listed in sitemap; null = error page (see below)
 const EXTRA_PAGES = ['app/', 'docs/api/'];                // INFO: path relative to --site, file = <path>index.html
 // INFO: nginx serves the error page at any missing address (error_page), so its links are absolute and point into its language;
 //       it has no canonical, no alternates and no sitemap entry (noindex)
@@ -26,6 +27,8 @@ $en = load_json("$root/i18n/en.json");
 $tEn = fn(string $key): ?string => lookup($en, $key);
 $dicts = [];
 foreach (array_slice(LANGS, 1) as $lang) $dicts[$lang] = array_replace_recursive($en, load_json("$root/i18n/$lang.json"));
+
+$discover = load_json("$root/tools/discover-feeds.json");
 
 $sitemapUrls = [];
 foreach (PAGES as $page => $listed) {
@@ -50,6 +53,7 @@ foreach (PAGES as $page => $listed) {
     $updated = preg_replace('/(<meta property="og:url" content=")[^"]*(")/', '${1}' . $urls[LANGS[0]] . '${2}', $updated, 1);
     $updated = preg_replace('/(<meta (?:property="og:image"|name="twitter:image") content=")[^"]*(")/', '${1}' . $site . 'og-image.png${2}', $updated);
     $updated = update_jsonld($updated, $en, $urls[LANGS[0]], LANGS[0], false);
+    $updated = set_discover($updated, $discover, LANGS[0], $tEn);
     if ($updated !== $source) file_put_contents($sourceFile, $updated);
     echo "✓ $page (en" . ($updated !== $source ? ', updated' : ', unchanged') . ")\n";
 
@@ -69,6 +73,7 @@ foreach (PAGES as $page => $listed) {
         if (is_file("$root/og-image-$lang.png")) {
             $html = preg_replace('/(<meta (?:property="og:image"|name="twitter:image") content=")[^"]*(")/', '${1}' . $site . "og-image-$lang.png" . '${2}', $html);
         }
+        $html = set_discover($html, $discover, $lang, $t);
         $html = rewrite_relative_urls($html, '../');
         $html = str_replace(["from './app/js/i18n.js'", "<option value=\"$lang\">"], ["from '../app/js/i18n.js'", "<option value=\"$lang\" selected>"], $html);
         $html = update_jsonld($html, $dict, $urls[$lang], $lang);
@@ -211,6 +216,46 @@ function set_alternates(string $html, string $block, string $page): string
     $re = '/(<!-- i18n:alternates[^>]*-->\n)(.*?)([ \t]*<!-- \/i18n:alternates -->)/s';
     if (!preg_match($re, $html)) fail("marker <!-- i18n:alternates --> missing in $page");
     return preg_replace_callback($re, fn($m) => $m[1] . $block . $m[3], $html, 1);
+}
+
+// INFO: the curated feeds of one language, grouped by category; other languages also get the English feeds.
+//       Names and addresses come from tools/discover-feeds.json and are escaped; "Add" opens the app with ?add=<feed>,
+//       which only fills in the follow form – nothing is followed without the user's click.
+//       A channel often shares its name with the site (tagesschau), so YouTube links say so in their accessible name.
+function set_discover(string $html, array $list, string $lang, callable $t): string
+{
+    $re = '/(<!-- i18n:discover[^>]*-->\n)(.*?)([ \t]*<!-- \/i18n:discover -->)/s';
+    if (!preg_match($re, $html)) return $html;
+    $e = fn(string $s): string => htmlspecialchars($s, ENT_QUOTES, 'UTF-8');
+    $plain = fn(string $key): string => $e(html_entity_decode(strip_tags((string)$t($key)), ENT_QUOTES | ENT_HTML5, 'UTF-8'));
+    $items = fn(array $feeds, string $feedLang): string => implode('', array_map(fn($f) => '      <li' . ($feedLang !== $lang ? " lang=\"$feedLang\"" : '') . '>'
+        . '<span class="fl-name">' . $e($f['name']) . '</span><span class="fl-site">' . $e($f['site']) . '</span>'
+        . '<a class="btn btn-ghost" href="app/?add=' . $e(rawurlencode($f['url'])) . '" data-add="' . $e($f['cat']) . '" aria-label="'
+        . $e(str_replace('{name}', $f['name'] . ($f['cat'] === 'youtube' ? ' (YouTube)' : ''), html_entity_decode(strip_tags((string)$t('discover.add_named')), ENT_QUOTES | ENT_HTML5, 'UTF-8'))) . '">'
+        . $plain('discover.add') . "</a></li>\n", $feeds));
+    $groups = [];
+    foreach ($list['categories'] as $cat) {
+        $feeds = array_values(array_filter($list['feeds'][$lang] ?? [], fn($f) => $f['cat'] === $cat));
+        if ($feeds) $groups["cat-$cat"] = [$plain("discover.cat_$cat"), "    <ul class=\"feedlist\">\n" . $items($feeds, $lang) . "    </ul>\n"];
+    }
+    if ($lang !== 'en') {
+        $body = '    <p>' . $plain('discover.english_text') . "</p>\n";
+        foreach ($list['categories'] as $cat) {
+            $feeds = array_values(array_filter($list['feeds']['en'] ?? [], fn($f) => $f['cat'] === $cat));
+            if ($feeds) $body .= '    <h3>' . $plain("discover.cat_$cat") . "</h3>\n    <ul class=\"feedlist\">\n" . $items($feeds, 'en') . "    </ul>\n";
+        }
+        $groups['cat-english'] = [$plain('discover.english_title'), $body];
+    }
+    $out = '  <nav class="jump" aria-label="' . $plain('discover.jump_label') . "\">\n    <ul>"
+        . implode('', array_map(fn($id, $g) => "<li><a href=\"#$id\">{$g[0]}</a></li>", array_keys($groups), $groups)) . "</ul>\n  </nav>\n";
+    foreach ($groups as $id => [$title, $body]) {
+        $out .= "  <section class=\"cat\" aria-labelledby=\"$id\">\n    <h2 id=\"$id\">$title</h2>\n$body  </section>\n";
+    }
+    $date = DateTimeImmutable::createFromFormat('!Y-m-d', (string)$list['checked']);
+    if (!$date) fail('tools/discover-feeds.json: "checked" must be YYYY-MM-DD');
+    $out .= '  <p class="checked">' . str_replace('{date}', '<time datetime="' . $date->format('Y-m-d') . '">' . $date->format((string)$t('discover.date_format')) . '</time>', $plain('discover.checked')) . "</p>\n";
+    $out = preg_replace('/^(?=.)/m', '  ', $out);
+    return preg_replace_callback($re, fn($m) => $m[1] . $out . $m[3], $html, 1);
 }
 
 function set_canonical(string $html, string $url): string

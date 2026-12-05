@@ -50,8 +50,30 @@ sel.addEventListener('keydown', (e) => {
 sel.addEventListener('pointerdown', () => { stepping = false; });
 sel.addEventListener('change', () => { if (!stepping) goLang(); });
 sel.addEventListener('blur', goLang);
-// INFO: opening the app from a language page carries the language over
-document.querySelectorAll('a[href$="app/"]').forEach((a) => a.addEventListener('click', () => setLang(pageLang)));
+// INFO: opening the app from a language page carries the language over – also via "Add" on feeds.html
+document.querySelectorAll('a[href$="app/"], a[data-add]').forEach((a) => a.addEventListener('click', () => setLang(pageLang)));
+
+// INFO: feeds.html – the bookmark opens the app of this server (self-hosted copies too); clicking it here would only
+//       run it on this page, so a click does nothing and the button is meant to be dragged
+const bm = document.querySelector('[data-bookmarklet]');
+if (bm) {
+  bm.href = `javascript:location.href=${JSON.stringify(new URL(root + 'app/?add=', location.href).href)}+encodeURIComponent(location.href)`;
+  bm.addEventListener('click', (e) => e.preventDefault());
+  const copyBtn = document.querySelector('[data-bm-copy]'), out = document.getElementById('bmResult');
+  copyBtn?.addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText(bm.getAttribute('href'));
+      out.textContent = t('discover.bm_copied');
+    } catch {
+      out.textContent = t('discover.bm_copy_failed');
+    }
+  });
+}
+
+// INFO: the suggestion address is joined only here, so it does not sit readable in the page source; without JS the link leads to the imprint
+document.querySelectorAll('a[data-mail]').forEach((a) => {
+  a.href = `mailto:${a.dataset.mail}@${a.dataset.mailHost}?subject=${encodeURIComponent(a.dataset.subject || '')}`;
+});
 if (motion) {
   motion.addEventListener('click', () => {
     const still = document.documentElement.classList.toggle('still');

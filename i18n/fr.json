@@ -25,7 +25,8 @@
     "faq": "FAQ",
     "open_news": "Ouvrir News",
     "main_label": "Menu principal",
-    "home_label": "Accueil News Reader"
+    "home_label": "Accueil News Reader",
+    "discover": "Découvrir des flux"
   },
   "hero": {
     "news_reader": "Lecteur RSS open source",
@@ -74,7 +75,10 @@
     "not_interested": "Pas intéressé",
     "gone_without_guilt_one": "Disparu, sans remords. Un glissement sur le mobile, une touche sur l’ordinateur. <kbd>x</kbd>",
     "simple_rules_no_ai": "Des règles simples. Pas d’IA.",
-    "simple_rules_no_ai_text": "D’autres lecteurs se disent « intelligents » et laissent une IA analyser ce que vous ouvrez, ignorez et enregistrez. News ne vous regarde pas lire. Les articles arrivent du plus récent au plus ancien et ne bougent que lorsque vous décidez – rien n’est classé, résumé ou masqué dans votre dos. Des règles simples et transparentes, pour une tâche simple : lire vos flux."
+    "simple_rules_no_ai_text": "D’autres lecteurs se disent « intelligents » et laissent une IA analyser ce que vous ouvrez, ignorez et enregistrez. News ne vous regarde pas lire. Les articles arrivent du plus récent au plus ancien et ne bougent que lorsque vous décidez – rien n’est classé, résumé ou masqué dans votre dos. Des règles simples et transparentes, pour une tâche simple : lire vos flux.",
+    "discover_title": "Vous ne savez pas par où commencer ?",
+    "discover_text": "Nous avons choisi des sources connues pour l’actualité, la politique, le sport, la tech et YouTube. Un clic suffit pour les ajouter à News.",
+    "discover_link": "Découvrir des flux"
   },
   "features": {
     "everything_a_reader_needs": "Tout ce qu’il faut à un lecteur. Rien de superflu.",
@@ -196,7 +200,9 @@
     "what_do_i_need": "De quoi ai-je besoin pour l’héberger ?",
     "php_with": "PHP 8.5+ avec dom, libxml et mbstring (curl recommandé), un serveur web en HTTPS et un dossier var/ accessible en écriture. Pas de serveur de base de données, pas d’étape de build, pas de tâches de fond. Une config nginx est incluse.",
     "can_i_switch": "Puis-je reprendre mes flux d’un autre lecteur ?",
-    "yes_export_opml": "Oui. Presque tous les lecteurs de flux exportent vos abonnements en fichier OPML – importez-le dans News sous Flux, c’est tout. News exporte aussi en OPML : vous êtes libre de partir à tout moment."
+    "yes_export_opml": "Oui. Presque tous les lecteurs de flux exportent vos abonnements en fichier OPML – importez-le dans News sous Flux, c’est tout. News exporte aussi en OPML : vous êtes libre de partir à tout moment.",
+    "how_find_feed": "Comment trouver le flux RSS d’un site ?",
+    "how_find_feed_text": "En général, vous n’en avez pas besoin. Collez l’adresse habituelle du site dans News, qui trouve le flux tout seul. Pour démarrer vite, <a href=\"./feeds.html\">Découvrir des flux</a> propose des sources connues à ajouter en un clic."
   },
   "final": {
     "start_reading": "À vous de lire.",
@@ -249,7 +255,7 @@
     "pirsch_h": "Statistiques de visite avec Pirsch Analytics",
     "pirsch_1": "Toutes les pages de ce site utilisent Pirsch Analytics, un service d’analyse web sans cookies conçu selon le principe de protection de la vie privée dès la conception. L’application News elle-même n’utilise aucune analyse d’audience. Pour compter les visiteurs, Pirsch calcule, à la réception d’une page vue, un identifiant de visiteur à partir de l’adresse IP, de l’agent utilisateur, de la date et d’un sel, au moyen d’une fonction de hachage à sens unique.",
     "pirsch_2": "L’adresse IP n’est enregistrée ni en totalité ni en partie et elle est anonymisée de manière irréversible par le hachage. Comme la date et un sel propre à chaque site sont intégrés, les visiteurs ne peuvent pas être reconnus au-delà de 24 heures ni suivis d’un site à l’autre. Une localisation approximative (pays, ville) est déterminée à l’aide d’une base de données locale. Pirsch ne dépose aucun cookie et n’enregistre rien sur votre appareil. Seule la page consultée est enregistrée, sans paramètres ni ancres – jamais le contenu de vos flux ou de votre liste de lecture, les liens d’association ni les adresses que vous partagez avec l’app.",
-    "pirsch_events": "Nous comptons aussi quelques clics comme événements anonymes, pour savoir quelles informations sont utiles : l’ouverture et l’installation de l’application, les liens vers GitHub, la documentation de l’API et la page de paiement, l’ouverture d’une question de la FAQ, le choix d’un exemple du Collector, le changement de langue, de thème ou d’animations, et les visites de pages inexistantes. Un événement ne contient que des valeurs fixes comme son nom, sa position sur la page, la langue de la page ou l’option choisie – jamais du texte que vous saisissez ni rien qui vous identifie. Il est compté avec le même identifiant de visiteur anonyme que les pages vues. Base juridique : art. 6, par. 1, point f RGPD.",
+    "pirsch_events": "Nous comptons aussi quelques clics comme événements anonymes, pour savoir quelles informations sont utiles : l’ouverture et l’installation de l’application, les liens vers GitHub, la documentation de l’API et la page de paiement, l’ouverture d’une question de la FAQ, l’ajout d’un flux depuis la liste « Découvrir des flux », la copie du bouton favori, le choix d’un exemple du Collector, le changement de langue, de thème ou d’animations, et les visites de pages inexistantes. Un événement ne contient que des valeurs fixes comme son nom, sa position sur la page, la langue de la page ou l’option choisie – jamais du texte que vous saisissez ni rien qui vous identifie. Il est compté avec le même identifiant de visiteur anonyme que les pages vues. Base juridique : art. 6, par. 1, point f RGPD.",
     "pirsch_3": "Fournisseur : Emvi Software GmbH, Nickelstraße 1b, 33378 Rheda-Wiedenbrück, Allemagne. Le traitement a lieu sur des serveurs en Allemagne ; aucune donnée n’est transférée vers des pays tiers. Base juridique : art. 6, par. 1, point f RGPD – notre intérêt légitime à comprendre quels contenus sont trouvés et utilisés. Plus d’informations : <a href=\"https://docs.pirsch.io/privacy\" rel=\"noopener\">confidentialité chez Pirsch Analytics</a>.",
     "storage_h": "Des réglages locaux plutôt que des cookies",
     "storage_text": "Ce site ne dépose aucun cookie. Si vous choisissez une langue ou un thème de couleur, ce choix est enregistré dans le stockage local de votre navigateur (<code>nr.lang</code>, <code>nr.theme</code>) et n’est jamais transmis. L’app News y conserve aussi ses réglages d’affichage (<code>news.*</code>) et enregistre vos flux, entrées, copies hors ligne et la clé de synchro dans la base de données de votre navigateur (IndexedDB). Rien de tout cela n’est transmis, sauf comme décrit ci-dessous – pour la synchro uniquement sous forme chiffrée. C’est strictement nécessaire pour fournir les fonctions demandées (§ 25, al. 2, n° 2 TDDDG). Vous pouvez le supprimer à tout moment dans les réglages de votre navigateur.",
@@ -274,7 +280,9 @@
     "rights_1": "Vous disposez d’un droit d’accès (art. 15 RGPD), de rectification (art. 16), d’effacement (art. 17), de limitation du traitement (art. 18), de portabilité (art. 20) et d’opposition (art. 21). Pour les exercer, contactez-nous aux coordonnées ci-dessus. Vous pouvez également introduire une réclamation auprès d’une autorité de contrôle, par exemple celle dont nous relevons : Bayerisches Landesamt für Datenschutzaufsicht (BayLDA), Promenade 18, 91522 Ansbach, Allemagne, <a href=\"https://www.lda.bayern.de\" rel=\"noopener\">www.lda.bayern.de</a>.",
     "rights_2": "Les statistiques et les caches ne contiennent aucune donnée qui vous soit attribuable (pas de cookies, pas d’adresses IP enregistrées, reconnaissance limitée à 24 heures) ; nous ne pouvons donc généralement pas rattacher un enregistrement à une personne.",
     "rights_3": "Vos données de lecture sont sur vos appareils, et vos données synchronisées sont chiffrées avec une clé que vous seul détenez. Vous pouvez à tout moment exporter vos flux en OPML et tout supprimer dans l’application.",
-    "updated": "Dernière mise à jour : septembre 2026."
+    "updated": "Dernière mise à jour : décembre 2026.",
+    "mail_h": "Propositions de flux par e-mail",
+    "mail_text": "Si vous proposez un flux, votre logiciel de messagerie nous envoie un e-mail ordinaire. Nous utilisons votre adresse et votre message uniquement pour examiner votre proposition et vous répondre, et ne les conservons pas plus longtemps que nécessaire à cette fin. Base juridique : art. 6, par. 1, point f RGPD."
   },
   "imprint": {
     "meta_title": "Mentions légales – News Reader",
@@ -311,5 +319,38 @@
     "api": "Documentation de l'API",
     "source": "Code source sur GitHub",
     "languages": "Autres langues"
+  },
+  "discover": {
+    "meta_title": "Découvrir des flux RSS – News Reader",
+    "meta_description": "Des flux d’actualité, de politique, de sport, de tech et YouTube à ajouter à News en un clic. Et un bouton favori pour tout site.",
+    "title": "Découvrir des flux",
+    "lead": "Choisissez quelques sources pour commencer. « Ajouter » ouvre News avec l’adresse déjà saisie : il ne vous reste qu’à toucher Suivre.",
+    "jump_label": "Thèmes",
+    "cat_news": "Actualités",
+    "cat_politics": "Politique",
+    "cat_sport": "Sport",
+    "cat_tech": "Tech",
+    "cat_youtube": "YouTube",
+    "add": "+ Ajouter",
+    "add_named": "Ajouter {name} à News",
+    "english_title": "En anglais",
+    "english_text": "De grandes sources en anglais, si vous lisez aussi l’anglais.",
+    "checked": "Toutes les adresses ont été vérifiées le {date}. Personne ne paie pour figurer sur cette liste.",
+    "date_format": "d/m/Y",
+    "any_title": "Votre site n’y est pas ?",
+    "any_text": "Collez simplement son adresse habituelle dans News, par exemple lemonde.fr ou l’adresse d’un blog. News trouve le flux tout seul. Si le site n’en a pas, News lit les nouveaux articles directement sur la page.",
+    "any_youtube": "Pour YouTube, l’adresse de la chaîne suffit, par exemple youtube.com/@kurzgesagt.",
+    "any_find": "Vous voulez trouver le flux vous-même ? Cherchez l’icône RSS orange ou un lien nommé RSS ou Flux. Beaucoup de sites en ont aussi un à /feed ou /rss après leur adresse.",
+    "bm_title": "Ajouter des sites en naviguant",
+    "bm_text": "Glissez ce bouton dans votre barre de favoris. Quand vous êtes sur un site que vous voulez suivre, cliquez sur le favori et News s’ouvre avec son adresse.",
+    "bm_bar": "Pas de barre de favoris ? Ctrl+Maj+B l’affiche, ou ⌘+Maj+B sur Mac.",
+    "bm_copy": "Copier le favori",
+    "bm_copied": "Copié. Créez un nouveau favori et collez ceci comme adresse (URL).",
+    "bm_copy_failed": "Votre navigateur n’autorise pas la copie ici. Glissez plutôt le bouton dans la barre.",
+    "bm_phone": "Sur votre téléphone, installez d’abord News. Sur Android, News apparaît ensuite dans le menu Partager de chaque site. Sur iPhone, copiez l’adresse du site et collez-la dans News, sous Flux.",
+    "miss_title": "Il vous manque un flux ?",
+    "miss_text": "Dites-nous quel site vous aimeriez voir ici. S’il correspond à la liste, nous l’ajoutons.",
+    "miss_button": "Proposer un flux",
+    "miss_subject": "Proposition de flux pour News Reader"
   }
 }

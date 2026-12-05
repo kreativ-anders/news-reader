@@ -117,3 +117,23 @@ footer a{text-decoration:underline;text-decoration-color:var(--line-strong);text
 .aud-opts button[aria-pressed="true"]{background:var(--brand);color:var(--on-brand)}
 html[data-aud-mode="reader"] [data-audience="host"],html[data-aud-mode="host"] [data-audience="reader"]{display:none}
 @media (forced-colors:active){.aud-opts button[aria-pressed="true"]{outline:2px solid Highlight}}
+/* feeds.html – curated feeds, bookmark and suggestion */
+.discover .jump ul{list-style:none;padding:0;display:flex;flex-wrap:wrap;gap:8px;margin:0 0 8px}
+.discover .jump li{margin:0}
+.discover .jump a{display:block;padding:5px 12px;border:1px solid var(--line);border-radius:var(--radius);color:var(--fg);text-decoration:none;font-size:.9rem;font-weight:600}
+.discover .jump a:hover{border-color:var(--brand)}
+.discover .cat h2,.discover .cat h3{scroll-margin-top:84px}
+.discover .feedlist{list-style:none;padding:0;margin:12px 0;border-top:1px solid var(--line)}
+.discover .feedlist li{display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px;margin:0;padding:12px 0;border-bottom:1px solid var(--line)}
+.discover .fl-name{font-weight:700;color:var(--fg)}
+.discover .fl-site{color:var(--muted);font-size:.9rem;flex:1}
+.discover .feedlist .btn{padding:7px 14px;font-size:.92rem;color:var(--fg);text-decoration:none}
+.discover .checked{font-size:.9rem;margin-top:20px}
+.discover .bm-row{display:flex;flex-wrap:wrap;gap:12px;margin:18px 0 6px}
+.discover .bm-row .btn-primary{color:var(--on-brand);cursor:grab}
+.discover .result{min-height:1.5em;color:var(--fg)}
+.discover .suggest{margin-top:52px}
+.discover .suggest h2{margin-top:0}
+.discover .suggest .btn{margin-top:14px;color:var(--on-brand);text-decoration:none}
+.discover-teaser{margin-top:18px}
+.discover-teaser .btn{margin-top:12px}

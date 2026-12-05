@@ -37,6 +37,7 @@ Feature: Following feeds from any web address
   Scenario: Share target and bookmarklet prefill the address
     When I share a page to the installed app, or use the bookmarklet "?add=<url>"
     Then the follow form is prefilled with that address
+    And if I already follow that feed, or a page that resolves to it, the form says so right away and Follow adds nothing
     And clicking the "+ News" bookmarklet in Feeds does nothing – it is meant to be dragged to the bookmarks
 
   Scenario: OPML export and import keep folders

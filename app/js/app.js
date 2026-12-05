@@ -11,7 +11,7 @@ import { normalizeUrl, extractUrl, feedId, fetchFeed, openWait, pool, parseOpml,
 import { LANGS, getLang, setLang, loadI18n, applyI18n, getTheme, setTheme, applyTheme } from './i18n.js';
 import { OfflineStore, openReader, readerOpen } from './offline.js';
 
-const VERSION = '0.8.26';
+const VERSION = '0.8.27';
 
 const PAGE = 150;
 // INFO: opening the app asks for fresh copies – not more often, the Collector ignores refresh=1 for younger copies anyway
@@ -498,6 +498,9 @@ const toEntries = (list, feedId, firstSeenOf) => (Array.isArray(list) ? list : [
 
 // INFO: "later" = the feed is added even if the server is busy or unreachable (OPML import) – the next refresh fills it
 const RETRY_LATER = ['RATE_LIMITED', 'BUSY', 'TIMEOUT', 'UNREACHABLE'];
+// INFO: a feed id counts as followed when it is a live feed or the feed a followed page resolved to
+const isFollowed = (id) => liveFeeds().some((f) => f.id === id || S.fetch.get(f.id)?.feed === id);
+
 async function addFeed(input, { quiet = false, title = '', folder = '', later = false, persist = true } = {}) {
   const url = normalizeUrl(input);
   if (!url) throw new Error(t('err.invalid_url'));
@@ -512,7 +515,7 @@ async function addFeed(input, { quiet = false, title = '', folder = '', later = 
   }
   // INFO: two addresses of the same site (page and feed) resolve to one feed
   const resolved = res.source?.feedUrl ? feedId(res.source.feedUrl) : '';
-  if (resolved && liveFeeds().some((f) => f.id === resolved || S.fetch.get(f.id)?.feed === resolved)) throw new Error(t('err.already_following'));
+  if (resolved && isFollowed(resolved)) throw new Error(t('err.already_following'));
   const now = Date.now();
   const fresh = toEntries(res.entries, id, () => now);
   const times = fresh.map(entryTime).sort((a, b) => b - a);
@@ -951,8 +954,12 @@ function context() {
 
 // INFO: legal pages of the landing site, in the app's language – in Settings and on the first-run screen, so they are
 //       reachable before anything else is set up
+// INFO: the project site lives one level up, one folder per language (self-hosted copies ship it too)
+const sitePath = () => '../' + (t.lang === 'en' ? '' : t.lang + '/');
+const discoverLink = () => `${t('feeds.discover_text')} <a href="${sitePath()}feeds.html" data-discover>${t('feeds.discover_link')}</a>`;
+
 function legalLinks() {
-  const site = '../' + (t.lang === 'en' ? '' : t.lang + '/');
+  const site = sitePath();
   return `<p class="legal"><a href="${site}privacy.html">${t('settings.privacy')}</a> · <a href="${site}imprint.html">${t('settings.imprint')}</a> · ${t('settings.by')}</p>`;
 }
 
@@ -970,7 +977,7 @@ function renderInbox() {
   const feeds = liveFeeds();
   if (!feeds.length) {
     viewEl.innerHTML = `<div class="vh"><div><h1 tabindex="-1">${t('inbox.title')}</h1></div></div>
-      <div class="empty onboard">${ICON.view.inbox}<strong>${t('inbox.empty_title')}</strong><span>${t('inbox.empty_text')}</span><span>${t('inbox.empty_how')}</span>
+      <div class="empty onboard">${ICON.view.inbox}<strong>${t('inbox.empty_title')}</strong><span>${t('inbox.empty_text')}</span><span>${t('inbox.empty_how')}</span><span>${discoverLink()}</span>
       <span class="row"><button class="btn btn-primary" data-view="feeds" type="button">${t('inbox.add_first')}</button><button class="btn btn-ghost" type="button" id="startImport">${ICON.upload}<span>${t('inbox.import')}</span></button><button class="btn btn-ghost" type="button" id="startPair">${t('inbox.pair')}</button></span>${legalLinks()}</div>`;
     return;
   }
@@ -1056,6 +1063,7 @@ function renderFeeds() {
     <section class="panel">
       <h2>${t('feeds.follow_title')}</h2>
       <p id="followText">${t('feeds.follow_text')}</p>
+      <p class="hint">${discoverLink()}</p>
       <label class="lbl" for="addUrl">${t('feeds.url_label')}</label>
       <form class="row" id="addForm"><input type="text" id="addUrl" inputmode="url" autocomplete="url" autocapitalize="off" spellcheck="false" enterkeyhint="go" placeholder="${esc(t('feeds.placeholder'))}" required aria-describedby="followText addResult"><button class="btn btn-primary" type="submit">${t('feeds.follow')}</button></form>
       <div class="result" id="addResult" aria-live="polite"></div>
@@ -1072,7 +1080,9 @@ function renderFeeds() {
     </section>`;
   if (S.share) {
     $('#addUrl').value = S.share;
-    $('#addResult').textContent = t('feeds.shared');
+    // INFO: a link from "Discover feeds" or the bookmark may name a feed that is already followed – say so before the tap
+    const url = normalizeUrl(S.share);
+    $('#addResult').textContent = t(url && isFollowed(feedId(url)) ? 'err.already_following' : 'feeds.shared');
     $('#addUrl').focus();
   }
 }
