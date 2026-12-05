@@ -148,22 +148,43 @@ function nr_icon_url(string $src, string $baseUrl): ?string
     return nr_is_http_url($url) ? $url : null;
 }
 
-// INFO: media:thumbnail / media:content, image enclosure, itunes:image, then the first real <img> of the item HTML
+// INFO: media:thumbnail / media:content, image enclosure, itunes:image, then the first real <img> of the item HTML.
+//       Feeds often list several sizes (a small thumbnail first); the largest declared width wins, so cards stay sharp on dense screens.
 function nr_item_image(DOMXPath $xp, DOMElement $item, string $html, string $baseUrl): ?string
 {
     $queries = [
         './/*[local-name()="thumbnail"]/@url',
-        './/*[local-name()="content" and (starts-with(@type,"image/") or @medium="image")]/@url',
+        './/*[local-name()="content" and (starts-with(@type,"image/") or @medium="image" or (not(@type) and not(@medium)))]/@url',
         './*[local-name()="enclosure" and starts-with(@type,"image/")]/@url',
         './*[local-name()="image"]/@href',
     ];
+    $best = null;
+    $bestW = -1;
+    $seen = 0;
     foreach ($queries as $q) {
         foreach ($xp->query($q, $item) ?: [] as $attr) {
+            if (++$seen > 20) break 2;
             $url = nr_image_url($attr->nodeValue ?? '', $baseUrl);
-            if ($url !== null) return $url;
+            if ($url === null) continue;
+            $el = $attr->parentNode;
+            $w = $el instanceof DOMElement && is_numeric($el->getAttribute('width')) ? (int)$el->getAttribute('width') : 0;
+            if ($w > $bestW) { $best = $url; $bestW = $w; }
         }
     }
-    return nr_html_image($html, $baseUrl);
+    return $best ?? nr_html_image($html, $baseUrl);
+}
+
+// INFO: the widest candidate of a srcset ("a.jpg 300w, b.jpg 1024w" or "1x, 2x"), else ''
+function nr_srcset_best(string $set): string
+{
+    $best = '';
+    $bestW = -1;
+    foreach (array_slice(preg_split('/,\s+/', trim($set)) ?: [], 0, 20) as $part) {
+        $bits = preg_split('/\s+/', trim($part));
+        $w = isset($bits[1]) ? (float)$bits[1] : 0;
+        if ($bits[0] !== '' && $w > $bestW) { $best = $bits[0]; $bestW = $w; }
+    }
+    return $best;
 }
 
 function nr_html_image(string $html, string $baseUrl): ?string
@@ -179,8 +200,11 @@ function nr_html_image(string $html, string $baseUrl): ?string
         }
         $src = $attrs['src'] ?? '';
         if ($src === '' || str_starts_with($src, 'data:')) $src = $attrs['data-src'] ?? $attrs['data-lazy-src'] ?? '';
-        $url = nr_image_url($src, $baseUrl);
-        if ($url !== null) return $url;
+        $set = nr_srcset_best(html_entity_decode($attrs['data-srcset'] ?? $attrs['srcset'] ?? '', ENT_QUOTES | ENT_HTML5, 'UTF-8'));
+        foreach ([$set, $src] as $c) {
+            $url = nr_image_url($c, $baseUrl);
+            if ($url !== null) return $url;
+        }
     }
     return null;
 }

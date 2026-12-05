@@ -68,6 +68,13 @@ Feature: The Collector turns any web address into a list of posts
       And feeds and sitemaps are newest first, HTML keeps page order
       And only http(s) links and images leave the Collector
 
+    Scenario: The sharpest image of a post is taken
+      Given a feed item lists its image in several sizes (media:thumbnail, media:content, enclosure)
+      And media:content without type or medium counts as an image
+      Then the one with the largest declared width is the entry's image
+      And without any declared width the first one counts, thumbnails before content
+      And an image from the post's HTML takes the widest candidate of its srcset before its src
+
     Scenario: Summaries are plain and short
       Then summaries are plain text of at most 300 characters
       And feed furniture like "The post … appeared first on …", "Continue reading" and "[…]" is removed

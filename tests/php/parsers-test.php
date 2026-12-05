@@ -246,3 +246,19 @@ test('client body: parsed as feed or WordPress list, strategy "client"', functio
     assert_same('wordpress', nr_resolve_client("$B/", "$B/wp-json/wp/v2/posts", fixture('wp/posts.json'))['payload']['source']['type']);
     assert_same('NO_FEED_DETECTED', nr_resolve_client("$B/", "$B/", '<!doctype html><p>bot wall</p>')['code']);
 });
+
+test('images: the largest declared width wins, srcset before src', function () use ($B) {
+    $rss = fn(string $media) => '<?xml version="1.0"?><rss version="2.0" xmlns:media="http://search.yahoo.com/mrss/"><channel><title>T</title>'
+        . '<item><title>P</title><link>' . $B . '/p</link><pubDate>Sat, 05 Dec 2026 10:00:00 GMT</pubDate>' . $media . '</item></channel></rss>';
+    $img = fn(string $media) => nr_parse_feed($rss($media), "$B/feed.xml")['entries'][0]['image'];
+    // Guardian style: the small size comes first
+    assert_same("$B/460.jpg", $img('<media:content width="140" url="/140.jpg"/><media:content width="460" url="/460.jpg"/>'), 'two contents');
+    assert_same("$B/1200.jpg", $img('<media:thumbnail width="400" url="/400.jpg"/><media:content medium="image" width="1200" url="/1200.jpg"/>'), 'content wider than thumbnail');
+    assert_same("$B/thumb.jpg", $img('<media:thumbnail url="/thumb.jpg"/><enclosure type="image/jpeg" url="/encl.jpg"/>'), 'no widths: thumbnail first');
+    assert_same("$B/w.jpg", $img('<media:thumbnail width="1x1" url="/thumb.jpg"/><media:content medium="image" width="800" url="/w.jpg"/>'), 'junk width counts as none');
+    $html = '<description><![CDATA[<p><img src="/a-300x200.jpg" srcset="/a-300x200.jpg 300w, /a-1024x683.jpg 1024w, /a-768x512.jpg 768w"></p>]]></description>';
+    assert_same("$B/a-1024x683.jpg", $img($html), 'srcset in item HTML');
+    assert_same("$B/b@2x.jpg", nr_html_image('<img src="/b.jpg" data-srcset="/b.jpg 1x, /b@2x.jpg 2x">', "$B/"), 'x descriptors');
+    assert_same("$B/c.jpg", nr_html_image('<img src="/c.jpg" srcset="data:image/gif;base64,R0lGOD 1w">', "$B/"), 'unusable srcset falls back to src');
+    assert_null($img('<media:content type="video/mp4" width="1920" url="/v.mp4"/>'), 'typed non-image content is skipped');
+});
