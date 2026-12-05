@@ -11,7 +11,7 @@ import { normalizeUrl, extractUrl, feedId, fetchFeed, openWait, pool, parseOpml,
 import { LANGS, getLang, setLang, loadI18n, applyI18n, getTheme, setTheme, applyTheme } from './i18n.js';
 import { OfflineStore, openReader, readerOpen } from './offline.js';
 
-const VERSION = '0.8.22';
+const VERSION = '0.8.23';
 
 const PAGE = 150;
 // INFO: opening the app asks for fresh copies – not more often, the Collector ignores refresh=1 for younger copies anyway
@@ -209,14 +209,16 @@ function errText(code, message = '', status = 0) {
 }
 const errHtml = (e) => `<span class="err" title="${esc(e.message || '')}">${esc(errText(e.code, e.message, e.status))}</span>`;
 
+// INFO: everything is read first and swapped in at once – a redraw while reading (or a failed read) keeps the old
+//       lists instead of an empty app that asks for the first feed
 async function loadAll() {
-  S.feeds.clear(); S.items.clear(); S.entries.clear();
-  for (const r of await db.getAll('records')) {
-    if (r.kind === 'feed') S.feeds.set(r.id, r);
-    else if (r.kind === 'item') S.items.set(r.id, r);
+  const [records, entries, last, fetchState, swipe] = await Promise.all([db.getAll('records'), db.getAll('entries'), db.kvGet('lastRefresh', 0), db.kvGet('fetchState', {}), db.kvGet('swipe', {})]);
+  const feeds = new Map(), items = new Map();
+  for (const r of records) {
+    if (r.kind === 'feed') feeds.set(r.id, r);
+    else if (r.kind === 'item') items.set(r.id, r);
   }
-  const [entries, last, fetchState, swipe] = await Promise.all([db.getAll('entries'), db.kvGet('lastRefresh', 0), db.kvGet('fetchState', {}), db.kvGet('swipe', {})]);
-  for (const e of entries) S.entries.set(e.id, e);
+  S.feeds = feeds; S.items = items; S.entries = new Map(entries.map((e) => [e.id, e]));
   S.lastRefresh = last;
   Object.entries(fetchState).forEach(([k, v]) => S.fetch.set(k, v));
   S.swipe = { ...SWIPE_DEFAULT, ...swipe };
@@ -1994,11 +1996,18 @@ sync.addEventListener('removed', (e) => {
   const k = e.detail?.stale ? 'devices.stale_link' : 'devices.removed_self';
   dialog({ title: t(k + '_title'), body: `<p>${t(k + '_body')}</p>`, cancel: '' });
 });
+let staleLists = false;
 sync.addEventListener('remote', async (e) => {
   const newFeeds = e.detail.filter((r) => r.kind === 'feed' && !r.data.d && !S.feeds.has(r.id));
   const gone = e.detail.filter((r) => r.kind === 'feed' && r.data.d);
-  for (const r of gone) await db.deleteEntriesForFeed(r.id);
-  await loadAll();
+  try {
+    for (const r of gone) await db.deleteEntriesForFeed(r.id);
+    await loadAll();
+  } catch {
+    // INFO: the changes are stored – the next return to the app loads them
+    staleLists = true;
+    return;
+  }
   renderSoft();
   if (e.detail.some((r) => r.kind === 'item')) scheduleOffline();
   if (newFeeds.length) {
@@ -2026,6 +2035,7 @@ offline.addEventListener('change', () => {
 window.addEventListener('offline', () => sync.run());
 document.addEventListener('visibilitychange', () => {
   if (document.visibilityState !== 'visible') return;
+  if (staleLists) loadAll().then(() => { staleLists = false; renderSoft(); }, () => {});
   flushOpened();
   sync.run();
   checkUpdate();

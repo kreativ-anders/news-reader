@@ -176,3 +176,51 @@ test('unsorted posts reach a paired device that the source no longer lists them 
   await expect(app.cards()).toHaveCount(2, { timeout: 15_000 });
   await ctxB.close();
 });
+
+// INFO: issue #10 – the other device sorted everything, this one reloads its lists after the sync. iOS may drop the
+//       database connection after a resume; a failed reload must keep the lists instead of showing the first-run screen.
+test('a failed reload after a sync keeps feeds and posts on screen', async ({ app, page, browser }) => {
+  await app.open();
+  await app.follow(`${FX()}/feeds/atom.xml`);
+  await app.go('inbox');
+  await expect(app.cards()).toHaveCount(3);
+  await app.go('settings');
+  await page.locator('#createVault').click();
+  await expect(page.locator('#syncPill')).toHaveAttribute('data-state', 'ok', { timeout: 15_000 });
+  const key = await app.kv('vaultKey');
+
+  const ctxB = await browser.newContext();
+  const pageB = await ctxB.newPage();
+  const b = new App(pageB);
+  await pageB.goto(`${API()}/app/#pair=${key}`);
+  await pageB.locator('#dlgOk').click();
+  await expect(pageB.locator('#syncPill')).toHaveAttribute('data-state', 'ok', { timeout: 15_000 });
+  await b.go('inbox');
+  await expect(b.cards()).toHaveCount(3, { timeout: 15_000 });
+  await expect(pageB.locator('#refreshBtn')).not.toHaveAttribute('aria-busy', 'true', { timeout: 15_000 });
+  await pageB.locator('#clearInbox').click();
+  await expect(b.cards()).toHaveCount(0);
+  await pageB.locator('#syncPill').click();
+  await expect.poll(() => b.pending(), { timeout: 15_000 }).toBe(0);
+
+  // A: the system drops the database connection while the lists reload after the sync, as iOS does after a resume
+  await page.evaluate(() => {
+    const transaction = IDBDatabase.prototype.transaction;
+    IDBDatabase.prototype.transaction = function (...args) {
+      if (!/loadAll/.test(new Error().stack)) return transaction.apply(this, args);
+      IDBDatabase.prototype.transaction = transaction;
+      this.close();
+      return transaction.apply(this, args);
+    };
+  });
+  await app.go('inbox');
+  await page.locator('#syncPill').click();
+  await expect(page.locator('#syncPill')).toHaveAttribute('data-state', 'ok', { timeout: 15_000 });
+  await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
+  await expect(page.locator('.onboard')).toHaveCount(0);
+  await expect(app.cards()).toHaveCount(0); // sorted on B
+  await expect(page.locator('#view .empty')).toBeVisible();
+  await app.go('feeds');
+  await expect(page.locator('.feedrow')).toHaveCount(1);
+  await ctxB.close();
+});
