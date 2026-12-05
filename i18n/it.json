@@ -153,6 +153,7 @@
     "deploy": "Pubblica",
     "any_web_server_with": "Un web server con PHP 8.5+ e HTTPS. La config nginx inclusa serve solo il sito, l’app e l’API – tutto il resto rimane privato.",
     "requires_php": "Richiede PHP 8.5+ con <code>dom</code>, <code>libxml</code>, <code>mbstring</code> (<code>curl</code> consigliato) e una cartella <code>var/</code> scrivibile. Tutto qui.",
+    "guide": "La guida completa – installazione, configurazione, API e sicurezza – è nel wiki per il self-hosting (in inglese)",
     "sov_label": "Sovranità digitale",
     "sov_data": "I dati restano in casa",
     "sov_data_text": "Feed, liste di lettura e dati di sincronizzazione stanno su server che controlli tu – il tuo data center, la tua regione cloud, la tua giurisdizione.",

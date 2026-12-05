@@ -318,6 +318,7 @@ test('audience switch shows readers or admins their part of the page', async ({ 
   await expect(page.locator('#build')).toBeVisible();
   await expect(page.locator('#collector')).toBeVisible();
   await expect(page.locator('#reader')).toBeHidden();
+  await expect(page.locator('#build a[data-i18n="build.guide"]')).toHaveAttribute('href', 'https://github.com/kreativ-anders/news-reader/wiki');
   await page.reload();
   await expect(page.locator('#build')).toBeVisible();
   await sw.locator('button[data-aud="reader"]').click();

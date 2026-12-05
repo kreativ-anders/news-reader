@@ -2,7 +2,7 @@
 /**
  * Router for PHP's built-in web server – mirrors nginx.conf.example for the tests:
  *   /api/*                     → api/index.php (front controller)
- *   /src, /var, /tools, /tests, /gherkin → 404 (never served)
+ *   /src, /var, /tools, /tests, /gherkin, /wiki → 404 (never served)
  *   dotfiles, *.vault, *.php   → 404
  *   every 404                  → 404.html in the language of the address or the browser
  *   everything else            → static file (directories serve index.html)
@@ -30,7 +30,7 @@ $notFound = function () use ($root, $path): bool {
     return true;
 };
 
-if (preg_match('#^/(src|var|tools|tests|gherkin|node_modules)(/|$)#', $path)
+if (preg_match('#^/(src|var|tools|tests|gherkin|wiki|node_modules)(/|$)#', $path)
     || preg_match('#/\.#', $path)
     || preg_match('#\.(vault|php|md|example|lock)$#i', $path)) {
     return $notFound();

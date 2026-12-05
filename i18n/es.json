@@ -153,6 +153,7 @@
     "deploy": "Desplegar",
     "any_web_server_with": "Un servidor web con PHP 8.5+ y HTTPS. La configuración de nginx incluida solo sirve la web, la app y la API – todo lo demás queda privado.",
     "requires_php": "Requiere PHP 8.5+ con <code>dom</code>, <code>libxml</code>, <code>mbstring</code> (<code>curl</code> recomendado) y una carpeta <code>var/</code> con permiso de escritura. Eso es todo.",
+    "guide": "La guía completa – instalación, configuración, API y seguridad – está en la wiki de autoalojamiento (en inglés)",
     "sov_label": "Soberanía digital",
     "sov_data": "Los datos se quedan en casa",
     "sov_data_text": "Feeds, listas de lectura y datos de sincronización residen en servidores que tú controlas – tu centro de datos, tu región cloud, tu jurisdicción.",
