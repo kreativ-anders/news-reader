@@ -11,7 +11,7 @@ import { normalizeUrl, extractUrl, feedId, fetchFeed, openWait, pool, parseOpml,
 import { LANGS, getLang, setLang, loadI18n, applyI18n, getTheme, setTheme, applyTheme } from './i18n.js';
 import { OfflineStore, openReader, readerOpen } from './offline.js';
 
-const VERSION = '0.8.23';
+const VERSION = '0.8.24';
 
 const PAGE = 150;
 // INFO: opening the app asks for fresh copies – not more often, the Collector ignores refresh=1 for younger copies anyway
@@ -949,6 +949,13 @@ function context() {
     </span></div>`;
 }
 
+// INFO: legal pages of the landing site, in the app's language – in Settings and on the first-run screen, so they are
+//       reachable before anything else is set up
+function legalLinks() {
+  const site = '../' + (t.lang === 'en' ? '' : t.lang + '/');
+  return `<p class="legal"><a href="${site}privacy.html">${t('settings.privacy')}</a> · <a href="${site}imprint.html">${t('settings.imprint')}</a> · ${t('settings.by')}</p>`;
+}
+
 // INFO: first run explains the three choices; afterwards the line shows today's progress instead
 function inboxLine(n) {
   if (!n) return t('inbox.nothing_new');
@@ -964,7 +971,7 @@ function renderInbox() {
   if (!feeds.length) {
     viewEl.innerHTML = `<div class="vh"><div><h1 tabindex="-1">${t('inbox.title')}</h1></div></div>
       <div class="empty onboard">${ICON.view.inbox}<strong>${t('inbox.empty_title')}</strong><span>${t('inbox.empty_text')}</span><span>${t('inbox.empty_how')}</span>
-      <span class="row"><button class="btn btn-primary" data-view="feeds" type="button">${t('inbox.add_first')}</button><button class="btn btn-ghost" type="button" id="startImport">${ICON.upload}<span>${t('inbox.import')}</span></button><button class="btn btn-ghost" type="button" id="startPair">${t('inbox.pair')}</button></span></div>`;
+      <span class="row"><button class="btn btn-primary" data-view="feeds" type="button">${t('inbox.add_first')}</button><button class="btn btn-ghost" type="button" id="startImport">${ICON.upload}<span>${t('inbox.import')}</span></button><button class="btn btn-ghost" type="button" id="startPair">${t('inbox.pair')}</button></span>${legalLinks()}</div>`;
     return;
   }
   const all = inboxEntries();
@@ -1077,11 +1084,10 @@ async function renderSettings() {
   const opt = (value, label, cur) => `<option value="${value}"${value === cur ? ' selected' : ''}>${label}</option>`;
   const swipeOpts = (cur) => SWIPE_CHOICES.map((s) => opt(s, t(s === 'none' ? 'act.none' : 'act.' + s), cur)).join('');
   if (S.view !== 'settings') return; // INFO: the user navigated away while the settings were loading
-  const site = '../' + (t.lang === 'en' ? '' : t.lang + '/'); // INFO: legal pages of the landing site, in the app's language
   const local = t('settings.local_text', {
     feeds: t('settings.local_feeds', { n: liveFeeds().length }), items: t('settings.local_items', { n: S.items.size }), entries: t('settings.local_entries', { n: S.entries.size }),
   });
-  viewEl.innerHTML = `<div class="vh"><div><h1 tabindex="-1">${t('settings.title')}</h1><p>${t('settings.subtitle', { version: VERSION })}</p>${S.updateReady ? `<div class="row"><button class="btn btn-ghost" type="button" data-reload>${t('settings.update_reload')}</button></div>` : ''}<p class="legal"><a href="${site}privacy.html">${t('settings.privacy')}</a> · <a href="${site}imprint.html">${t('settings.imprint')}</a></p></div></div>
+  viewEl.innerHTML = `<div class="vh"><div><h1 tabindex="-1">${t('settings.title')}</h1><p>${t('settings.subtitle', { version: VERSION })}</p>${S.updateReady ? `<div class="row"><button class="btn btn-ghost" type="button" data-reload>${t('settings.update_reload')}</button></div>` : ''}${legalLinks()}</div></div>
     <section class="panel">
       <h2>${t('settings.look_title')}</h2>
       <div class="grid2">

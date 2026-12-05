@@ -20,6 +20,11 @@ Feature: Settings adapt the app to the person and the device
     When I choose Settings → Advanced: server → Test
     Then the app says whether it reaches the Collector
 
+  Scenario: Legal pages are one tap away
+    When I open Settings
+    Then links lead to the privacy policy and imprint in the app's language and to kreativ-anders, the provider
+    And the provider's website opens in a new tab without a referrer
+
   Scenario: Every view and Settings render without errors
     Given an empty app
     Then every view and Settings render on desktop and mobile without a script error

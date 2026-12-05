@@ -108,6 +108,11 @@ test.describe('languages', () => {
     await expect(page.locator('html')).toHaveAttribute('lang', 'de');
     await page.reload();
     await expect(page.locator('html')).toHaveAttribute('lang', 'de');
+    // INFO: legal pages follow the app's language; the provider link leaves without a referrer
+    await expect(page.locator('#view .legal a[href="../de/privacy.html"]')).toHaveText('Datenschutz');
+    await expect(page.locator('#view .legal a[href="../de/imprint.html"]')).toHaveText('Impressum');
+    await expect(page.locator('#view .legal')).toContainText('ein Projekt von kreativ-anders');
+    await expect(page.locator('#view .legal a[href="https://kreativ-anders.de"]')).toHaveAttribute('target', '_blank');
   });
 });
 

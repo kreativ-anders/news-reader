@@ -16,6 +16,10 @@ test('first run explains the three decisions and leads into the address field @m
   await app.open();
   await expect(page.locator('.empty.onboard')).toContainText('Not interested');
   await expect(page.locator('#startImport')).toBeVisible();
+  // INFO: issue #1 – imprint and privacy are reachable from the first screen, without opening Settings
+  await expect(page.locator('.onboard .legal a[href="../privacy.html"]')).toBeVisible();
+  await expect(page.locator('.onboard .legal a[href="../imprint.html"]')).toBeVisible();
+  await expect(page.locator('.onboard .legal a[href="https://kreativ-anders.de"]')).toHaveAttribute('rel', 'noopener noreferrer');
   // INFO: the decision words stay bold words in the sentence, and the buttons form a spaced row – not blocks or glued buttons
   expect(await page.locator('.onboard > span strong').evaluateAll((els) => els.map((e) => getComputedStyle(e).display))).toEqual(['inline', 'inline', 'inline']);
   const row = await page.locator('.onboard .row').evaluate((r) => {
