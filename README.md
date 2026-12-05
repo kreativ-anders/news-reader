@@ -20,6 +20,8 @@ Item flow: *Inbox* → *Read now* (opens the original in a new tab and files it 
 
 **First run** – the empty inbox explains the three decisions, links to *Add your first feed* (focuses the address field), OPML import and pairing. On touch screens a one-time toast explains swiping (`localStorage` `news.tip.swipe`).
 
+**Backup reminder** – on a device that is not paired, one dialog suggests an OPML export once the last export (or the first start) is 120 days old and the followed feeds changed since (addresses and folders, not titles; `feedSig`/`backupDue` in `feeds.js`). *Later* waits 30 days, any export starts anew (`kv` `backup` = `{ at, sig, snooze }`), *Settings → On this device* switches it off (`news.backupReminder`). Nothing is sent.
+
 **List**
 - Posts grouped by day, newest first (sticky header with count; *Inbox* by publication date, the other views by last change); 150 per page with *Show more*.
 - Card actions appear on hover, focus and keyboard selection; always visible on touch, in forced colours / *more contrast* and with *Settings → Card actions → Always* (`news.acts`). The main action keeps its label.
@@ -57,8 +59,8 @@ Item flow: *Inbox* → *Read now* (opens the original in a new tab and files it 
 **Search and go to** (`/`, Ctrl/Cmd+K, search button): views, folders and feeds; with a query also every known post – title matches first, then newest. Picking a post jumps to its view and selects it.
 
 **Storage**
-- IndexedDB `news`: `records` (feeds, items, devices – synced), `outbox` (unsynced changes; none without a vault), `entries` (per device), `articles` (offline copies), `kv` (`vaultKey`, `deviceId`, `deviceKey`, `server`, `etag`, `lastSync`, `syncSize`, `carryAt`, `carrySent`, `lastRefresh`, `swipe`, `fetchState`, `pubPins`, `revoked`, `lastMaintain`, `badge`).
-- `localStorage`: `nr.lang`, `nr.theme` (shared with the site), `news.density`, `news.acts`, `news.keys`, `news.badge`, `news.feedNav`, `news.folders.closed`, `news.tip.swipe`.
+- IndexedDB `news`: `records` (feeds, items, devices – synced), `outbox` (unsynced changes; none without a vault), `entries` (per device), `articles` (offline copies), `kv` (`vaultKey`, `deviceId`, `deviceKey`, `server`, `etag`, `lastSync`, `syncSize`, `carryAt`, `carrySent`, `lastRefresh`, `swipe`, `fetchState`, `pubPins`, `revoked`, `lastMaintain`, `badge`, `backup`).
+- `localStorage`: `nr.lang`, `nr.theme` (shared with the site), `news.density`, `news.acts`, `news.keys`, `news.badge`, `news.feedNav`, `news.folders.closed`, `news.tip.swipe`, `news.backupReminder`.
 
 **Retention**
 - A new subscription shows the last 14 days, at least the 3 newest posts. For feeds followed longer than 30 days the inbox starts at most 30 days back.
