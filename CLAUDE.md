@@ -56,4 +56,7 @@ Local-first RSS reader: PWA in `app/`, PHP front controller `api/index.php` + `s
 ## Before you finish
 
 - `npm test` (PHP, JS, API, E2E) must be green; add a test for every fix or new behaviour (`tests/php`, `tests/api`, `tests/js`, `tests/e2e`), linked to its feature with `// Gherkin:`. Tests run offline against `tests/fixtures/`.
-- Several agents may work in parallel: follow `.agents/COORDINATION.md` (LOCK before editing, log when done). Never commit, stash, reset or switch branches unless asked.
+- Several agents may work in parallel: follow `.agents/COORDINATION.md` (LOCK before editing, log when done).
+- Every change reaches `main` through a pull request. `main` takes no direct pushes, and a PR can only be merged once the CI jobs `PHP`, `PHP (no curl)`, `JS, i18n & generated files` and `E2E (Playwright)` are green.
+- Commit and push your own work on its own branch, one topic per branch, in a worktree from `origin/main` (`git worktree add ../nr-<topic> -b <type>/<topic> origin/main`). Commit messages start with a gitmoji, like the history. Then open the PR with `gh pr create`.
+- Merge only when asked, and never with `gh pr merge --admin`: the admin bypass is for Manuel. Do not stash, reset or switch branches in the main checkout, and do not force-push a branch someone else works on.
