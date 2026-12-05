@@ -20,6 +20,7 @@ Feature: Every new post gets one decision
     Then the original opens in a new tab
     And the post moves to Done
     And a toast offers to undo
+    And the button's tooltip says it opens the post and moves it to Done, like a click on the headline
 
   Scenario: Later keeps the post for reading
     When I choose Later on a post

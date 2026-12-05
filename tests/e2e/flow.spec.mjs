@@ -28,6 +28,9 @@ test('later and not interested, with undo', async ({ app, page }) => {
 });
 
 test('read now opens the original in a new tab and marks it done', async ({ app, page, context }) => {
+  // INFO: issue #5 – the button stays (labelled, keyboard and screen reader), its tooltip explains the difference to the headline
+  await expect(app.card('Second post').locator('[data-act="reading"]')).toHaveAttribute('title', 'Opens the post and moves it to Done – like a click on its headline (o)');
+  await expect(app.card('Second post').locator('[data-act="reading"]')).toHaveAccessibleName('Read now');
   const [popup] = await Promise.all([
     context.waitForEvent('page'),
     app.card('Second post').locator('[data-act="reading"]').click(),

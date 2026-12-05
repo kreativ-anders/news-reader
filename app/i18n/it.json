@@ -26,6 +26,7 @@
   },
   "act": {
     "reading": "Leggi ora",
+    "reading_hint": "Apre l’articolo e lo sposta in Fatto – come un clic sul titolo",
     "later": "Più tardi",
     "dismissed": "Non mi interessa",
     "done": "Fatto",

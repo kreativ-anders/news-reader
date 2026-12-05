@@ -581,6 +581,8 @@ function counts() {
 }
 
 // INFO: [target state, label key, icon, css class, keyboard key]
+// INFO: Read now does the same as the headline – the tooltip says so, so the button reads as the decision it is
+const ACT_HINT = { 'act.reading': 'act.reading_hint' };
 const ACTIONS = {
   inbox: [['reading', 'act.reading', ICON.now, 'main', 'o'], ['later', 'act.later', ICON.later, '', 'l'], ['dismissed', 'act.dismissed', ICON.x, 'x', 'x']],
   later: [['reading', 'act.reading', ICON.now, 'main', 'o'], ['done', 'act.done', ICON.done, '', 'd'], ['dismissed', 'act.remove', ICON.x, 'x', 'x']],
@@ -630,7 +632,7 @@ function card(it, view) {
   const [right, left] = swipeFor(view);
   const when = view === 'inbox' ? it.time : it.changed;
   const acts = ACTIONS[view].map(([s, label, icon, cls, key]) =>
-    `<button type="button" class="act ${cls}" data-act="${s}" title="${esc(t(label))}${key ? ` (${key})` : ''}" aria-label="${esc(t(label))}" aria-describedby="t-${esc(it.id)}"${key ? ` aria-keyshortcuts="${key}"` : ''}>${icon}${cls === 'main' ? `<span>${t(label)}</span>` : ''}</button>`).join('');
+    `<button type="button" class="act ${cls}" data-act="${s}" title="${esc(t(ACT_HINT[label] || label))}${key ? ` (${key})` : ''}" aria-label="${esc(t(label))}" aria-describedby="t-${esc(it.id)}"${key ? ` aria-keyshortcuts="${key}"` : ''}>${icon}${cls === 'main' ? `<span>${t(label)}</span>` : ''}</button>`).join('');
   const words = offline.words(it.id);
   const saved = offline.has(it.id) ? `<span class="offline" title="${esc(t('reader.saved'))}">${ICON.offline}<span class="sr">${t('reader.saved')}</span>${words ? `<span>${t('reader.minutes', { n: Math.max(1, Math.round(words / 220)) })}</span>` : ''}</span>` : '';
   const image = S.dupImg.has(it.image) ? '' : httpUrl(it.image);
