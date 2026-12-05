@@ -9,7 +9,7 @@
   <meta name="referrer" content="no-referrer">
   <script>try{var t=localStorage.getItem("nr.theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}var l=location,p=/(^|&)pair=/.test(l.hash.slice(1));if(l.search||p){window.nrIncoming={search:l.search,hash:l.hash};history.replaceState(null,"",l.pathname+(p?"":l.hash))}</script>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>News</title>
+  <title>News – RSS reader for phone and desktop</title>
   <meta name="description" content="News is a calm, local-first RSS reader: every entry gets one decision – read now, later or not interested. Encrypted sync, no account.">
   <meta name="robots" content="index, follow">
   <link rel="canonical" href="https://news-reader.app/app/">
@@ -55,8 +55,8 @@
   <div class="shell">
     <nav class="nav" aria-label="Views" data-i18n-attr="aria-label:app.views">
       <button type="button" id="srcMenu" aria-haspopup="dialog" aria-controls="srcDrawer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg><span data-i18n="nav.sources">Sources</span></button>
-      <button type="button" data-view="inbox"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.5 5h13L22 12v6a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-6z"/></svg><span data-i18n="nav.inbox">Inbox</span><b class="badge" data-count="inbox"></b></button>
-      <button type="button" data-view="later"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg><span data-i18n="nav.later">Later</span><b class="badge" data-count="later"></b></button>
+      <button type="button" data-view="inbox"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.5 5h13L22 12v6a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-6z"/></svg><span data-i18n="nav.inbox">Inbox</span><span class="badge" data-count="inbox"></span></button>
+      <button type="button" data-view="later"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg><span data-i18n="nav.later">Later</span><span class="badge" data-count="later"></span></button>
       <button type="button" data-view="done"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span data-i18n="nav.done">Done</span></button>
       <button type="button" data-view="feeds"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11a9 9 0 0 1 9 9M4 4a16 16 0 0 1 16 16"/><circle cx="5" cy="19" r="1.5"/></svg><span data-i18n="nav.feeds">Feeds</span></button>
       <section class="nav-sec" id="srcSec" hidden>
@@ -101,6 +101,6 @@
     <p class="pal-hint" data-i18n="pal.hint"><kbd>↑</kbd><kbd>↓</kbd> choose · <kbd>Enter</kbd> open · <kbd>Esc</kbd> close</p>
   </dialog>
 
-  <noscript><p class="empty"><strong>News needs JavaScript.</strong>A calm, local-first RSS reader: every entry gets one decision – read now, later or not interested. Encrypted sync, no account. <a href="../">About News Reader</a></p></noscript>
+  <noscript><div class="empty"><h1>News, the RSS reader</h1><p>News needs JavaScript to run. It is a calm RSS reader that keeps your feeds on your device. Every new post gets one decision: read now, later or not interested. Sync between your devices is end-to-end encrypted and needs no account.</p><p><a href="../">About News Reader</a></p></div></noscript>
 </body>
 </html>

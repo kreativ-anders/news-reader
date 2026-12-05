@@ -89,7 +89,7 @@ test.describe('languages', () => {
       await page.addInitScript((l) => localStorage.setItem('nr.lang', l), lang);
       await page.goto(`${API()}/app/`);
       await expect(page.locator('html')).toHaveAttribute('lang', lang);
-      if (inbox) await expect(page.locator('.nav [data-view="inbox"] span')).toHaveText(inbox);
+      if (inbox) await expect(page.locator('.nav [data-view="inbox"] [data-i18n]')).toHaveText(inbox);
       // no raw keys like "nav.inbox" left in the UI
       for (const el of await page.locator('[data-i18n]').all()) {
         const key = await el.getAttribute('data-i18n');
