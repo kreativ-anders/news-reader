@@ -131,17 +131,8 @@ function nr_img_source(DOMElement $img, string $base): ?string
         if ($v !== '' && !str_starts_with($v, 'data:')) $cands[] = $v;
     }
     foreach (['data-srcset', 'srcset'] as $a) {
-        $set = trim($img->getAttribute($a));
-        if ($set !== '') {
-            $best = '';
-            $bestW = -1;
-            foreach (preg_split('/,\s+/', $set) ?: [] as $part) {
-                $bits = preg_split('/\s+/', trim($part));
-                $w = isset($bits[1]) ? (int)$bits[1] : 0;
-                if ($bits[0] !== '' && $w > $bestW) { $best = $bits[0]; $bestW = $w; }
-            }
-            if ($best !== '') array_unshift($cands, $best);
-        }
+        $best = nr_srcset_best($img->getAttribute($a));
+        if ($best !== '') array_unshift($cands, $best);
     }
     foreach ($cands as $c) {
         $url = nr_image_url($c, $base);
