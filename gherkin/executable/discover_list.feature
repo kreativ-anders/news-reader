@@ -1,5 +1,5 @@
-# Source: tools/discover-feeds.json, tools/build-i18n.php, feeds.html
-# Implementation: tools/build-i18n.php
+# Source: tools/discover-feeds.json, tools/build-i18n.php, tools/discover-render.php, feeds.html
+# Implementation: tools/discover-render.php
 # Executable: tests/js/discover-list.bdd.test.mjs
 @executable @site
 Feature: The curated feed list follows a few simple rules
@@ -35,6 +35,24 @@ Feature: The curated feed list follows a few simple rules
         | fr   |
         | it   |
         | es   |
+
+    Scenario: At most one paid entry per topic
+      Given the curated feed list
+      Then "sponsored" is true or missing, and no language has two sponsored feeds in one topic
+
+  Rule: Paid entries are marked and never on top
+
+    Scenario: A paid entry stands last, with its label
+      Given a German list with a paid tech feed first and two free ones
+      When the list is rendered
+      Then the paid feed is the last tech entry
+      And it shows the label "Anzeige"
+      And its Add button is named "Paid Tech (Anzeige) zu News hinzufügen"
+
+    Scenario: Two paid entries in one topic stop the build
+      Given a German list with two paid tech feeds
+      When the list is rendered
+      Then the build stops with "more than one sponsored feed"
 
   Rule: Each page offers exactly its list
 

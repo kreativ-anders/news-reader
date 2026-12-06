@@ -15,6 +15,8 @@ test('each language lists the sources of its country by topic, English the globa
   await expect(page.locator('a[data-add]')).toHaveCount(LIST.feeds.de.length);
   await expect(page.locator('main')).not.toContainText(LIST.feeds.en[0].name);
   await expect(page.locator('.checked time')).toHaveAttribute('datetime', LIST.checked);
+  await expect(page.locator('.checked')).toContainText('als „Anzeige“ markiert');
+  await expect(page.locator('#suggest + p')).toContainText('deine eigene');
   await page.goto(API() + '/feeds.html');
   await expect(page.locator('main')).toContainText('from around the world');
   await expect(page.locator('nav.jump a')).toHaveText(['News', 'Politics', 'Sport', 'Tech', 'YouTube']);
