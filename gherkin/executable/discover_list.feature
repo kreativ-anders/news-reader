@@ -1,10 +1,10 @@
-# Source: tools/discover-feeds.json, tools/build-i18n.php, feeds.html
-# Implementation: tools/build-i18n.php
+# Source: tools/discover-feeds.json, tools/build-i18n.php, tools/discover-render.php, feeds.html
+# Implementation: tools/discover-render.php
 # Executable: tests/js/discover-list.bdd.test.mjs
 @executable @site
 Feature: The curated feed list follows a few simple rules
   tools/discover-feeds.json is the only source of the list on feeds.html. These rules keep it complete and make
-  sure every language page offers exactly its feeds, each linked to the app with its address encoded.
+  sure every language page offers exactly its own feeds, each linked to the app with its address encoded.
 
   Rule: Every entry is complete
 
@@ -24,31 +24,48 @@ Feature: The curated feed list follows a few simple rules
       Given the curated feed list
       Then its check date is a valid day up to today
 
-    Scenario Outline: Every language has something for each start
+    Scenario Outline: Every language has three sources per topic
       Given the curated feed list
-      Then "<lang>" has at least <n> feeds, among them news, sport and YouTube
+      Then "<lang>" has 3 feeds in every topic
 
       Examples:
-        | lang | n  |
-        | en   | 10 |
-        | de   | 10 |
-        | fr   | 6  |
-        | it   | 6  |
-        | es   | 6  |
+        | lang |
+        | en   |
+        | de   |
+        | fr   |
+        | it   |
+        | es   |
+
+    Scenario: At most one paid entry per topic
+      Given the curated feed list
+      Then "sponsored" is true or missing, and no language has two sponsored feeds in one topic
+
+  Rule: Paid entries are marked and never on top
+
+    Scenario: A paid entry stands last, with its label
+      Given a German list with a paid tech feed first and two free ones
+      When the list is rendered
+      Then the paid feed is the last tech entry
+      And it shows the label "Anzeige"
+      And its Add button is named "Paid Tech (Anzeige) zu News hinzufügen"
+
+    Scenario: Two paid entries in one topic stop the build
+      Given a German list with two paid tech feeds
+      When the list is rendered
+      Then the build stops with "more than one sponsored feed"
 
   Rule: Each page offers exactly its list
 
     Scenario Outline: Add links lead into the app
       Given the page "<page>"
       Then every "<lang>" feed has an Add link to "<app>?add=" with its address encoded
-      And it <english> an English section with every English feed
       And it has no other Add links
       And every Add link has a name of its own
 
       Examples:
-        | page          | lang | app     | english  |
-        | feeds.html    | en   | app/    | has no   |
-        | de/feeds.html | de   | ../app/ | has      |
-        | fr/feeds.html | fr   | ../app/ | has      |
-        | it/feeds.html | it   | ../app/ | has      |
-        | es/feeds.html | es   | ../app/ | has      |
+        | page          | lang | app     |
+        | feeds.html    | en   | app/    |
+        | de/feeds.html | de   | ../app/ |
+        | fr/feeds.html | fr   | ../app/ |
+        | it/feeds.html | it   | ../app/ |
+        | es/feeds.html | es   | ../app/ |

@@ -6,16 +6,31 @@ import { test, expect, API } from './fixtures.mjs';
 
 const LIST = JSON.parse(readFileSync(join(import.meta.dirname, '..', '..', 'tools', 'discover-feeds.json'), 'utf8'));
 
-test('each language lists its own sources by topic, the others also the English ones @mobile', async ({ page }) => {
+test('each language lists the sources of its country by topic, English the global ones @mobile', async ({ page }) => {
   await page.goto(API() + '/de/feeds.html');
   await expect(page.locator('h1')).toHaveText('Feeds entdecken');
-  await expect(page.locator('nav.jump a')).toHaveText(['Nachrichten', 'Politik', 'Sport', 'Tech', 'YouTube', 'Auf Englisch']);
+  await expect(page.locator('main')).toContainText('Quellen aus Deutschland');
+  await expect(page.locator('nav.jump a')).toHaveText(['Nachrichten', 'Politik', 'Sport', 'Tech', 'YouTube']);
   await expect(page.locator('#cat-news + .feedlist li').first()).toContainText(LIST.feeds.de.find((f) => f.cat === 'news').name);
-  await expect(page.locator('li[lang="en"] a[data-add]')).toHaveCount(LIST.feeds.en.length);
+  await expect(page.locator('a[data-add]')).toHaveCount(LIST.feeds.de.length);
+  await expect(page.locator('main')).not.toContainText(LIST.feeds.en[0].name);
   await expect(page.locator('.checked time')).toHaveAttribute('datetime', LIST.checked);
+  await expect(page.locator('.checked')).toContainText('als „Anzeige“ markiert');
+  await expect(page.locator('#suggest + p')).toContainText('deine eigene');
+  await expect(page.locator('main')).toContainText('im Menü deines Browsers ein');
   await page.goto(API() + '/feeds.html');
+  await expect(page.locator('main')).toContainText('from around the world');
   await expect(page.locator('nav.jump a')).toHaveText(['News', 'Politics', 'Sport', 'Tech', 'YouTube']);
-  await expect(page.locator('li[lang]')).toHaveCount(0);
+  await expect(page.locator('a[data-add]')).toHaveCount(LIST.feeds.en.length);
+});
+
+test('the main navigation stays in place and marks Discover feeds as current @mobile', async ({ page }) => {
+  await page.goto(API() + '/de/feeds.html');
+  const nav = page.locator('header nav');
+  await expect(nav.getByRole('link')).toHaveText(['News Reader', 'Reader', 'Feeds entdecken', 'Sync', 'Collector', 'Selbst hosten', 'FAQ', 'News öffnen']);
+  await expect(nav.locator('[aria-current="page"]')).toHaveAttribute('href', './feeds.html');
+  await nav.getByRole('link', { name: 'FAQ' }).click();
+  await expect(page).toHaveURL(/\/de\/#faq$/);
 });
 
 test('Add opens the app in the page language with the feed filled in, nothing followed yet', async ({ page }) => {

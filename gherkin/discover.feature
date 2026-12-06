@@ -1,17 +1,32 @@
-# Source: feeds.html, tools/discover-feeds.json, tools/build-i18n.php, tools/check-discover-feeds.php, site.js, track.js, index.html, app/js/app.js, i18n/en.json, app/i18n/en.json
-# Implementation: tools/build-i18n.php
+# Source: feeds.html, tools/discover-feeds.json, tools/build-i18n.php, tools/discover-render.php, tools/check-discover-feeds.php, site.js, track.js, index.html, app/js/app.js, i18n/en.json, app/i18n/en.json
+# Implementation: tools/discover-render.php
 @site
 Feature: Discover feeds – a short list of well-known sources to start with
   RSS feels technical to many people. feeds.html lists a few well-known sources per language and topic, and
-  "Add" opens the app with the feed filled in. The list is curated by hand in tools/discover-feeds.json, sorted
-  by topic and never by popularity, and nobody pays for a place on it.
+  "Add" opens the app with the feed filled in. English lists global sources, the other languages the sources of
+  their country: German for Germany, French for France, Italian for Italy, Spanish for Spain. The list is curated by hand in tools/discover-feeds.json, sorted
+  by topic and never by popularity. Sites may suggest themselves; a paid place is possible but always marked.
 
-  Scenario: Well-known sources grouped by topic, in my language
+  Scenario: Well-known sources grouped by topic, for my country
     Given the page "Discover feeds" at /feeds.html, /de/feeds.html, /fr/feeds.html, /it/feeds.html or /es/feeds.html
-    Then it lists sources in the page language under News, Politics, Sport, Tech and YouTube
-    And links at the top jump to each topic that has sources
-    And every page but the English one also lists the English sources in their own section, marked as English
-    And the page says when every address was last checked and that nobody pays to be listed
+    Then it lists three sources each under News, Politics, Sport, Tech and YouTube
+    And they are global sources on the English page and sources from the page's country on the others
+    And no page mixes in the list of another language
+    And the page says whose sources it lists and that the English page has the global ones
+    And links at the top jump to each topic
+    And the page says when every address was last checked and that paid entries are marked
+
+  Scenario: Paid entries are marked and never on top
+    Given a site paid for its place on the list
+    Then its entry carries the label "Ad" in the page language, also in the name of its Add button
+    And it stands last in its topic
+    And each topic holds at most one paid entry
+
+  Scenario: The main navigation stays in place
+    Given the page "Discover feeds"
+    Then the top bar shows the same links as the start page: Reader, Discover feeds, Sync, Collector, Self-host, FAQ and Open News
+    And "Discover feeds" is marked as the current page
+    And the other links lead to their section on the start page in the page language
 
   Scenario: Add opens the app with the feed filled in
     When I choose "Add" next to a source
@@ -31,7 +46,8 @@ Feature: Discover feeds – a short list of well-known sources to start with
     And where to look for a feed by hand
 
   Scenario: Bookmark button for any website
-    Then the page offers the "+ News" bookmark with one sentence on how to use it and how to show the bookmarks bar
+    Then the page offers the "+ News" bookmark with one sentence on how to use it
+    And it says to show the bookmarks bar from the browser menu, with the common shortcut only as a hint
     And the bookmark opens the app of the server that delivered the page
     And clicking it on the page does nothing – it is meant to be dragged
     When I choose "Copy the bookmark"
@@ -39,6 +55,7 @@ Feature: Discover feeds – a short list of well-known sources to start with
     And on a phone the page points to the Share menu of the installed app instead
 
   Scenario: Suggesting a feed
+    Then the page invites sites to suggest themselves
     When I choose "Suggest a feed"
     Then my e-mail program opens a message to the News Reader address with a subject in the page language
     And the address does not appear as plain text in the page source
