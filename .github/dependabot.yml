@@ -1,4 +1,5 @@
-# INFO: npm is test tooling only (no runtime dependencies); actions are pinned to commit SHAs and kept current here
+# INFO: npm is test tooling only (no runtime dependencies); actions are pinned to commit SHAs and kept current here;
+#       flutter/ has the app's Dart packages (pub) and its release tooling (bundler: fastlane)
 version: 2
 updates:
   - package-ecosystem: npm
@@ -14,4 +15,18 @@ updates:
       interval: weekly
     groups:
       actions:
+        patterns: ["*"]
+  - package-ecosystem: pub
+    directory: /flutter
+    schedule:
+      interval: weekly
+    groups:
+      flutter-packages:
+        patterns: ["*"]
+  - package-ecosystem: bundler
+    directory: /flutter
+    schedule:
+      interval: weekly
+    groups:
+      release-tooling:
         patterns: ["*"]

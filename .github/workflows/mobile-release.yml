@@ -10,10 +10,10 @@ name: Mobile release
 #    through pull requests, and GITHUB_TOKEN cannot bypass it.
 # 4. Tags that commit mobile-vX.Y.Z (the web app keeps its own VERSION in app/js/app.js) and publishes a GitHub
 #    release with the changes to the app since the last mobile tag. Before 1.0.0 it is a pre-release.
-# 5. Opens a pull request to main. If Actions may not open pull requests (Settings → Actions → General), the run
+# 5. Starts mobile-store.yml on the tag: signed builds to TestFlight and Google Play internal testing (skipped with a
+#    notice while the store secrets are not set).
+# 6. Opens a pull request to main. If Actions may not open pull requests (Settings → Actions → General), the run
 #    summary links to open it by hand.
-#
-# Store builds and uploads are not part of this yet: they need the developer accounts and signing keys (issue #3).
 
 on:
   workflow_dispatch:
@@ -115,6 +115,14 @@ jobs:
           prerelease=()
           if [ "${NEXT%%.*}" = 0 ]; then prerelease=(--prerelease); fi
           gh release create "mobile-v$NEXT" --verify-tag --latest=false --title "Mobile v$NEXT" --notes-file "$notes" "${prerelease[@]}"
+
+      - name: Start the store uploads
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NEXT: ${{ steps.version.outputs.next }}
+        run: |
+          gh workflow run mobile-store.yml --ref "mobile-v$NEXT"
+          echo "Store uploads: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/workflows/mobile-store.yml" >> "$GITHUB_STEP_SUMMARY"
 
       - name: Open a pull request with the version
         env:

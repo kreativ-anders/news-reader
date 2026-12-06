@@ -52,6 +52,7 @@ Local-first RSS reader: PWA in `app/`, native Flutter app (iOS/Android) in `flut
 | what is stored or sent | `privacy.*` in `i18n/*.json` (all languages), README *Storage*, wiki *Sync API* / *Security* |
 | user-facing features | site texts / FAQ (plain words), app help texts, `gherkin/*.feature` |
 | `app/i18n/*.json` | `cd flutter && dart run tool/copy_i18n.dart` |
+| app ids, signing, store upload | `flutter/fastlane/Appfile`, Xcode `PRODUCT_BUNDLE_IDENTIFIER` and Gradle `applicationId` together (`flutter/test/release_test.dart`); secrets only in the GitHub environment `app-stores` |
 | record shapes, `feedId()`, Inbox rules | the Dart port in `flutter/lib/core/` and `gherkin/mobile_app.feature` |
 | a top-level folder that must not be public | deny rule in all `*.conf.example` and `tests/support/router.php` |
 

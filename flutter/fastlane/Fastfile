@@ -1,0 +1,70 @@
+# News Reader – store uploads, run by .github/workflows/mobile-store.yml on a mobile-vX.Y.Z tag.
+#
+#   bundle exec fastlane ios beta        signed build → TestFlight
+#   bundle exec fastlane android beta    signed build → Google Play, internal testing
+#
+# Version and build number come from pubspec.yaml (set by mobile-release.yml) – nothing here changes them.
+# Credentials only come from the environment (see the workflow); none is ever written into this repository.
+
+# INFO: fastlane reports usage to its makers by default – off, like everything else in News Reader
+opt_out_usage
+skip_docs
+
+ROOT = File.expand_path("..", __dir__)
+
+def flutter(*args)
+  Dir.chdir(ROOT) { sh("flutter", *args) }
+end
+
+platform :ios do
+  # INFO: needs ASC_KEY_ID, ASC_ISSUER_ID, ASC_KEY_P8 (App Store Connect API key, role App Manager),
+  #       MATCH_GIT_URL, MATCH_PASSWORD, MATCH_GIT_BASIC_AUTHORIZATION (certificates repo, read only) and FASTLANE_TEAM_ID
+  lane :beta do
+    setup_ci
+    api_key = app_store_connect_api_key(
+      key_id: ENV.fetch("ASC_KEY_ID"),
+      issuer_id: ENV.fetch("ASC_ISSUER_ID"),
+      key_content: ENV.fetch("ASC_KEY_P8"),
+    )
+    # INFO: readonly – CI never creates or revokes certificates; renew them locally with `fastlane match appstore`
+    match(type: "appstore", readonly: true, api_key: api_key)
+    app_id = CredentialsManager::AppfileConfig.try_fetch_value(:app_identifier)
+    flutter("build", "ios", "--release", "--no-codesign")
+    update_code_signing_settings(
+      path: "#{ROOT}/ios/Runner.xcodeproj",
+      targets: ["Runner"],
+      use_automatic_signing: false,
+      team_id: ENV.fetch("FASTLANE_TEAM_ID"),
+      code_sign_identity: "Apple Distribution",
+      profile_name: ENV.fetch("sigh_#{app_id}_appstore_profile-name"),
+    )
+    ipa = build_app(
+      workspace: "#{ROOT}/ios/Runner.xcworkspace",
+      scheme: "Runner",
+      export_method: "app-store",
+      output_directory: "#{ROOT}/build/fastlane/ios",
+    )
+    upload_to_testflight(api_key: api_key, ipa: ipa, skip_waiting_for_build_processing: true)
+  end
+end
+
+platform :android do
+  # INFO: needs PLAY_SERVICE_ACCOUNT_JSON and the upload key (NR_UPLOAD_KEYSTORE, NR_UPLOAD_KEYSTORE_PASSWORD,
+  #       NR_UPLOAD_KEY_ALIAS, NR_UPLOAD_KEY_PASSWORD – read by android/app/build.gradle.kts). Google re-signs
+  #       with the app signing key (Play App Signing), so a lost upload key can be replaced.
+  lane :beta do
+    UI.user_error!("NR_UPLOAD_KEYSTORE is not set – the build would be signed with the debug key") if ENV["NR_UPLOAD_KEYSTORE"].to_s.empty?
+    flutter("build", "appbundle", "--release")
+    upload_to_play_store(
+      track: "internal",
+      aab: "#{ROOT}/build/app/outputs/bundle/release/app-release.aab",
+      json_key_data: ENV.fetch("PLAY_SERVICE_ACCOUNT_JSON"),
+      # INFO: a new app accepts only drafts until its first review – set PLAY_RELEASE_STATUS=completed after that
+      release_status: ENV.fetch("PLAY_RELEASE_STATUS", "draft"),
+      skip_upload_metadata: true,
+      skip_upload_changelogs: true,
+      skip_upload_images: true,
+      skip_upload_screenshots: true,
+    )
+  end
+end

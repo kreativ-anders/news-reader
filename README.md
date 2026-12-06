@@ -84,7 +84,15 @@ A first, slim Flutter app for iOS and Android (issue #3), one Flutter project �
 
 `cd flutter && flutter test` runs the app's tests, including `gherkin/executable/feed_identity.feature` through a small Dart runner (`test/support/gherkin.dart`), so PWA and app compute the same feed ids. `flutter run` starts it on a simulator or device.
 
-**Release:** Actions → *Mobile release* → patch, minor or major (`.github/workflows/mobile-release.yml`). After the Flutter checks it raises the version in `pubspec.yaml` and `lib/main.dart` plus the build number, tags `mobile-vX.Y.Z`, publishes a GitHub pre-release and opens the version PR. Store builds and uploads follow once the developer accounts exist.
+**Release:** Actions → *Mobile release* → patch, minor or major (`.github/workflows/mobile-release.yml`). After the Flutter checks it raises the version in `pubspec.yaml` and `lib/main.dart` plus the build number, tags `mobile-vX.Y.Z`, publishes a GitHub pre-release, starts the store uploads on the tag and opens the version PR.
+
+**Store uploads:** `.github/workflows/mobile-store.yml` runs `flutter/fastlane/Fastfile` (`bundle exec fastlane ios beta` → TestFlight, `android beta` → Google Play internal testing). Going live for everyone stays a manual step in App Store Connect and the Play Console. Version and build number come only from `pubspec.yaml`; Flutter and Ruby versions are pinned in `flutter/.flutter-version` and `flutter/.ruby-version`, the gems in `flutter/Gemfile.lock` (Dependabot keeps pub, bundler and actions current). fastlane's usage reporting is off. Setup, once:
+
+1. GitHub → Settings → Environments → **app-stores**: deployment rule *tags* `mobile-v*`, optionally yourself as required reviewer. All secrets below go into this environment, not into the repository.
+2. **Android:** create an upload key (`keytool -genkeypair -keystore upload.jks -alias upload -keyalg RSA -keysize 4096 -validity 10000`), keep it in your password manager, and enrol in Play App Signing. Secrets `ANDROID_UPLOAD_KEYSTORE_BASE64` (`base64 -i upload.jks`), `ANDROID_UPLOAD_KEYSTORE_PASSWORD`, `ANDROID_UPLOAD_KEY_ALIAS`, `ANDROID_UPLOAD_KEY_PASSWORD`, and `PLAY_SERVICE_ACCOUNT_JSON` (a service account with release rights for this app only). The very first bundle has to be uploaded by hand in the Play Console; uploads stay drafts until the variable `PLAY_RELEASE_STATUS` is `completed`.
+3. **iOS:** an App Store Connect API key with role *App Manager* → `ASC_KEY_ID`, `ASC_ISSUER_ID`, `ASC_KEY_P8` (the .p8 contents); variable `APPLE_TEAM_ID`. Signing via fastlane match: a private, empty repository for the encrypted certificate; run `bundle exec fastlane match appstore` once locally (also to renew it yearly), then `MATCH_GIT_URL`, `MATCH_PASSWORD` and `MATCH_GIT_BASIC_AUTHORIZATION` (base64 of `user:token`, a fine-grained token with read access to that repository only). CI uses match read-only.
+
+Without these secrets the workflow skips the platform with a notice. Locally, release builds without `NR_UPLOAD_KEYSTORE` are signed with the debug key (`flutter run --release`), and the Android lane refuses to upload them.
 
 ## Build and release
 

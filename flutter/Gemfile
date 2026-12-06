@@ -1,0 +1,4 @@
+# INFO: release tooling only (fastlane/) – the app itself has no Ruby. Updated weekly by Dependabot.
+source "https://rubygems.org"
+
+gem "fastlane", "~> 2.242"

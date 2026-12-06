@@ -1,6 +1,6 @@
 # News Reader – native app (flutter/)
 #
-#   analyze + test on Flutter stable, incl. gherkin/executable/feed_identity.feature run from Dart, so the app and
+#   analyze + test on the Flutter version in flutter/.flutter-version, incl. gherkin/executable/feed_identity.feature run from Dart, so the app and
 #   the PWA compute the same feed ids. Flutter comes from its own repository (no third-party action).
 # Run locally: cd flutter && flutter analyze && flutter test
 
@@ -9,9 +9,9 @@ name: Flutter
 on:
   push:
     branches: [main]
-    paths: ['flutter/**', 'app/i18n/**', 'gherkin/**', '.github/workflows/flutter.yml']
+    paths: ['flutter/**', 'app/i18n/**', 'gherkin/**', '.github/workflows/flutter.yml', '.github/actions/setup-flutter/**']
   pull_request:
-    paths: ['flutter/**', 'app/i18n/**', 'gherkin/**', '.github/workflows/flutter.yml']
+    paths: ['flutter/**', 'app/i18n/**', 'gherkin/**', '.github/workflows/flutter.yml', '.github/actions/setup-flutter/**']
   workflow_dispatch:
   # INFO: mobile-release.yml runs these checks before it bumps the version
   workflow_call:
@@ -30,13 +30,10 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - name: Install Flutter (stable)
-        run: |
-          git clone --depth 1 --branch stable https://github.com/flutter/flutter.git "$RUNNER_TEMP/flutter"
-          echo "$RUNNER_TEMP/flutter/bin" >> "$GITHUB_PATH"
+      - uses: ./.github/actions/setup-flutter
       - name: Packages
         working-directory: flutter
-        run: flutter --disable-analytics && flutter pub get
+        run: flutter pub get
       - name: Analyze
         working-directory: flutter
         run: flutter analyze
