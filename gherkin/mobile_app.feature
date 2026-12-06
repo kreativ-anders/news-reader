@@ -53,6 +53,15 @@ Feature: The native app (iOS and Android) follows the same rules as the web app
     When the "Mobile release" workflow runs with patch, minor or major
     Then flutter/pubspec.yaml and the version in Settings get the next version, and the build number rises by one
     And the release commit is tagged mobile-vX.Y.Z and reaches main through a pull request
+    And the tag's signed builds go to TestFlight and Google Play internal testing, via fastlane
+
+  Scenario: Store credentials stay with the store uploads
+    Given the store secrets live in the GitHub environment "app-stores"
+    Then only the "Mobile store" workflow on a mobile-vX.Y.Z tag reads them, never a branch or a pull request
+    And the Android upload key and the iOS certificates never land in the repository
+    And CI only reads the iOS certificates, it never creates or revokes them
+    And a platform whose secrets are missing is skipped with a notice
+    And fastlane sends no usage data
 
   Scenario: The app speaks the web app's texts
     Then every text comes from app/i18n/*.json, copied to flutter/assets/i18n/ by tool/copy_i18n.dart

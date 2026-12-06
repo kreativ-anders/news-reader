@@ -4,6 +4,10 @@ plugins {
     id("dev.flutter.flutter-gradle-plugin")
 }
 
+// INFO: the Play upload key comes only from the environment (fastlane/Fastfile, mobile-store.yml) – never a file
+//       in the repository. Without it, release builds are signed with the debug key so `flutter run --release` works.
+val uploadKeystore: String? = System.getenv("NR_UPLOAD_KEYSTORE")?.takeIf { it.isNotBlank() }
+
 android {
     namespace = "de.kreativanders.newsreader"
     compileSdk = flutter.compileSdkVersion
@@ -15,7 +19,7 @@ android {
     }
 
     defaultConfig {
-        // TODO: Specify your own unique Application ID (https://developer.android.com/studio/build/application-id.html).
+        // INFO: fixed once the app is in the stores – keep in step with fastlane/Appfile
         applicationId = "de.kreativanders.newsreader"
         // You can update the following values to match your application needs.
         // For more information, see: https://flutter.dev/to/review-gradle-config.
@@ -29,11 +33,20 @@ android {
         versionName = flutter.versionName
     }
 
+    signingConfigs {
+        if (uploadKeystore != null) {
+            create("upload") {
+                storeFile = file(uploadKeystore)
+                storePassword = System.getenv("NR_UPLOAD_KEYSTORE_PASSWORD")
+                keyAlias = System.getenv("NR_UPLOAD_KEY_ALIAS")
+                keyPassword = System.getenv("NR_UPLOAD_KEY_PASSWORD")
+            }
+        }
+    }
+
     buildTypes {
         release {
-            // TODO: Add your own signing config for the release build.
-            // Signing with the debug keys for now, so `flutter run --release` works.
-            signingConfig = signingConfigs.getByName("debug")
+            signingConfig = signingConfigs.getByName(if (uploadKeystore != null) "upload" else "debug")
         }
     }
 }

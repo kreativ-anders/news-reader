@@ -1,0 +1,12 @@
+name: Set up Flutter
+description: Installs the Flutter version in flutter/.flutter-version from its own repository (no third-party action).
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      run: |
+        version=$(tr -d '[:space:]' < flutter/.flutter-version)
+        git -c advice.detachedHead=false clone -q --depth 1 --branch "$version" https://github.com/flutter/flutter.git "$RUNNER_TEMP/flutter"
+        echo "$RUNNER_TEMP/flutter/bin" >> "$GITHUB_PATH"
+        "$RUNNER_TEMP/flutter/bin/flutter" --disable-analytics > /dev/null
+        "$RUNNER_TEMP/flutter/bin/flutter" --version
