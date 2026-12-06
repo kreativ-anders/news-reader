@@ -73,7 +73,7 @@ ${localConfig(file, dir, port, other)}
     });
 
     it('blocked folders get it too – /gherkin, /src, /tests', async () => {
-      for (const path of ['/gherkin', '/gherkin/sync.feature', '/wiki/Home.md', '/src/config.php', '/tests/']) {
+      for (const path of ['/gherkin', '/gherkin/sync.feature', '/wiki/Home.md', '/flutter/pubspec.yaml', '/src/config.php', '/tests/']) {
         const r = await get(path);
         assert.equal(r.status, 404, path);
         assert.equal(page(r), 'en', path);

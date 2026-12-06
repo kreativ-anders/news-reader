@@ -1,11 +1,11 @@
 # CLAUDE.md – rules for working on News Reader
 
-Local-first RSS reader: PWA in `app/`, PHP front controller `api/index.php` + `src/`, static site with generated language copies. `README.md` is the technical reference for the app, the `wiki/` submodule (GitHub wiki, English) the self-hosting guide incl. config and API, `gherkin/` the behaviour spec (index: `gherkin/README.md`); read the relevant section and feature before changing behaviour.
+Local-first RSS reader: PWA in `app/`, native Flutter app (iOS/Android) in `flutter/`, PHP front controller `api/index.php` + `src/`, static site with generated language copies. `README.md` is the technical reference for the app, the `wiki/` submodule (GitHub wiki, English) the self-hosting guide incl. config and API, `gherkin/` the behaviour spec (index: `gherkin/README.md`); read the relevant section and feature before changing behaviour.
 
 ## Principles
 
 - **Local-first, private by default.** Reading data lives on the device; the server only fetches sources and stores sealed sync blobs. Never send feed contents, reading states, keys or shared URLs anywhere else. The app loads no analytics or other third-party scripts; the site counts visits and a few named events with Pirsch (`track.js`, fixed values only, no visitor input). Every new data flow or event must be reflected in `privacy.*` texts.
-- **Small and dependency-free.** Plain ES modules, plain PHP 8.5, no build step, no framework, no runtime dependencies, no database. Tooling (`package.json`) is for tests only.
+- **Small and dependency-free.** Plain ES modules, plain PHP 8.5, no build step, no framework, no runtime dependencies, no database. Tooling (`package.json`) is for tests only. `flutter/` is the one exception with a build: only the Flutter SDK and the Flutter team's own plugins, standard platform code, no third-party SDKs; `lib/core/` stays pure Dart.
 - **Simple rules, no algorithm.** Posts arrive newest first and move only by the user's decision. No ranking, no AI, no tracking of behaviour.
 - **Stay backward compatible with data on devices.** Sync format `v:1`, record shapes, `feedId()` and IndexedDB stores are shared by devices running different versions. Extend with optional fields, never repurpose or remove them; old clients must still read new blobs.
 
@@ -51,11 +51,13 @@ Local-first RSS reader: PWA in `app/`, PHP front controller `api/index.php` + `s
 | API behaviour, limits, codes, headers, `NR_*` settings | `wiki/` (push in the submodule, then commit the pointer), `docs/api/index.html`, `llms.txt` |
 | what is stored or sent | `privacy.*` in `i18n/*.json` (all languages), README *Storage*, wiki *Sync API* / *Security* |
 | user-facing features | site texts / FAQ (plain words), app help texts, `gherkin/*.feature` |
+| `app/i18n/*.json` | `cd flutter && dart run tool/copy_i18n.dart` |
+| record shapes, `feedId()`, Inbox rules | the Dart port in `flutter/lib/core/` and `gherkin/mobile_app.feature` |
 | a top-level folder that must not be public | deny rule in all `*.conf.example` and `tests/support/router.php` |
 
 ## Before you finish
 
-- `npm test` (PHP, JS, API, E2E) must be green; add a test for every fix or new behaviour (`tests/php`, `tests/api`, `tests/js`, `tests/e2e`), linked to its feature with `// Gherkin:`. Tests run offline against `tests/fixtures/`.
+- `npm test` (PHP, JS, API, E2E) must be green, and `cd flutter && flutter analyze && flutter test` when `flutter/`, `app/i18n/` or the shared rules change; add a test for every fix or new behaviour (`tests/php`, `tests/api`, `tests/js`, `tests/e2e`), linked to its feature with `// Gherkin:`. Tests run offline against `tests/fixtures/`.
 - Several agents may work in parallel: follow `.agents/COORDINATION.md` (LOCK before editing, log when done).
 - Every change reaches `main` through a pull request. `main` takes no direct pushes, and a PR can only be merged once the CI jobs `PHP`, `PHP (no curl)`, `JS, i18n & generated files` and `E2E (Playwright)` are green.
 - Commit and push your own work on its own branch, one topic per branch, in a worktree from `origin/main` (`git worktree add ../nr-<topic> -b <type>/<topic> origin/main`). Commit messages start with a gitmoji, like the history. Then open the PR with `gh pr create`.

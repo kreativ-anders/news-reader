@@ -9,7 +9,8 @@ import { ROOT, parseFeature } from '../support/gherkin.mjs';
 // INFO: features that have no automated test on purpose – adding one here is a decision, not a fix
 const FEATURES_WITHOUT_TEST = new Set([]);
 // INFO: code that must have a home in some "# Source:" header, so new behaviour cannot skip the spec
-const CODE = ['api/index.php', 'app/sw.js', ...ls('app/js', '.js'), ...ls('src', '.php').filter((f) => !f.endsWith('.local.php'))];
+const CODE = ['api/index.php', 'app/sw.js', ...ls('app/js', '.js'), ...ls('src', '.php').filter((f) => !f.endsWith('.local.php')),
+  ...ls('flutter/lib', '.dart', { recursive: true })];
 // INFO: built at runtime so this file never matches its own pattern
 const MARKER = new RegExp(`^\\s*//\\s*${'Gherkin'}:\\s*(.+)$`);
 
@@ -21,7 +22,9 @@ const list = (header = '') => header.split(',').map((s) => s.trim()).filter(Bool
 
 const features = ls('gherkin', '.feature', { recursive: true }).map((path) => ({ path, ...parseFeature(read(path), path) }));
 const tests = ls('tests', '', { recursive: true })
-  .filter((f) => /\.(test|spec)\.mjs$|-test\.php$/.test(f) && !f.includes('/fixtures/') && !f.endsWith('/gherkin.test.mjs'));
+  .filter((f) => /\.(test|spec)\.mjs$|-test\.php$/.test(f) && !f.includes('/fixtures/') && !f.endsWith('/gherkin.test.mjs'))
+  // INFO: the Flutter app's tests (flutter test) link to the same features
+  .concat(ls('flutter/test', '_test.dart', { recursive: true }));
 // INFO: \r?\n – a Windows checkout has CRLF, and "." in MARKER stops at the \r
 const markers = tests.flatMap((file) => read(file).split(/\r?\n/).flatMap((line) => {
   const m = line.match(MARKER);
