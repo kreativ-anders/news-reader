@@ -3,7 +3,8 @@
 //       and now and then (live network, so not part of npm test):
 //         php -S 127.0.0.1:8080 -t . tests/support/router.php &   php tools/check-discover-feeds.php --api=http://127.0.0.1:8080/api/
 //       A feed fails when the Collector cannot read it, finds no posts, or its newest post is older than --max-days.
-//       The list holds about 50 feeds, below the Collector's 60 fetches per 10 minutes.
+//       The list holds 75 feeds, more than the Collector's 60 fetches per 10 minutes: on HTTP 429 the check waits
+//       for Retry-After and asks again, so a full run can take about ten minutes.
 declare(strict_types=1);
 
 if (PHP_SAPI !== 'cli') {
@@ -23,10 +24,20 @@ if (!is_array($list)) {
 $failed = 0;
 foreach ($list['feeds'] as $lang => $feeds) {
     foreach ($feeds as $f) {
-        $ch = curl_init($api . 'collect?url=' . rawurlencode($f['url']));
-        curl_setopt_array($ch, [CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => 60]);
-        $body = (string)curl_exec($ch);
-        $status = curl_getinfo($ch, CURLINFO_RESPONSE_CODE);
+        for ($try = 0; $try < 3; $try++) {
+            $wait = 0;
+            $ch = curl_init($api . 'collect?url=' . rawurlencode($f['url']));
+            curl_setopt_array($ch, [CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => 60,
+                CURLOPT_HEADERFUNCTION => function ($ch, string $h) use (&$wait): int {
+                    if (preg_match('/^Retry-After:\s*(\d+)/i', $h, $m)) $wait = (int)$m[1];
+                    return strlen($h);
+                }]);
+            $body = (string)curl_exec($ch);
+            $status = curl_getinfo($ch, CURLINFO_RESPONSE_CODE);
+            if ($status !== 429) break;
+            fwrite(STDERR, "… rate limit, waiting {$wait}s\n");
+            sleep(min(max($wait, 1), 600));
+        }
         $data = json_decode($body, true);
         $items = is_array($data['entries'] ?? null) ? $data['entries'] : [];
         $newest = 0;

@@ -3,15 +3,24 @@
 @site
 Feature: Discover feeds – a short list of well-known sources to start with
   RSS feels technical to many people. feeds.html lists a few well-known sources per language and topic, and
-  "Add" opens the app with the feed filled in. The list is curated by hand in tools/discover-feeds.json, sorted
+  "Add" opens the app with the feed filled in. English lists global sources, the other languages the sources of
+  their country: German for Germany, French for France, Italian for Italy, Spanish for Spain. The list is curated by hand in tools/discover-feeds.json, sorted
   by topic and never by popularity, and nobody pays for a place on it.
 
-  Scenario: Well-known sources grouped by topic, in my language
+  Scenario: Well-known sources grouped by topic, for my country
     Given the page "Discover feeds" at /feeds.html, /de/feeds.html, /fr/feeds.html, /it/feeds.html or /es/feeds.html
-    Then it lists sources in the page language under News, Politics, Sport, Tech and YouTube
-    And links at the top jump to each topic that has sources
-    And every page but the English one also lists the English sources in their own section, marked as English
+    Then it lists three sources each under News, Politics, Sport, Tech and YouTube
+    And they are global sources on the English page and sources from the page's country on the others
+    And no page mixes in the list of another language
+    And the page says whose sources it lists and that the English page has the global ones
+    And links at the top jump to each topic
     And the page says when every address was last checked and that nobody pays to be listed
+
+  Scenario: The main navigation stays in place
+    Given the page "Discover feeds"
+    Then the top bar shows the same links as the start page: Reader, Discover feeds, Sync, Collector, Self-host, FAQ and Open News
+    And "Discover feeds" is marked as the current page
+    And the other links lead to their section on the start page in the page language
 
   Scenario: Add opens the app with the feed filled in
     When I choose "Add" next to a source

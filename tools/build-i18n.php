@@ -218,7 +218,8 @@ function set_alternates(string $html, string $block, string $page): string
     return preg_replace_callback($re, fn($m) => $m[1] . $block . $m[3], $html, 1);
 }
 
-// INFO: the curated feeds of one language, grouped by category; other languages also get the English feeds.
+// INFO: the curated feeds of one language, grouped by category: English lists global sources, every other language
+//       the sources of its country (de = Germany, fr = France, it = Italy, es = Spain). No page mixes in another list.
 //       Names and addresses come from tools/discover-feeds.json and are escaped; "Add" opens the app with ?add=<feed>,
 //       which only fills in the follow form – nothing is followed without the user's click.
 //       A channel often shares its name with the site (tagesschau), so YouTube links say so in their accessible name.
@@ -228,7 +229,7 @@ function set_discover(string $html, array $list, string $lang, callable $t): str
     if (!preg_match($re, $html)) return $html;
     $e = fn(string $s): string => htmlspecialchars($s, ENT_QUOTES, 'UTF-8');
     $plain = fn(string $key): string => $e(html_entity_decode(strip_tags((string)$t($key)), ENT_QUOTES | ENT_HTML5, 'UTF-8'));
-    $items = fn(array $feeds, string $feedLang): string => implode('', array_map(fn($f) => '      <li' . ($feedLang !== $lang ? " lang=\"$feedLang\"" : '') . '>'
+    $items = fn(array $feeds): string => implode('', array_map(fn($f) => '      <li>'
         . '<span class="fl-name">' . $e($f['name']) . '</span><span class="fl-site">' . $e($f['site']) . '</span>'
         . '<a class="btn btn-ghost" href="app/?add=' . $e(rawurlencode($f['url'])) . '" data-add="' . $e($f['cat']) . '" aria-label="'
         . $e(str_replace('{name}', $f['name'] . ($f['cat'] === 'youtube' ? ' (YouTube)' : ''), html_entity_decode(strip_tags((string)$t('discover.add_named')), ENT_QUOTES | ENT_HTML5, 'UTF-8'))) . '">'
@@ -236,15 +237,7 @@ function set_discover(string $html, array $list, string $lang, callable $t): str
     $groups = [];
     foreach ($list['categories'] as $cat) {
         $feeds = array_values(array_filter($list['feeds'][$lang] ?? [], fn($f) => $f['cat'] === $cat));
-        if ($feeds) $groups["cat-$cat"] = [$plain("discover.cat_$cat"), "    <ul class=\"feedlist\">\n" . $items($feeds, $lang) . "    </ul>\n"];
-    }
-    if ($lang !== 'en') {
-        $body = '    <p>' . $plain('discover.english_text') . "</p>\n";
-        foreach ($list['categories'] as $cat) {
-            $feeds = array_values(array_filter($list['feeds']['en'] ?? [], fn($f) => $f['cat'] === $cat));
-            if ($feeds) $body .= '    <h3>' . $plain("discover.cat_$cat") . "</h3>\n    <ul class=\"feedlist\">\n" . $items($feeds, 'en') . "    </ul>\n";
-        }
-        $groups['cat-english'] = [$plain('discover.english_title'), $body];
+        if ($feeds) $groups["cat-$cat"] = [$plain("discover.cat_$cat"), "    <ul class=\"feedlist\">\n" . $items($feeds) . "    </ul>\n"];
     }
     $out = '  <nav class="jump" aria-label="' . $plain('discover.jump_label') . "\">\n    <ul>"
         . implode('', array_map(fn($id, $g) => "<li><a href=\"#$id\">{$g[0]}</a></li>", array_keys($groups), $groups)) . "</ul>\n  </nav>\n";

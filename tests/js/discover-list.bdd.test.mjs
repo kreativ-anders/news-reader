@@ -36,10 +36,9 @@ runFeature('gherkin/executable/discover_list.feature', (s) => {
     assert.equal(d.toISOString().slice(0, 10), LIST.checked);
     assert.ok(d <= new Date());
   });
-  s.step('{string} has at least {int} feeds, among them news, sport and YouTube', (w, lang, n) => {
+  s.step('{string} has {int} feeds in every topic', (w, lang, n) => {
     const feeds = LIST.feeds[lang] || [];
-    assert.ok(feeds.length >= n, `${lang}: ${feeds.length} feeds`);
-    for (const cat of ['news', 'sport', 'youtube']) assert.ok(feeds.some((f) => f.cat === cat), `${lang}: no ${cat}`);
+    for (const cat of LIST.categories) assert.equal(feeds.filter((f) => f.cat === cat).length, n, `${lang}: ${cat}`);
   });
 
   s.step('the page {string}', (w, page) => { w.html = readFileSync(join(ROOT, page), 'utf8'); w.links = addLinks(w.html); w.seen = new Set(); });
@@ -49,15 +48,6 @@ runFeature('gherkin/executable/discover_list.feature', (s) => {
       assert.ok(hit, `${lang}: ${f.name} has no Add link to ${prefix}`);
       w.seen.add(f.url);
     }
-  });
-  s.step(/^it (has|has no) an English section with every English feed$/, (w, has) => {
-    const sec = w.html.match(/<section class="cat" aria-labelledby="cat-english">([\s\S]*?)<\/section>/);
-    if (has === 'has no') return assert.equal(sec, null);
-    assert.ok(sec, 'English section missing');
-    const urls = addLinks(sec[1]).map(([, url]) => url);
-    assert.deepEqual(urls, LIST.feeds.en.map((f) => f.url));
-    assert.ok(!/<li>/.test(sec[1]) && /<li lang="en">/.test(sec[1]), 'English entries carry lang="en"');
-    urls.forEach((u) => w.seen.add(u));
   });
   s.step('every Add link has a name of its own', (w) => {
     const names = [...w.html.matchAll(/<a [^>]*data-add="[^"]*" aria-label="([^"]+)"/g)].map((m) => m[1]);

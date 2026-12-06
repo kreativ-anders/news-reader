@@ -1,19 +1,20 @@
 {
-  "checked": "2026-12-05",
+  "checked": "2026-12-06",
   "categories": ["news", "politics", "sport", "tech", "youtube"],
   "feeds": {
     "en": [
-      { "cat": "news", "name": "BBC News", "site": "bbc.co.uk", "url": "https://feeds.bbci.co.uk/news/rss.xml" },
-      { "cat": "news", "name": "NPR News", "site": "npr.org", "url": "https://feeds.npr.org/1001/rss.xml" },
+      { "cat": "news", "name": "BBC News: World", "site": "bbc.co.uk", "url": "https://feeds.bbci.co.uk/news/world/rss.xml" },
+      { "cat": "news", "name": "The Guardian: World", "site": "theguardian.com", "url": "https://www.theguardian.com/world/rss" },
       { "cat": "news", "name": "Al Jazeera", "site": "aljazeera.com", "url": "https://www.aljazeera.com/xml/rss/all.xml" },
-      { "cat": "politics", "name": "BBC Politics", "site": "bbc.co.uk", "url": "https://feeds.bbci.co.uk/news/politics/rss.xml" },
-      { "cat": "politics", "name": "NPR Politics", "site": "npr.org", "url": "https://feeds.npr.org/1014/rss.xml" },
-      { "cat": "politics", "name": "The New York Times: Politics", "site": "nytimes.com", "url": "https://rss.nytimes.com/services/xml/rss/nyt/Politics.xml" },
+      { "cat": "politics", "name": "POLITICO Europe", "site": "politico.eu", "url": "https://www.politico.eu/feed/" },
+      { "cat": "politics", "name": "Foreign Policy", "site": "foreignpolicy.com", "url": "https://foreignpolicy.com/feed/" },
+      { "cat": "politics", "name": "The Economist: International", "site": "economist.com", "url": "https://www.economist.com/international/rss.xml" },
       { "cat": "sport", "name": "BBC Sport", "site": "bbc.co.uk", "url": "https://feeds.bbci.co.uk/sport/rss.xml" },
       { "cat": "sport", "name": "ESPN", "site": "espn.com", "url": "https://www.espn.com/espn/rss/news" },
-      { "cat": "sport", "name": "Sky Sports", "site": "skysports.com", "url": "https://www.skysports.com/rss/12040" },
+      { "cat": "sport", "name": "The Guardian: Sport", "site": "theguardian.com", "url": "https://www.theguardian.com/uk/sport/rss" },
       { "cat": "tech", "name": "The Verge", "site": "theverge.com", "url": "https://www.theverge.com/rss/index.xml" },
       { "cat": "tech", "name": "Ars Technica", "site": "arstechnica.com", "url": "https://feeds.arstechnica.com/arstechnica/index" },
+      { "cat": "tech", "name": "TechCrunch", "site": "techcrunch.com", "url": "https://techcrunch.com/feed/" },
       { "cat": "youtube", "name": "Kurzgesagt", "site": "youtube.com", "url": "https://www.youtube.com/feeds/videos.xml?channel_id=UCsXVk37bltHxD1rDPwtNM8Q" },
       { "cat": "youtube", "name": "Veritasium", "site": "youtube.com", "url": "https://www.youtube.com/feeds/videos.xml?channel_id=UCHnyfMqiRRG1u-2MsSQLbXA" },
       { "cat": "youtube", "name": "Vox", "site": "youtube.com", "url": "https://www.youtube.com/feeds/videos.xml?channel_id=UCLXo7UDZvByw2ixzpQCufnA" }
@@ -38,33 +39,53 @@
     "fr": [
       { "cat": "news", "name": "Le Monde", "site": "lemonde.fr", "url": "https://www.lemonde.fr/rss/une.xml" },
       { "cat": "news", "name": "franceinfo", "site": "franceinfo.fr", "url": "https://www.franceinfo.fr/titres.rss" },
+      { "cat": "news", "name": "Le Figaro", "site": "lefigaro.fr", "url": "https://www.lefigaro.fr/rss/figaro_actualites.xml" },
       { "cat": "politics", "name": "Le Monde Politique", "site": "lemonde.fr", "url": "https://www.lemonde.fr/politique/rss_full.xml" },
       { "cat": "politics", "name": "franceinfo Politique", "site": "franceinfo.fr", "url": "https://www.franceinfo.fr/politique.rss" },
+      { "cat": "politics", "name": "Le Figaro Politique", "site": "lefigaro.fr", "url": "https://www.lefigaro.fr/rss/figaro_politique.xml" },
       { "cat": "sport", "name": "L'Équipe", "site": "lequipe.fr", "url": "https://dwh.lequipe.fr/api/edito/rss?path=/" },
       { "cat": "sport", "name": "franceinfo Sports", "site": "franceinfo.fr", "url": "https://www.franceinfo.fr/sports.rss" },
+      { "cat": "sport", "name": "Le Figaro Sport", "site": "lefigaro.fr", "url": "https://www.lefigaro.fr/rss/figaro_sport.xml" },
       { "cat": "tech", "name": "Numerama", "site": "numerama.com", "url": "https://www.numerama.com/feed/" },
+      { "cat": "tech", "name": "Frandroid", "site": "frandroid.com", "url": "https://www.frandroid.com/feed" },
+      { "cat": "tech", "name": "Les Numériques", "site": "lesnumeriques.com", "url": "https://www.lesnumeriques.com/rss.xml" },
       { "cat": "youtube", "name": "HugoDécrypte", "site": "youtube.com", "url": "https://www.youtube.com/feeds/videos.xml?channel_id=UCAcAnMF0OrCtUep3Y4M-ZPw" },
-      { "cat": "youtube", "name": "Le Monde", "site": "youtube.com", "url": "https://www.youtube.com/feeds/videos.xml?channel_id=UCYpRDnhk5H8h16jpS84uqsA" }
+      { "cat": "youtube", "name": "Le Monde", "site": "youtube.com", "url": "https://www.youtube.com/feeds/videos.xml?channel_id=UCYpRDnhk5H8h16jpS84uqsA" },
+      { "cat": "youtube", "name": "ARTE", "site": "youtube.com", "url": "https://www.youtube.com/feeds/videos.xml?channel_id=UCwI-JbGNsojunnHbFAc0M4Q" }
     ],
     "it": [
       { "cat": "news", "name": "ANSA", "site": "ansa.it", "url": "https://www.ansa.it/sito/ansait_rss.xml" },
       { "cat": "news", "name": "la Repubblica", "site": "repubblica.it", "url": "https://www.repubblica.it/rss/homepage/rss2.0.xml" },
+      { "cat": "news", "name": "RaiNews", "site": "rainews.it", "url": "https://www.rainews.it/rss/tutti" },
       { "cat": "politics", "name": "ANSA Politica", "site": "ansa.it", "url": "https://www.ansa.it/sito/notizie/politica/politica_rss.xml" },
       { "cat": "politics", "name": "la Repubblica Politica", "site": "repubblica.it", "url": "https://www.repubblica.it/rss/politica/rss2.0.xml" },
+      { "cat": "politics", "name": "Il Post Politica", "site": "ilpost.it", "url": "https://www.ilpost.it/politica/feed/" },
       { "cat": "sport", "name": "La Gazzetta dello Sport", "site": "gazzetta.it", "url": "https://www.gazzetta.it/dynamic-feed/rss/section/last.xml" },
       { "cat": "sport", "name": "ANSA Sport", "site": "ansa.it", "url": "https://www.ansa.it/sito/notizie/sport/sport_rss.xml" },
+      { "cat": "sport", "name": "Corriere dello Sport", "site": "corrieredellosport.it", "url": "https://www.corrieredellosport.it/rss/" },
       { "cat": "tech", "name": "HDblog", "site": "hdblog.it", "url": "https://www.hdblog.it/feed/" },
-      { "cat": "youtube", "name": "Geopop", "site": "youtube.com", "url": "https://www.youtube.com/feeds/videos.xml?channel_id=UCx7EWheHmjCW3vX8K2d09vg" }
+      { "cat": "tech", "name": "Tom's Hardware", "site": "tomshw.it", "url": "https://www.tomshw.it/feed" },
+      { "cat": "tech", "name": "DDay.it", "site": "dday.it", "url": "https://www.dday.it/rss" },
+      { "cat": "youtube", "name": "Geopop", "site": "youtube.com", "url": "https://www.youtube.com/feeds/videos.xml?channel_id=UCx7EWheHmjCW3vX8K2d09vg" },
+      { "cat": "youtube", "name": "Breaking Italy", "site": "youtube.com", "url": "https://www.youtube.com/feeds/videos.xml?channel_id=UC4V3oCikXeSqYQr0hBMARwg" },
+      { "cat": "youtube", "name": "Nova Lectio", "site": "youtube.com", "url": "https://www.youtube.com/feeds/videos.xml?channel_id=UCRCWJCFoZUvkkWzIqzfBy6g" }
     ],
     "es": [
       { "cat": "news", "name": "EL PAÍS", "site": "elpais.com", "url": "https://feeds.elpais.com/mrss-s/pages/ep/site/elpais.com/portada" },
       { "cat": "news", "name": "El Mundo", "site": "elmundo.es", "url": "https://e00-elmundo.uecdn.es/elmundo/rss/portada.xml" },
+      { "cat": "news", "name": "elDiario.es", "site": "eldiario.es", "url": "https://www.eldiario.es/rss/" },
       { "cat": "politics", "name": "EL PAÍS España", "site": "elpais.com", "url": "https://feeds.elpais.com/mrss-s/pages/ep/site/elpais.com/section/espana/portada" },
       { "cat": "politics", "name": "El Mundo España", "site": "elmundo.es", "url": "https://e00-elmundo.uecdn.es/elmundo/rss/espana.xml" },
+      { "cat": "politics", "name": "elDiario.es Política", "site": "eldiario.es", "url": "https://www.eldiario.es/rss/politica/" },
       { "cat": "sport", "name": "MARCA", "site": "marca.com", "url": "https://e00-marca.uecdn.es/rss/portada.xml" },
       { "cat": "sport", "name": "AS", "site": "as.com", "url": "https://feeds.as.com/mrss-s/pages/as/site/as.com/portada" },
+      { "cat": "sport", "name": "Mundo Deportivo", "site": "mundodeportivo.com", "url": "https://www.mundodeportivo.com/rss/home.xml" },
       { "cat": "tech", "name": "Xataka", "site": "xataka.com", "url": "https://www.xataka.com/feedburner.xml" },
-      { "cat": "youtube", "name": "QuantumFracture", "site": "youtube.com", "url": "https://www.youtube.com/feeds/videos.xml?channel_id=UCbdSYaPD-lr1kW27UJuk8Pw" }
+      { "cat": "tech", "name": "Genbeta", "site": "genbeta.com", "url": "https://www.genbeta.com/feedburner.xml" },
+      { "cat": "tech", "name": "Hipertextual", "site": "hipertextual.com", "url": "https://hipertextual.com/feed/" },
+      { "cat": "youtube", "name": "QuantumFracture", "site": "youtube.com", "url": "https://www.youtube.com/feeds/videos.xml?channel_id=UCbdSYaPD-lr1kW27UJuk8Pw" },
+      { "cat": "youtube", "name": "VisualPolitik", "site": "youtube.com", "url": "https://www.youtube.com/feeds/videos.xml?channel_id=UCJQQVLyM6wtPleV4wFBK06g" },
+      { "cat": "youtube", "name": "El Orden Mundial", "site": "youtube.com", "url": "https://www.youtube.com/feeds/videos.xml?channel_id=UC-o6kj_TrkmK4VBUviMubkA" }
     ]
   }
 }
