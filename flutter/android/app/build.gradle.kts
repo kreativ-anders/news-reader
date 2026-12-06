@@ -9,7 +9,7 @@ plugins {
 val uploadKeystore: String? = System.getenv("NR_UPLOAD_KEYSTORE")?.takeIf { it.isNotBlank() }
 
 android {
-    namespace = "app.news_reader.news_reader"
+    namespace = "de.kreativanders.newsreader"
     compileSdk = flutter.compileSdkVersion
     ndkVersion = flutter.ndkVersion
 
@@ -19,8 +19,8 @@ android {
     }
 
     defaultConfig {
-        // INFO: placeholder until the bundle ids are decided (issue #3) – keep in step with fastlane/Appfile
-        applicationId = "app.news_reader.news_reader"
+        // INFO: fixed once the app is in the stores – keep in step with fastlane/Appfile
+        applicationId = "de.kreativanders.newsreader"
         // You can update the following values to match your application needs.
         // For more information, see: https://flutter.dev/to/review-gradle-config.
         minSdk = flutter.minSdkVersion

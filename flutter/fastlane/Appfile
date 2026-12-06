@@ -1,9 +1,9 @@
-# INFO: ids of the store listings – placeholders until the app name and bundle ids are decided (issue #3).
+# INFO: ids of the store listings – fixed once the first build is uploaded.
 #       They must match ios/Runner.xcodeproj (PRODUCT_BUNDLE_IDENTIFIER) and android/app/build.gradle.kts (applicationId).
 for_platform :ios do
-  app_identifier "app.newsreader.newsReader"
+  app_identifier "de.kreativanders.newsreader"
 end
 
 for_platform :android do
-  package_name "app.news_reader.news_reader"
+  package_name "de.kreativanders.newsreader"
 end
