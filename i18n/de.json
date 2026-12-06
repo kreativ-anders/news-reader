@@ -343,7 +343,7 @@
     "any_find": "Selbst suchen? Achte auf das orange RSS-Symbol oder einen Link namens RSS oder Feed. Oft klappt auch /feed oder /rss hinter der Adresse.",
     "bm_title": "Seiten beim Surfen hinzufügen",
     "bm_text": "Zieh diesen Button in deine Lesezeichenleiste. Auf einer Seite, der du folgen willst, klickst du ihn, und News öffnet sich mit ihrer Adresse.",
-    "bm_bar": "Keine Lesezeichenleiste? Strg+Umschalt+B blendet sie ein, am Mac ⌘+Umschalt+B.",
+    "bm_bar": "Keine Lesezeichenleiste? Blende sie im Menü deines Browsers ein. In den meisten Browsern geht das auch mit Strg+Umschalt+B, am Mac mit ⌘+Umschalt+B.",
     "bm_copy": "Lesezeichen kopieren",
     "bm_copied": "Kopiert. Leg ein neues Lesezeichen an und füg das als Adresse (URL) ein.",
     "bm_copy_failed": "Dein Browser lässt das Kopieren hier nicht zu. Zieh den Button stattdessen in die Leiste.",

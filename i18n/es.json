@@ -343,7 +343,7 @@
     "any_find": "¿Lo buscas tú? Fíjate en el icono naranja de RSS o en un enlace RSS o Feed. A menudo también sirve /feed o /rss tras la dirección.",
     "bm_title": "Añade webs mientras navegas",
     "bm_text": "Arrastra este botón a tu barra de marcadores. En una web que quieras seguir, haz clic y News se abre con su dirección.",
-    "bm_bar": "¿Sin barra de marcadores? Ctrl+Mayús+B la muestra, ⌘+Mayús+B en Mac.",
+    "bm_bar": "¿Sin barra de marcadores? Actívala desde el menú de tu navegador. En la mayoría también sirve Ctrl+Mayús+B, o ⌘+Mayús+B en Mac.",
     "bm_copy": "Copiar el marcador",
     "bm_copied": "Copiado. Crea un marcador nuevo y pega esto como su dirección (URL).",
     "bm_copy_failed": "Tu navegador no permite copiar aquí. Arrastra el botón a la barra.",

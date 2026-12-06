@@ -46,7 +46,8 @@ Feature: Discover feeds – a short list of well-known sources to start with
     And where to look for a feed by hand
 
   Scenario: Bookmark button for any website
-    Then the page offers the "+ News" bookmark with one sentence on how to use it and how to show the bookmarks bar
+    Then the page offers the "+ News" bookmark with one sentence on how to use it
+    And it says to show the bookmarks bar from the browser menu, with the common shortcut only as a hint
     And the bookmark opens the app of the server that delivered the page
     And clicking it on the page does nothing – it is meant to be dragged
     When I choose "Copy the bookmark"

@@ -343,7 +343,7 @@
     "any_find": "Vuoi cercarlo tu? Guarda se c’è l’icona RSS arancione o un link RSS o Feed. Spesso funziona anche /feed o /rss dopo l’indirizzo.",
     "bm_title": "Aggiungi siti mentre navighi",
     "bm_text": "Trascina questo pulsante nella barra dei segnalibri. Su un sito da seguire, cliccalo e News si apre con il suo indirizzo.",
-    "bm_bar": "Niente barra dei segnalibri? Ctrl+Maiusc+B la mostra, ⌘+Maiusc+B su Mac.",
+    "bm_bar": "Niente barra dei segnalibri? Attivala dal menu del browser. Nella maggior parte dei browser funziona anche Ctrl+Maiusc+B, o ⌘+Maiusc+B su Mac.",
     "bm_copy": "Copia il segnalibro",
     "bm_copied": "Copiato. Crea un nuovo segnalibro e incolla questo come indirizzo (URL).",
     "bm_copy_failed": "Il tuo browser non permette di copiare qui. Trascina invece il pulsante nella barra.",

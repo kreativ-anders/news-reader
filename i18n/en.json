@@ -343,7 +343,7 @@
     "any_find": "Looking yourself? Watch for the orange RSS icon or a link called RSS or Feed. Many sites have one at /feed or /rss.",
     "bm_title": "Add sites while you browse",
     "bm_text": "Drag this button to your bookmarks bar. On a site you want to follow, click it and News opens with that address.",
-    "bm_bar": "No bookmarks bar? Ctrl+Shift+B shows it, ⌘+Shift+B on a Mac.",
+    "bm_bar": "No bookmarks bar? Turn it on in your browser’s menu. Most browsers also do it with Ctrl+Shift+B, or ⌘+Shift+B on a Mac.",
     "bm_copy": "Copy the bookmark",
     "bm_copied": "Copied. Add a new bookmark and paste this as its address (URL).",
     "bm_copy_failed": "Your browser doesn’t allow copying here. Drag the button to the bar instead.",

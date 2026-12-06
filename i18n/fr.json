@@ -343,7 +343,7 @@
     "any_find": "Vous cherchez vous-même ? Repérez l’icône RSS orange ou un lien RSS ou Flux. Essayez aussi /feed ou /rss après l’adresse.",
     "bm_title": "Ajouter des sites en naviguant",
     "bm_text": "Glissez ce bouton dans votre barre de favoris. Sur un site à suivre, cliquez dessus et News s’ouvre avec son adresse.",
-    "bm_bar": "Pas de barre de favoris ? Ctrl+Maj+B l’affiche, ⌘+Maj+B sur Mac.",
+    "bm_bar": "Pas de barre de favoris ? Affichez-la depuis le menu de votre navigateur. La plupart des navigateurs le font aussi avec Ctrl+Maj+B, ou ⌘+Maj+B sur Mac.",
     "bm_copy": "Copier le favori",
     "bm_copied": "Copié. Créez un nouveau favori et collez ceci comme adresse (URL).",
     "bm_copy_failed": "Votre navigateur n’autorise pas la copie ici. Glissez plutôt le bouton dans la barre.",
