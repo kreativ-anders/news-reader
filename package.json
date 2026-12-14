@@ -12,7 +12,8 @@
     "test:js": "node --test \"tests/js/*.test.mjs\"",
     "test:api": "node --test \"tests/api/*.test.mjs\"",
     "test:e2e": "playwright test",
-    "test:e2e:ui": "playwright test --ui"
+    "test:e2e:ui": "playwright test --ui",
+    "coverage": "node tests/support/coverage.mjs --run"
   },
   "devDependencies": {
     "@playwright/test": "1.65.2"

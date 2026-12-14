@@ -4,9 +4,12 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { test } from 'node:test';
+import { compileFunction } from 'node:vm';
 import { ROOT } from '../support/servers.mjs';
 
 const read = (p) => readFileSync(join(ROOT, p), 'utf8');
+// INFO: compiled with its file name, so the coverage report counts these runs for app/sw.js
+const loadSw = (self, caches, fetch = globalThis.fetch) => compileFunction(read('app/sw.js'), ['self', 'caches', 'fetch'], { filename: join(ROOT, 'app/sw.js') })(self, caches, fetch);
 
 test('service worker: every app-shell file exists (a missing file breaks install → no offline mode)', () => {
   const sw = read('app/sw.js');
@@ -31,7 +34,7 @@ test('service worker: the API is never answered from the cache, also when the ap
   const answered = (scope, path) => {
     const on = {};
     const self = { addEventListener: (type, fn) => { on[type] = fn; }, registration: { scope } };
-    new Function('self', 'caches', read('app/sw.js'))(self, { open: () => new Promise(() => {}) });
+    loadSw(self, { open: () => new Promise(() => {}) });
     let hit = false;
     on.fetch({ request: { method: 'GET', mode: 'cors', url: new URL(path, scope).href }, respondWith: () => { hit = true; } });
     return hit;
@@ -50,7 +53,7 @@ const swAnswer = async ({ cache, open, net, mode = 'navigate', path = '' }) => {
   const self = { addEventListener: (type, fn) => { on[type] = fn; }, registration: { scope } };
   const caches = { open: open || (async () => cache) };
   const fetch = async () => { if (net instanceof Error) throw net; return net; };
-  new Function('self', 'caches', 'fetch', read('app/sw.js'))(self, caches, fetch);
+  loadSw(self, caches, fetch);
   let answer;
   on.fetch({ request: { method: 'GET', mode, url: scope + path }, respondWith: (p) => { answer = p; } });
   return answer;
@@ -111,7 +114,7 @@ test('service worker: installs even when the cache cannot be opened, but not wit
     const on = {};
     let skipped = false;
     const self = { addEventListener: (type, fn) => { on[type] = fn; }, registration: { scope: 'https://example.test/app/' }, skipWaiting: () => { skipped = true; } };
-    new Function('self', 'caches', read('app/sw.js'))(self, caches);
+    loadSw(self, caches);
     let waiting;
     on.install({ waitUntil: (p) => { waiting = p; } });
     await waiting;

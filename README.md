@@ -139,7 +139,10 @@ node tools/build-og-images.mjs --site=https://news-reader.app/
 | JS | `npm run test:js` | syntax, executable features (`feedId()` stability, record validation, pruning, URL guard), OPML, translations, service-worker shell, manifests, Gherkin ↔ code/tests links |
 | Docs | part of `npm run test:js` | the `wiki/` submodule names every `NR_*` setting and every server error code, its links resolve, and links into it from README, site, API docs and `llms.txt` point to existing pages |
 | nginx | part of `npm run test:api` | the three example configs under a real nginx (skipped without one): localized 404 page, blocked paths |
-| E2E | `npm run test:e2e` | Playwright/Chromium desktop + mobile: every view and language, onboarding, item flow, keyboard, swipe, OPML, share target, two-device sync incl. hardening, offline reader, service worker, site pages – any JS exception or `console.error` fails |
+| E2E | `npm run test:e2e` | Playwright/Chromium desktop + mobile: every view and language, onboarding, item flow, keyboard, swipe, OPML, share target, two-device sync incl. hardening, offline reader, service worker, site pages – any JS exception, `console.error` or error inside the service worker fails |
+| Coverage | `npm run coverage` | runs the suites above with coverage and reports it per file (JS: unit + E2E via V8; PHP: unit + API + E2E via pcov, CI only without a local pcov) |
+
+**Coverage** – the CI job `Coverage` merges what the other jobs collected (`tests/support/coverage.mjs`) and fails a PR when a changed code line in `app/js/`, `app/sw.js`, `src/` or `api/` is run by no test, or when line coverage drops more than 0.5 points below `tests/coverage-baseline.json`. The baseline only moves up: `node tests/support/coverage.mjs var/coverage --update-baseline` after `npm run coverage`. The report is in the job summary of each PR.
 
 **Native app** – `cd flutter && flutter analyze && flutter test` (Flutter stable); its tests link to features with `// Gherkin:` like the others.
 

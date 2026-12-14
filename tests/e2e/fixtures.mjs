@@ -1,8 +1,13 @@
 // Shared E2E fixtures:
 //   - every page and the service worker are watched for crashes: uncaught exceptions, unhandled rejections and
 //     console errors fail the test (expected HTTP 4xx noise of the Collector is allowed)
+//   - with NR_COVERAGE set, the JS coverage of every page goes there (tests/support/coverage.mjs)
 //   - `app` helpers to drive the News PWA
+import { randomUUID } from 'node:crypto';
+import { mkdirSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { test as base, expect } from '@playwright/test';
+import { ROOT } from '../support/servers.mjs';
 
 export const API = () => process.env.NR_E2E_API;
 export const FX = () => process.env.NR_E2E_FIXTURES;
@@ -57,6 +62,27 @@ export const test = base.extend({
       for (const err of await w.evaluate(() => self.nrErrors || []).catch(() => [])) problems.push(`service worker: ${err}`);
     }
     expect(problems, 'the page must not crash or log errors').toEqual([]);
+  }, { auto: true }],
+
+  // INFO: V8 coverage of the app's own scripts, in the shape NODE_V8_COVERAGE writes, so both merge the same way
+  jsCoverage: [async ({ context }, use) => {
+    const dir = process.env.NR_COVERAGE;
+    if (!dir) return use();
+    const pages = [];
+    const start = (page) => { pages.push(page); page.coverage.startJSCoverage({ resetOnNavigation: false }).catch(() => {}); };
+    context.pages().forEach(start);
+    context.on('page', start);
+    await use();
+    const result = [];
+    for (const page of pages) {
+      for (const entry of await page.coverage.stopJSCoverage().catch(() => [])) {
+        if (!entry.url.startsWith(API() + '/app/')) continue;
+        result.push({ url: new URL(new URL(entry.url).pathname.slice(1), `file://${ROOT}/`).href, functions: entry.functions });
+      }
+    }
+    if (!result.length) return;
+    mkdirSync(dir, { recursive: true });
+    writeFileSync(join(dir, `e2e-${randomUUID()}.json`), JSON.stringify({ result }));
   }, { auto: true }],
 
   app: async ({ page }, use) => {
