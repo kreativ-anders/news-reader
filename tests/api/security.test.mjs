@@ -71,3 +71,26 @@ describe('never served', () => {
     assert.equal(api.json?.error?.code, 'NOT_FOUND');
   });
 });
+
+describe('storage reset', () => {
+  const reset = (method, site) => s.get('/api/reset', { method, redirect: 'manual', headers: site ? { 'Sec-Fetch-Site': site } : {} });
+
+  it('the app\'s own request makes the browser clear the storage of News and leads back to the app', async () => {
+    for (const method of ['GET', 'POST']) {
+      const r = await reset(method, 'same-origin');
+      assert.equal(r.status, 303, method);
+      assert.equal(r.header('location'), '../app/');
+      assert.equal(r.header('clear-site-data'), '"cache", "storage"');
+      assert.match(r.header('cache-control') || '', /no-store/);
+    }
+  });
+
+  it('another site, a typed address or an embedded image cannot wipe the data of News', async () => {
+    for (const site of ['cross-site', 'same-site', 'none', '']) {
+      const r = await reset('GET', site);
+      assert.equal(r.status, 303, site);
+      assert.equal(r.header('clear-site-data'), null, `Sec-Fetch-Site: ${site || '(missing)'}`);
+    }
+    assertError(await reset('PUT', 'same-origin'), 405, 'METHOD_NOT_ALLOWED');
+  });
+});

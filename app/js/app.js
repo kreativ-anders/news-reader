@@ -10,8 +10,9 @@ import { esc, httpUrl, hostOf as host } from './util.js';
 import { normalizeUrl, extractUrl, feedId, fetchFeed, openWait, pool, parseOpml, buildOpml, cleanTitle, feedSig, backupDue, BACKUP_SNOOZE_MS } from './feeds.js';
 import { LANGS, getLang, setLang, loadI18n, applyI18n, getTheme, setTheme, applyTheme } from './i18n.js';
 import { OfflineStore, openReader, readerOpen } from './offline.js';
+import { resetStorage } from './reset.js';
 
-const VERSION = '0.8.30';
+const VERSION = '0.8.31';
 
 const PAGE = 150;
 // INFO: opening the app asks for fresh copies – not more often, the Collector ignores refresh=1 for younger copies anyway
@@ -1551,6 +1552,9 @@ document.addEventListener('click', async (ev) => {
         try { await sync.wipeServer(); showToast(t('toast.server_deleted')); } catch (e) { showToast(errText(e.code, e.message)); }
       }
       return;
+    case 'resetStorage':
+      if (await dialog({ title: t('dlg.reset_title'), body: t('dlg.reset_body'), ok: t('dlg.reset_ok'), danger: true })) await resetStorage({ dbName: db.DB_NAME, indexedDB, caches: globalThis.caches, serviceWorker: navigator.serviceWorker, location });
+      return;
     case 'resetLocal':
       if (await dialog({ title: t('dlg.reset_title'), body: t('dlg.reset_body'), ok: t('dlg.reset_ok'), danger: true })) {
         indexedDB.deleteDatabase(db.DB_NAME);
@@ -2131,7 +2135,7 @@ function swipeTip() {
   // INFO: pruning runs before the first load, so pruned records never reach the lists
   const [, failed] = await Promise.all([useLanguage(getLang()), sync.maintain().catch(() => {}).then(() => loadAll()).then(() => null, (e) => e)]);
   if (failed) {
-    viewEl.innerHTML = `<div class="empty"><strong>${t('err.storage_title')}</strong>${esc(failed.message)}<br>${t('err.storage_hint')}</div>`;
+    viewEl.innerHTML = `<div class="empty"><strong>${t('err.storage_title')}</strong>${esc(failed.message)}<br>${t('err.storage_hint')}<span class="row"><button class="btn btn-danger" type="button" id="resetStorage">${t('settings.reset')}</button></span></div>`;
     return;
   }
   await sync.init();

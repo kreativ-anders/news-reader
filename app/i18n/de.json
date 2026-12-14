@@ -86,7 +86,7 @@
     "unreachable": "Server nicht erreichbar – prüf die Adresse in den Einstellungen.",
     "http": "Der Server sagt Nein (HTTP {status}).",
     "storage_title": "News kann hier nichts speichern.",
-    "storage_hint": "Private Fenster blockieren oft den Speicher – probier ein normales Fenster.",
+    "storage_hint": "Der Speicher von News in diesem Browser lässt sich nicht öffnen – er ist vielleicht beschädigt. Setz dieses Gerät zurück, dann startet News wieder. In einem privaten Fenster kann der Speicher auch gesperrt sein.",
     "storage_lost": "Der Browser kommt gerade nicht an den Speicher von News. Lade neu – hilft das nicht, schließ den Browser ganz und öffne News wieder."
   },
   "inbox": {

@@ -1,4 +1,4 @@
-# Source: app/js/offline.js, app/sw.js, app/js/app.js, app/js/db.js
+# Source: app/js/offline.js, app/js/reset.js, app/sw.js, app/js/app.js, app/js/db.js
 # Implementation: app/js/offline.js
 @app @offline
 Feature: The app and the Later list work without a connection
@@ -45,6 +45,14 @@ Feature: The app and the Later list work without a connection
     When the browser loses access to the app's storage
     Then I am told what happened and offered to reload
     And I learn that closing the browser completely helps when reloading does not
+
+  Scenario: Damaged storage is reset from the error screen
+    Given the browser can no longer open the storage of News on this device, while a fresh private window works
+    When I start the app
+    Then the error screen does not blame private windows but offers to reset News on this device
+    When I confirm the reset
+    Then the browser deletes the storage of News, including what it can no longer open itself
+    And News starts again, empty, ready to pair again
 
   Scenario: The API never comes from the app cache
     Given the app is served from the root of its server

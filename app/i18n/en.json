@@ -86,7 +86,7 @@
     "unreachable": "Can’t reach the server – check the address in Settings.",
     "http": "The server said no (HTTP {status}).",
     "storage_title": "News can’t store anything here.",
-    "storage_hint": "Private windows often block storage – try a normal window.",
+    "storage_hint": "The storage of News in this browser can’t be opened – it may be damaged. Resetting this device lets News start again. In a private window, storage may also be blocked.",
     "storage_lost": "This browser can’t reach the storage of News right now. Reload – if that doesn’t help, close the browser completely and open News again."
   },
   "inbox": {
