@@ -43,6 +43,69 @@ test('service worker: the API is never answered from the cache, also when the ap
   }
 });
 
+// INFO: runs sw.js with stand-ins for the cache and the network and returns what the fetch handler answers
+const swAnswer = async ({ cache, open, net, mode = 'navigate', path = '' }) => {
+  const scope = 'https://example.test/app/';
+  const on = {};
+  const self = { addEventListener: (type, fn) => { on[type] = fn; }, registration: { scope } };
+  const caches = { open: open || (async () => cache) };
+  const fetch = async () => { if (net instanceof Error) throw net; return net; };
+  new Function('self', 'caches', 'fetch', read('app/sw.js'))(self, caches, fetch);
+  let answer;
+  on.fetch({ request: { method: 'GET', mode, url: scope + path }, respondWith: (p) => { answer = p; } });
+  return answer;
+};
+// INFO: same-origin answers are 'basic' in a browser, Node's Response says 'default'
+const page = (body, redirected = false) => Object.defineProperties(
+  new Response(body, { status: 200, headers: { 'content-type': 'text/html' } }),
+  { type: { value: 'basic' }, redirected: { value: redirected } },
+);
+
+test('service worker: an unreadable cache falls back to the server instead of a browser error', async () => {
+  const net = page('from server');
+  for (const broken of [
+    { open: async () => { throw new Error('storage gone'); } },
+    { cache: { match: async () => { throw new Error('corrupt'); }, put: async () => {} } },
+  ]) {
+    const res = await swAnswer({ ...broken, net });
+    assert.equal(await res.clone().text(), 'from server');
+  }
+  const res = await swAnswer({ open: async () => { throw new Error('storage gone'); }, net: new TypeError('offline') });
+  assert.equal(res.status, 503, 'no cache and no network still answers instead of failing');
+});
+
+test('service worker: a forwarded copy is handed out clean and never stored', async () => {
+  const stored = [];
+  const forwarded = page('cached shell', true);
+  const cache = { match: async () => forwarded, put: async (k, r) => { stored.push(r); } };
+  const res = await swAnswer({ cache, net: new TypeError('offline') });
+  assert.equal(res.redirected, false, 'Chromium rejects a forwarded answer to a navigation with ERR_FAILED');
+  assert.equal(await res.text(), 'cached shell');
+
+  const put = async (k, r) => { stored.push(r); };
+  await swAnswer({ cache: { match: async () => undefined, put }, mode: 'cors', path: 'app.css', net: page('new css', true) });
+  await new Promise((r) => setTimeout(r));
+  assert.equal(stored.length, 0, 'forwarded answers are not stored');
+  await swAnswer({ cache: { match: async () => undefined, put }, mode: 'cors', path: 'app.css', net: page('new css') });
+  await new Promise((r) => setTimeout(r));
+  assert.equal(stored.length, 1, 'plain answers are still stored');
+});
+
+test('service worker: a failing cache write does not break the answer', async () => {
+  const loose = [];
+  const catchLoose = (e) => loose.push(e);
+  process.on('unhandledRejection', catchLoose);
+  try {
+    const cache = { match: async () => undefined, put: async () => { throw new Error('quota'); } };
+    const res = await swAnswer({ cache, net: page('from server') });
+    assert.equal(await res.text(), 'from server');
+    await new Promise((r) => setTimeout(r, 10));
+  } finally {
+    process.off('unhandledRejection', catchLoose);
+  }
+  assert.equal(loose.length, 0, 'a full cache must not leave an unhandled error behind');
+});
+
 for (const [file, base] of [['app/manifest.webmanifest', 'app/'], ['site.webmanifest', '']]) {
   test(`${file}: valid, icons exist`, () => {
     const m = JSON.parse(read(file));

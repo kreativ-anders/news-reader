@@ -29,6 +29,12 @@ Feature: The app and the Later list work without a connection
     Given a post with an offline copy is Done or Not interested
     Then its copy is removed after one day
 
+  Scenario: A broken app cache never blocks the app
+    Given the app cache on the device cannot be read or holds a forwarded copy of a page
+    When I open the app
+    Then it opens from the cache or the server instead of showing a browser error
+    And forwarded answers are not stored in the app cache
+
   Scenario: The API never comes from the app cache
     Given the app is served from the root of its server
     When the app syncs or fetches a source

@@ -58,6 +58,27 @@ test.describe('boot', () => {
     await context.setOffline(false);
   });
 
+  // INFO: Chromium fails a navigation answered with a forwarded copy (ERR_FAILED) – the cached shell must still open
+  test('a forwarded copy of the app in the cache still opens the app', async ({ app, page, context }) => {
+    await app.open();
+    await page.evaluate(() => navigator.serviceWorker.ready);
+    await page.reload();
+    await expect.poll(() => page.evaluate(() => !!navigator.serviceWorker.controller)).toBe(true);
+    // INFO: outside the worker's scope, so the page's own fetch follows the forward
+    await context.route('**/forward-to-app', (r) => r.fulfill({ status: 302, headers: { location: '/app/index.html' } }));
+    const forwarded = await page.evaluate(async () => {
+      const res = await fetch('/forward-to-app');
+      const name = (await caches.keys()).find((k) => k.startsWith('news-'));
+      await (await caches.open(name)).put(new URL('index.html', location.href).href, res);
+      return res.redirected;
+    });
+    expect(forwarded).toBe(true);
+    await context.setOffline(true);
+    await page.reload();
+    await expect(page.locator('.nav [data-view="inbox"]')).toBeVisible();
+    await context.setOffline(false);
+  });
+
   // INFO: own server – changing sw.js on the shared one would hand every other test an update
   test('a new version found on return offers a reload (toast and settings)', async ({ page }) => {
     const own = await startApi('lab');

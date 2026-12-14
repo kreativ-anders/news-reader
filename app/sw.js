@@ -1,5 +1,5 @@
 // INFO: caches the app shell only – the API always goes to the network
-const VERSION = 'news-0.8.28';
+const VERSION = 'news-0.8.29';
 const SHELL = [
   './', 'index.html', 'app.css', 'theme.css', 'manifest.webmanifest',
   'fonts/newsreader.woff2', 'fonts/source-sans-3.woff2',
@@ -34,16 +34,25 @@ self.addEventListener('fetch', (e) => {
   if (req.mode === 'navigate' && !shell) return;
   const key = req.mode === 'navigate' ? new Request(new URL('index.html', scope)) : req;
 
-  // INFO: stale-while-revalidate – updates arrive with the next launch
-  e.respondWith(caches.open(VERSION).then(async (cache) => {
-    const cached = await cache.match(key, { ignoreSearch: req.mode === 'navigate' });
-    const network = fetch(req).then((res) => {
-      if (res.ok && res.type === 'basic') cache.put(key, res.clone());
-      return res;
-    }).catch(() => null);
-    return cached || (await network) || new Response('Offline', { status: 503, statusText: 'Offline' });
-  }));
+  // INFO: a broken cache must never turn into a browser error page (ERR_FAILED) – fall back to the network
+  e.respondWith(fromCache(req, key).catch(() => fetch(req)).catch(offline));
 });
+
+const offline = () => new Response('Offline', { status: 503, statusText: 'Offline' });
+
+// WARNING: Chromium fails a navigation answered with a forwarded (redirected) response – hand out a clean copy
+const clean = (res) => (res?.redirected ? new Response(res.body, { status: res.status, statusText: res.statusText, headers: res.headers }) : res);
+
+// INFO: stale-while-revalidate – updates arrive with the next launch
+async function fromCache(req, key) {
+  const cache = await caches.open(VERSION);
+  const cached = await cache.match(key, { ignoreSearch: req.mode === 'navigate' });
+  const network = fetch(req).then((res) => {
+    if (res.ok && res.type === 'basic' && !res.redirected) cache.put(key, res.clone()).catch(() => {});
+    return res;
+  }).catch(() => null);
+  return clean(cached) || (await network) || offline();
+}
 
 // INFO: number on the app icon while the app is closed – Chromium only, installed app, switched on in the settings
 //       (app.js badgeSync, at most every 12 h). Gentle on the server: the server's copy (no refresh=1), one source at
