@@ -188,7 +188,7 @@ function runAll(dir) {
   const php = spawnSync('php', ['-r', 'echo extension_loaded("pcov") ? 1 : 0;'], { encoding: 'utf8' }).stdout === '1';
   const ini = join(dir, 'ini');
   mkdirSync(ini);
-  writeFileSync(join(ini, 'nr-coverage.ini'), `pcov.enabled=1\npcov.directory=/\nauto_prepend_file=${join(ROOT, 'tests/support/coverage-prepend.php')}\n`);
+  writeFileSync(join(ini, 'nr-coverage.ini'), `pcov.enabled=1\npcov.directory=/\nopcache.jit=disable\nauto_prepend_file=${join(ROOT, 'tests/support/coverage-prepend.php')}\n`);
   const env = { ...process.env, NR_COVERAGE: dir, ...(php ? { PHP_INI_SCAN_DIR: `:${ini}` } : {}) };
   if (!php) console.warn('coverage: pcov is not installed – PHP coverage is measured in CI only');
   const run = (cmd, args, extra = {}) => {

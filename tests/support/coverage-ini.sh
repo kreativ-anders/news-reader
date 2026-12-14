@@ -5,5 +5,6 @@ set -euo pipefail
 root="$(cd "$(dirname "$0")/../.." && pwd)"
 dir="${RUNNER_TEMP:-/tmp}/nr-coverage-ini"
 mkdir -p "$dir" "${NR_COVERAGE:?NR_COVERAGE must be set}"
-printf 'pcov.enabled=1\npcov.directory=/\nauto_prepend_file=%s/tests/support/coverage-prepend.php\n' "$root" > "$dir/nr-coverage.ini"
+# INFO: pcov replaces zend_execute_ex – with the JIT on, PHP warns on every start and the tests fail on that warning
+printf 'pcov.enabled=1\npcov.directory=/\nopcache.jit=disable\nauto_prepend_file=%s/tests/support/coverage-prepend.php\n' "$root" > "$dir/nr-coverage.ini"
 echo "PHP_INI_SCAN_DIR=:$dir"
