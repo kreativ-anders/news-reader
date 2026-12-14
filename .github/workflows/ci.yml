@@ -4,6 +4,8 @@
 #           plus one run without ext-curl (stream-wrapper fallback in src/http.php)
 #   static  JS unit tests, i18n checks, "generated language pages are up to date"
 #   e2e     Playwright: app + site in Chromium (desktop + mobile), incl. two-device sync and offline mode
+#   coverage merges the coverage the jobs above collected (JS: unit + E2E, PHP: unit + API + E2E via pcov) and
+#           fails when a changed code line is run by no test or coverage drops below tests/coverage-baseline.json
 #
 # Everything runs offline against a local fixture server (tests/fixtures/) – no real website is contacted.
 # Run locally: npm ci && npx playwright install chromium && npm test
@@ -26,6 +28,8 @@ concurrency:
 
 env:
   PHP_VERSION: '8.5'  # minimum supported version – keep in sync with README, api/index.php and i18n/*.json
+  # INFO: read by tests/support/coverage-prepend.php (PHP) and tests/e2e/fixtures.mjs (E2E)
+  NR_COVERAGE: ${{ github.workspace }}/var/coverage
 
 jobs:
   php:
@@ -44,11 +48,15 @@ jobs:
           php-version: ${{ env.PHP_VERSION }}
           extensions: dom, libxml, mbstring, openssl, zlib, ${{ matrix.curl && 'curl' || ':curl' }}
           ini-values: error_reporting=E_ALL, allow_url_fopen=On
-          coverage: none
+          coverage: ${{ matrix.curl && 'pcov' || 'none' }}
 
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 22
+
+      - name: Collect PHP coverage
+        if: matrix.curl
+        run: tests/support/coverage-ini.sh >> "$GITHUB_ENV"
 
       - name: Lint (php -l, deprecations are errors)
         run: |
@@ -66,6 +74,13 @@ jobs:
 
       - name: API tests (Collector, articles, sync, security)
         run: node --test --test-reporter=spec "tests/api/*.test.mjs"
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: matrix.curl
+        with:
+          name: coverage-php
+          path: var/coverage/
+          retention-days: 7
 
   static:
     name: JS, i18n & generated files
@@ -87,7 +102,13 @@ jobs:
           node-version: 22
 
       - name: JS unit tests (syntax, feeds, i18n, assets)
-        run: node --test --test-reporter=spec "tests/js/*.test.mjs"
+        run: NODE_V8_COVERAGE="$NR_COVERAGE/js-unit" node --test --test-reporter=spec "tests/js/*.test.mjs"
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: coverage-js
+          path: var/coverage/
+          retention-days: 7
 
       - name: Language pages are up to date (tools/build-i18n.php)
         run: |
@@ -109,7 +130,7 @@ jobs:
         with:
           php-version: ${{ env.PHP_VERSION }}
           extensions: dom, libxml, mbstring, curl
-          coverage: none
+          coverage: pcov
 
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
@@ -118,11 +139,20 @@ jobs:
 
       - run: npm ci
 
+      - name: Collect PHP coverage
+        run: tests/support/coverage-ini.sh >> "$GITHUB_ENV"
+
       - name: Install Chromium
         run: npx playwright install --with-deps chromium
 
       - name: Playwright
         run: npx playwright test
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: coverage-e2e
+          path: var/coverage/
+          retention-days: 7
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: failure()
@@ -132,3 +162,25 @@ jobs:
             playwright-report/
             test-results/
           retention-days: 14
+
+  coverage:
+    name: Coverage
+    needs: [php, static, e2e]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0 # INFO: the diff against the PR's base names the changed lines
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: coverage-*
+          path: var/coverage/
+
+      - name: Report and check
+        run: node tests/support/coverage.mjs var/coverage --summary "$GITHUB_STEP_SUMMARY" ${{ github.event.pull_request.base.sha && format('--base {0}', github.event.pull_request.base.sha) || '' }}
