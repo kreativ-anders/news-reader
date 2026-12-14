@@ -82,8 +82,8 @@ DELETE /api/sync   → 204
 Every answer: X-Sync-Max-Bytes (the size limit, 1 MB by default)</code></pre>
 
     <h2>Storage reset</h2>
-    <p>Used by the app when the browser can no longer open its storage (a damaged profile): the browser then deletes the storage of this site itself. Only the app's own request counts – from another site the answer carries no header.</p>
-    <pre tabindex="0" aria-label="Storage reset request"><code>POST /api/reset   → 204 + Clear-Site-Data: "cache", "storage"   (only with Sec-Fetch-Site: same-origin)</code></pre>
+    <p>Opened by the app when the browser can no longer open its storage (a damaged profile): the browser then deletes the storage of this site itself and loads the app again. Only the app's own request counts – from another site the answer carries no header.</p>
+    <pre tabindex="0" aria-label="Storage reset request"><code>GET /api/reset   → 303 ../app/ + Clear-Site-Data: "cache", "storage"   (header only with Sec-Fetch-Site: same-origin)</code></pre>
 
     <p>Full details: <a href="https://github.com/kreativ-anders/news-reader/wiki/Collector-API" rel="noopener">Collector</a>, <a href="https://github.com/kreativ-anders/news-reader/wiki/Article-API" rel="noopener">Article</a> and <a href="https://github.com/kreativ-anders/news-reader/wiki/Sync-API" rel="noopener">Sync API</a> in the self-hosting wiki.</p>
   </main>

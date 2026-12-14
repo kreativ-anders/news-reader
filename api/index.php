@@ -21,16 +21,18 @@ $nrPath = (string)parse_url((string)($_SERVER['REQUEST_URI'] ?? ''), PHP_URL_PAT
 
 // INFO: "Reset this device" on the app's storage error screen – the browser deletes the storage of this origin itself,
 //       also what it can no longer open from JavaScript (a damaged profile). Nothing is stored or read here.
-// WARNING: only the app's own POST (Sec-Fetch-Site) gets the header – another site must not wipe the data of News.
+//       A navigation, so the browser applies the header and then loads the app fresh from the redirect.
+// WARNING: only the app's own request (Sec-Fetch-Site: same-origin) gets the header – a link, an image or a form on
+//          another site, or a typed address, must not wipe the data of News.
 if (preg_match('#/api/reset/?$#', $nrPath)) {
-    if (($_SERVER['REQUEST_METHOD'] ?? 'GET') !== 'POST') {
-        nr_error('METHOD_NOT_ALLOWED', 'Use POST from the app.', 405);
+    if (!in_array($_SERVER['REQUEST_METHOD'] ?? 'GET', ['GET', 'POST'], true)) {
+        nr_error('METHOD_NOT_ALLOWED', 'Open /api/reset from the app.', 405);
     }
     header('Cache-Control: no-store');
     if (($_SERVER['HTTP_SEC_FETCH_SITE'] ?? '') === 'same-origin') {
         header('Clear-Site-Data: "cache", "storage"');
     }
-    http_response_code(204);
+    header('Location: ../app/', true, 303);
     exit;
 }
 

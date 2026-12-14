@@ -1362,14 +1362,14 @@ function showToast(msg, action, actionLabel) {
 ['mouseleave', 'focusout'].forEach((ev) => $('#toast').addEventListener(ev, (e) => { if (!$('#toast').contains(e.relatedTarget)) armToast(); }));
 
 // INFO: storage the browser can no longer open (a damaged profile) – delete what JavaScript still can, then the
-//       server's Clear-Site-Data (api/index.php) makes the browser delete the rest itself. Each step may fail or hang.
+//       server's Clear-Site-Data (api/index.php) makes the browser delete the rest itself and leads back to the app.
+//       Each step may fail or hang.
 async function resetStorage() {
   const step = (fn) => Promise.race([Promise.resolve().then(fn).catch(() => {}), new Promise((r) => setTimeout(r, 2000))]);
   await step(() => new Promise((r) => { const q = indexedDB.deleteDatabase(db.DB_NAME); q.onsuccess = q.onerror = q.onblocked = r; }));
   await step(async () => Promise.all((await caches.keys()).map((k) => caches.delete(k))));
   await step(async () => Promise.all((await navigator.serviceWorker.getRegistrations()).map((r) => r.unregister())));
-  await step(() => fetch(new URL('../api/reset', location.href), { method: 'POST', cache: 'no-store' }));
-  location.replace(location.pathname);
+  location.replace(new URL('../api/reset', location.href));
 }
 
 // INFO: a text question in the app's own dialog (window.prompt is unstyled and speaks the browser's language)

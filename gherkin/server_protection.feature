@@ -41,11 +41,11 @@ Feature: The server is safe to run on the open internet
   Rule: Only the app resets its own storage
 
     Scenario: The storage reset answers only the app's own request
-      When the app sends POST /api/reset from its own origin
-      Then the answer is 204 with Clear-Site-Data "cache", "storage" and Cache-Control no-store
-      When another site or a plain link triggers /api/reset
-      Then no Clear-Site-Data is sent, so no other site can wipe the data of News
-      And GET is refused with 405 "METHOD_NOT_ALLOWED"
+      When the app navigates to /api/reset from its own origin
+      Then the answer is a 303 back to the app with Clear-Site-Data "cache", "storage" and Cache-Control no-store
+      When another site, a typed address or an embedded image requests /api/reset
+      Then the answer leads to the app without Clear-Site-Data, so no other site can wipe the data of News
+      And methods other than GET and POST are refused with 405 "METHOD_NOT_ALLOWED"
 
   Rule: Internal files are never served
 

@@ -73,21 +73,24 @@ describe('never served', () => {
 });
 
 describe('storage reset', () => {
-  const reset = (method, site) => s.get('/api/reset', { method, headers: site ? { 'Sec-Fetch-Site': site } : {} });
+  const reset = (method, site) => s.get('/api/reset', { method, redirect: 'manual', headers: site ? { 'Sec-Fetch-Site': site } : {} });
 
-  it('the app\'s own POST makes the browser clear the storage of News', async () => {
-    const r = await reset('POST', 'same-origin');
-    assert.equal(r.status, 204);
-    assert.equal(r.header('clear-site-data'), '"cache", "storage"');
-    assert.match(r.header('cache-control') || '', /no-store/);
+  it('the app\'s own request makes the browser clear the storage of News and leads back to the app', async () => {
+    for (const method of ['GET', 'POST']) {
+      const r = await reset(method, 'same-origin');
+      assert.equal(r.status, 303, method);
+      assert.equal(r.header('location'), '../app/');
+      assert.equal(r.header('clear-site-data'), '"cache", "storage"');
+      assert.match(r.header('cache-control') || '', /no-store/);
+    }
   });
 
-  it('another site cannot wipe the data of News', async () => {
+  it('another site, a typed address or an embedded image cannot wipe the data of News', async () => {
     for (const site of ['cross-site', 'same-site', 'none', '']) {
-      const r = await reset('POST', site);
-      assert.equal(r.status, 204, site);
+      const r = await reset('GET', site);
+      assert.equal(r.status, 303, site);
       assert.equal(r.header('clear-site-data'), null, `Sec-Fetch-Site: ${site || '(missing)'}`);
     }
-    assertError(await reset('GET', 'same-origin'), 405, 'METHOD_NOT_ALLOWED');
+    assertError(await reset('PUT', 'same-origin'), 405, 'METHOD_NOT_ALLOWED');
   });
 });
