@@ -106,6 +106,22 @@ test('service worker: a failing cache write does not break the answer', async ()
   assert.equal(loose.length, 0, 'a full cache must not leave an unhandled error behind');
 });
 
+test('service worker: installs even when the cache cannot be opened, but not with a missing shell file', async () => {
+  const install = async (caches) => {
+    const on = {};
+    let skipped = false;
+    const self = { addEventListener: (type, fn) => { on[type] = fn; }, registration: { scope: 'https://example.test/app/' }, skipWaiting: () => { skipped = true; } };
+    new Function('self', 'caches', read('app/sw.js'))(self, caches);
+    let waiting;
+    on.install({ waitUntil: (p) => { waiting = p; } });
+    await waiting;
+    return skipped;
+  };
+  // INFO: Chromium with broken storage – a failed install would keep the old worker in charge forever
+  assert.equal(await install({ open: async () => { throw new DOMException('Unexpected internal error.', 'UnknownError'); } }), true);
+  await assert.rejects(install({ open: async () => ({ addAll: async () => { throw new TypeError('404'); } }) }), 'a missing shell file still fails the install');
+});
+
 for (const [file, base] of [['app/manifest.webmanifest', 'app/'], ['site.webmanifest', '']]) {
   test(`${file}: valid, icons exist`, () => {
     const m = JSON.parse(read(file));

@@ -224,3 +224,22 @@ test('a failed reload after a sync keeps feeds and posts on screen', async ({ ap
   await expect(page.locator('.feedrow')).toHaveCount(1);
   await ctxB.close();
 });
+
+// INFO: the settings draw asynchronously – focusing right after go() hit nothing and left the field off-screen
+for (const size of [{ width: 1280, height: 720 }, { width: 390, height: 700 }]) {
+  test(`Pair and the sync status lead straight to the sync settings (${size.width}px)`, async ({ app, page }) => {
+    await page.setViewportSize(size);
+    await app.open();
+    await page.locator('#startPair').click();
+    await expect(page.locator('[data-view="settings"][aria-current="page"]').first()).toBeVisible();
+    await expect(page.locator('#joinKey')).toBeFocused();
+    await expect(page.locator('#joinKey')).toBeInViewport();
+    await page.keyboard.type('typed-right-away');
+    await expect(page.locator('#joinKey')).toHaveValue('typed-right-away');
+
+    await app.go('inbox');
+    await page.locator('#syncPill').click();
+    await expect(page.locator('#createVault')).toBeFocused();
+    await expect(page.locator('#createVault')).toBeInViewport();
+  });
+}

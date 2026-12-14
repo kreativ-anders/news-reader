@@ -86,7 +86,8 @@
     "unreachable": "No se puede conectar con el servidor – revisa la dirección en Ajustes.",
     "http": "El servidor dijo que no (HTTP {status}).",
     "storage_title": "News no puede guardar nada aquí.",
-    "storage_hint": "Las ventanas privadas suelen bloquear el almacenamiento – prueba con una ventana normal."
+    "storage_hint": "Las ventanas privadas suelen bloquear el almacenamiento – prueba con una ventana normal.",
+    "storage_lost": "El navegador no puede acceder al almacenamiento de News. Recarga – si no basta, cierra el navegador por completo y vuelve a abrir News."
   },
   "inbox": {
     "title": "Bandeja",

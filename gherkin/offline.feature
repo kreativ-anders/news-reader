@@ -35,6 +35,17 @@ Feature: The app and the Later list work without a connection
     Then it opens from the cache or the server instead of showing a browser error
     And forwarded answers are not stored in the app cache
 
+  Scenario: A new version installs even when the app cache cannot be opened
+    Given the browser cannot open the app cache on this device
+    When a new version of the app is published
+    Then it still takes over, so its fixes reach this device
+
+  Scenario: Lost storage is explained instead of failing silently
+    Given the app is open
+    When the browser loses access to the app's storage
+    Then I am told what happened and offered to reload
+    And I learn that closing the browser completely helps when reloading does not
+
   Scenario: The API never comes from the app cache
     Given the app is served from the root of its server
     When the app syncs or fetches a source
