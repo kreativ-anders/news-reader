@@ -64,22 +64,37 @@ export const test = base.extend({
     expect(problems, 'the page must not crash or log errors').toEqual([]);
   }, { auto: true }],
 
-  // INFO: V8 coverage of the app's own scripts, in the shape NODE_V8_COVERAGE writes, so both merge the same way
+  // INFO: V8 coverage of the app's own scripts, in the shape NODE_V8_COVERAGE writes, so both merge the same way.
+  //       Taken again whenever a page starts to navigate: a navigation may swap the renderer process and drop the
+  //       counts of the old page (seen in CI for code that ends in location.replace).
   jsCoverage: [async ({ context }, use) => {
     const dir = process.env.NR_COVERAGE;
     if (!dir) return use();
-    const pages = [];
-    const start = (page) => { pages.push(page); page.coverage.startJSCoverage({ resetOnNavigation: false }).catch(() => {}); };
-    context.pages().forEach(start);
+    const result = [];
+    const keep = (entries) => {
+      for (const e of entries) {
+        if (!e.url.startsWith(API() + '/app/')) continue;
+        result.push({ url: new URL(new URL(e.url).pathname.slice(1), `file://${ROOT}/`).href, functions: e.functions });
+      }
+    };
+    const sessions = [];
+    const take = (cdp) => cdp.send('Profiler.takePreciseCoverage').then((r) => keep(r.result), () => {});
+    const start = async (page) => {
+      const cdp = await context.newCDPSession(page).catch(() => null);
+      if (!cdp) return;
+      sessions.push(cdp);
+      const begin = () => cdp.send('Profiler.startPreciseCoverage', { callCount: true, detailed: true }).catch(() => {});
+      cdp.on('Page.frameRequestedNavigation', () => take(cdp));
+      cdp.on('Page.frameStartedNavigating', () => take(cdp));
+      // INFO: a new renderer process starts without a profiler – switch it on again
+      cdp.on('Runtime.executionContextCreated', begin);
+      await Promise.all([cdp.send('Page.enable'), cdp.send('Profiler.enable'), cdp.send('Runtime.enable')]).catch(() => {});
+      await begin();
+    };
+    await Promise.all(context.pages().map(start));
     context.on('page', start);
     await use();
-    const result = [];
-    for (const page of pages) {
-      for (const entry of await page.coverage.stopJSCoverage().catch(() => [])) {
-        if (!entry.url.startsWith(API() + '/app/')) continue;
-        result.push({ url: new URL(new URL(entry.url).pathname.slice(1), `file://${ROOT}/`).href, functions: entry.functions });
-      }
-    }
+    await Promise.all(sessions.map(take));
     if (!result.length) return;
     mkdirSync(dir, { recursive: true });
     writeFileSync(join(dir, `e2e-${randomUUID()}.json`), JSON.stringify({ result }));
