@@ -48,3 +48,20 @@ test('offline changes are kept and the app stays usable', async ({ app, page, co
   await expect(app.toast()).toBeVisible();
   await context.setOffline(false);
 });
+
+// INFO: Edge/Chrome can lose their storage while the app runs ("UnknownError: Internal error") – every action then
+//       failed without a word (Pair did nothing). Now the app says what happened and offers to reload.
+test('lost storage is explained instead of failing silently', async ({ app, page }) => {
+  await app.open();
+  await page.evaluate(() => {
+    const broken = () => { throw new DOMException('Internal error.', 'UnknownError'); };
+    IDBDatabase.prototype.transaction = broken;
+    indexedDB.open = broken;
+  });
+  await page.locator('#startPair').click();
+  await expect(app.toast()).toContainText('can’t reach the storage of News');
+  await expect(app.toast()).toContainText('close the browser completely');
+  await expect(app.toast().getByRole('button', { name: 'Reload' })).toBeVisible();
+  await app.toast().getByRole('button', { name: 'Reload' }).click();
+  await expect(page.locator('.nav [data-view="inbox"]')).toBeVisible();
+});

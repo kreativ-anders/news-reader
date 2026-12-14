@@ -1,5 +1,5 @@
 // INFO: caches the app shell only – the API always goes to the network
-const VERSION = 'news-0.8.29';
+const VERSION = 'news-0.8.30';
 const SHELL = [
   './', 'index.html', 'app.css', 'theme.css', 'manifest.webmanifest',
   'fonts/newsreader.woff2', 'fonts/source-sans-3.woff2',
@@ -8,8 +8,10 @@ const SHELL = [
   'icons/news.svg', 'icons/favicon.svg', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/maskable-512.png', 'icons/apple-touch-icon-v5.png', 'icons/favicon-32.png', 'icons/favicon-32-dark.png',
 ];
 
+// WARNING: a browser whose storage broke (Chromium "UnknownError" on caches.open) must still get this worker – a failed
+//          install would keep an older one in charge forever. A missing shell file still fails the install.
 self.addEventListener('install', (e) => {
-  e.waitUntil(caches.open(VERSION).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting()));
+  e.waitUntil(caches.open(VERSION).catch(() => null).then((c) => c?.addAll(SHELL)).then(() => self.skipWaiting()));
 });
 
 self.addEventListener('activate', (e) => {

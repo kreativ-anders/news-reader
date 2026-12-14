@@ -11,6 +11,13 @@ Feature: Paired devices share feeds and decisions, end-to-end encrypted
     Then both devices show the same feeds and decisions
     And later changes on either device reach the other one
 
+  Scenario: Pair and the sync status lead straight to the sync settings
+    Given this device is not paired
+    When I choose Pair in the empty Inbox
+    Then the settings open at the field for the sync key, scrolled into view and focused
+    When I choose the sync status instead
+    Then the settings open at the button that sets up sync, scrolled into view and focused
+
   Scenario: A custom server travels with the key
     Given device A uses its own sync server
     When I copy the sync key

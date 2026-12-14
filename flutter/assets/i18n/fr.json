@@ -86,7 +86,8 @@
     "unreachable": "Serveur injoignable – vérifiez l’adresse dans les réglages.",
     "http": "Le serveur a dit non (HTTP {status}).",
     "storage_title": "News ne peut rien enregistrer ici.",
-    "storage_hint": "Les fenêtres privées bloquent souvent le stockage – essayez une fenêtre normale."
+    "storage_hint": "Les fenêtres privées bloquent souvent le stockage – essayez une fenêtre normale.",
+    "storage_lost": "Le navigateur n’accède plus au stockage de News. Rechargez – si cela ne suffit pas, fermez complètement le navigateur et rouvrez News."
   },
   "inbox": {
     "title": "Réception",

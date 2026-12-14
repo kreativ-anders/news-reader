@@ -1,6 +1,6 @@
 // Shared E2E fixtures:
-//   - every page is watched for crashes: uncaught exceptions, unhandled rejections and console errors
-//     fail the test (expected HTTP 4xx noise of the Collector is allowed)
+//   - every page and the service worker are watched for crashes: uncaught exceptions, unhandled rejections and
+//     console errors fail the test (expected HTTP 4xx noise of the Collector is allowed)
 //   - `app` helpers to drive the News PWA
 import { test as base, expect } from '@playwright/test';
 
@@ -37,7 +37,25 @@ export const test = base.extend({
     };
     context.pages().forEach(watch);
     context.on('page', watch);
+    // INFO: errors inside the service worker never reach the page's console – it collects them itself and hands
+    //       them over at the end (a rejected install or fetch answer once left the app stuck without a test noticing)
+    const workers = new Set();
+    const watchWorker = (w) => {
+      if (!w.url().startsWith(API())) return;
+      workers.add(w);
+      w.evaluate(() => {
+        if (self.nrErrors) return;
+        self.nrErrors = [];
+        self.addEventListener('error', (e) => self.nrErrors.push(String(e.message)));
+        self.addEventListener('unhandledrejection', (e) => self.nrErrors.push(String(e.reason?.stack || e.reason)));
+      }).catch(() => {});
+    };
+    context.serviceWorkers().forEach(watchWorker);
+    context.on('serviceworker', watchWorker);
     await use(problems);
+    for (const w of workers) {
+      for (const err of await w.evaluate(() => self.nrErrors || []).catch(() => [])) problems.push(`service worker: ${err}`);
+    }
     expect(problems, 'the page must not crash or log errors').toEqual([]);
   }, { auto: true }],
 

@@ -11,7 +11,7 @@ import { normalizeUrl, extractUrl, feedId, fetchFeed, openWait, pool, parseOpml,
 import { LANGS, getLang, setLang, loadI18n, applyI18n, getTheme, setTheme, applyTheme } from './i18n.js';
 import { OfflineStore, openReader, readerOpen } from './offline.js';
 
-const VERSION = '0.8.29';
+const VERSION = '0.8.30';
 
 const PAGE = 150;
 // INFO: opening the app asks for fresh copies – not more often, the Collector ignores refresh=1 for younger copies anyway
@@ -47,6 +47,7 @@ const S = {
   dupImg: new Set(),
   idle: 0,
   focusIdle: false,
+  focusTo: '',
 };
 
 let t = (k) => k;
@@ -1168,6 +1169,10 @@ async function renderSettings() {
       <div class="row"><button class="btn btn-danger" type="button" id="resetLocal">${t('settings.reset')}</button></div>
     </section>`;
   paintSize(sync.status);
+  // INFO: the settings draw asynchronously – buttons that lead here name their target instead of focusing it themselves
+  const target = S.focusTo && $(S.focusTo);
+  S.focusTo = '';
+  if (target) { target.scrollIntoView({ block: 'center' }); target.focus({ preventScroll: true }); }
   if (key) renderDevices();
 }
 
@@ -1500,7 +1505,7 @@ document.addEventListener('click', async (ev) => {
       return setState(ids, 'done', { animate: false, extra: { h: 1 }, label: t('toast.cleared', { n: ids.length }) });
     }
     case 'startImport': go('feeds'); return $('#opmlIn')?.click();
-    case 'startPair': go('settings'); return $('#joinKey')?.focus();
+    case 'startPair': S.focusTo = '#joinKey'; return go('settings');
     case 'opmlPick': return $('#opmlIn').click();
     case 'opmlOut': return exportOpml();
     case 'serverTest': return testServer();
@@ -1555,7 +1560,7 @@ document.addEventListener('click', async (ev) => {
   }
 
   if (el.closest('#syncPill')) {
-    if (sync.status.state === 'local') return go('settings');
+    if (sync.status.state === 'local') { S.focusTo = '#createVault'; return go('settings'); }
     // INFO: the dot alone says nothing – the click leads to the explanation and the remove buttons
     if (S.idle) { S.focusIdle = true; return go('settings'); }
     return sync.run();
@@ -2067,6 +2072,17 @@ document.addEventListener('auxclick', (ev) => {
   if (id) markOpened(id, { background: true });
 });
 window.addEventListener('online', () => { sync.run(); scheduleOffline(2000); });
+// INFO: the browser can lose its storage while the app runs (Chromium "UnknownError: Internal error") – every action
+//       would then fail without a word. Say so on each failure, at most every few seconds.
+let storageToldAt = 0;
+window.addEventListener('unhandledrejection', (e) => {
+  if (e.reason?.name !== 'UnknownError') return;
+  e.preventDefault();
+  console.warn('News: storage failed', e.reason);
+  if (Date.now() - storageToldAt < 5000) return;
+  storageToldAt = Date.now();
+  showToast(t('err.storage_lost'), () => location.reload(), t('toast.reload'));
+});
 // INFO: offline copies arrive one by one – one redraw for a burst of them
 let offlineTimer = null;
 offline.addEventListener('change', () => {
