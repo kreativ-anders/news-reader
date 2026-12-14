@@ -65,8 +65,8 @@ export const test = base.extend({
   }, { auto: true }],
 
   // INFO: V8 coverage of the app's own scripts, in the shape NODE_V8_COVERAGE writes, so both merge the same way.
-  //       Taken again whenever a page starts to navigate or calls the API: a navigation, or an answer like
-  //       Clear-Site-Data, may swap the renderer process and drop the counts of the old page (seen in CI).
+  //       Taken again whenever a page starts to navigate: a navigation, or an answer like Clear-Site-Data, may swap
+  //       the renderer process and drop the counts of the old page (seen in CI).
   jsCoverage: [async ({ context }, use) => {
     const dir = process.env.NR_COVERAGE;
     if (!dir) return use();
@@ -93,13 +93,6 @@ export const test = base.extend({
     };
     await Promise.all(context.pages().map(start));
     context.on('page', start);
-    // INFO: the request is on its way, so the page is still alive and waiting for the answer
-    context.on('request', (req) => {
-      if (!req.url().startsWith(API() + '/api/') || req.serviceWorker()) return;
-      let cdp;
-      try { cdp = sessions.get(req.frame().page()); } catch { return; }
-      if (cdp) take(cdp);
-    });
     await use();
     await Promise.all([...sessions.values()].map(take));
     if (!result.length) return;

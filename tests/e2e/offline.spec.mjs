@@ -100,3 +100,22 @@ test('the reset can be cancelled', async ({ app, page }) => {
   await page.locator('#dlg').getByRole('button', { name: 'Cancel' }).click();
   await expect(page.locator('#view')).toContainText('News can’t store anything here.');
 });
+
+// INFO: an app served without its API (or an older server) answers the reset without Clear-Site-Data – what
+//       JavaScript deletes on its own must then be enough for a fresh start
+test('without the server\'s part the reset still starts News fresh', async ({ app, page }) => {
+  await app.open();
+  await app.follow(`${FX()}/feeds/rss.xml`);
+  await page.route('**/api/reset', (r) => r.fulfill({ status: 303, headers: { location: '../app/' } }));
+  await page.evaluate(() => { localStorage.setItem('nr.test.kept', '1'); sessionStorage.setItem('nr.test.breakOnce', '1'); });
+  await page.addInitScript(() => {
+    if (!sessionStorage.getItem('nr.test.breakOnce')) return;
+    sessionStorage.removeItem('nr.test.breakOnce');
+    indexedDB.open = () => { throw new DOMException('Internal error.', 'UnknownError'); };
+  });
+  await page.reload();
+  await page.getByRole('button', { name: 'Reset this device' }).click();
+  await page.locator('#dlgOk').click();
+  await expect(page.locator('#view')).toContainText('Your front page is empty');
+  expect(await page.evaluate(() => localStorage.getItem('nr.test.kept')), 'nothing cleared by the server here').toBe('1');
+});
