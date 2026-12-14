@@ -67,10 +67,9 @@ export const test = base.extend({
   // INFO: V8 coverage of the app's own scripts, in the shape NODE_V8_COVERAGE writes, so both merge the same way.
   //       Taken again whenever a page starts to navigate: a navigation, or an answer like Clear-Site-Data, may swap
   //       the renderer process and drop the counts of the old page (seen in CI).
-  jsCoverage: [async ({ context }, use, testInfo) => {
+  jsCoverage: [async ({ context }, use) => {
     const dir = process.env.NR_COVERAGE;
     if (!dir) return use();
-    const dbg = process.env.NR_COVERAGE_DEBUG && /reset/.test(testInfo.title) ? (...a) => console.log('[covdbg]', Date.now() % 100000, ...a) : () => {};
     const result = [];
     const keep = (entries) => {
       for (const e of entries) {
@@ -79,18 +78,16 @@ export const test = base.extend({
       }
     };
     const sessions = new Map(); // page → CDP session
-    const take = (cdp, why = '') => cdp.send('Profiler.takePreciseCoverage').then((r) => { const fn = r.result.flatMap((x) => x.functions).find((f) => f.functionName === 'resetStorage'); dbg('take', why, 'scripts', r.result.length, 'resetStorage', fn ? fn.ranges[0].count : '-'); keep(r.result); }, (e) => dbg('take failed', why, e.message));
+    const take = (cdp) => cdp.send('Profiler.takePreciseCoverage').then((r) => keep(r.result), () => {});
     const start = async (page) => {
       const cdp = await context.newCDPSession(page).catch(() => null);
       if (!cdp) return;
       sessions.set(page, cdp);
       const begin = () => cdp.send('Profiler.startPreciseCoverage', { callCount: true, detailed: true }).catch(() => {});
-      cdp.on('Page.frameRequestedNavigation', (e) => { dbg('frameRequestedNavigation', e.url); take(cdp, 'requested'); });
-      cdp.on('Page.frameStartedNavigating', (e) => { dbg('frameStartedNavigating', e.url, e.navigationType); take(cdp, 'started'); });
-      cdp.on('Target.detachedFromTarget', () => dbg('detached'));
-      cdp.on('Inspector.targetCrashed', () => dbg('crashed'));
+      cdp.on('Page.frameRequestedNavigation', () => take(cdp));
+      cdp.on('Page.frameStartedNavigating', () => take(cdp));
       // INFO: a new renderer process starts without a profiler – keep what was counted, then switch it on again
-      cdp.on('Runtime.executionContextCreated', (e) => { dbg('contextCreated', e.context.origin, e.context.auxData?.isDefault); take(cdp, 'ctx').then(begin); });
+      cdp.on('Runtime.executionContextCreated', () => take(cdp).then(begin));
       await Promise.all([cdp.send('Page.enable'), cdp.send('Profiler.enable'), cdp.send('Runtime.enable')]).catch(() => {});
       await begin();
     };
