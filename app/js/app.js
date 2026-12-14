@@ -10,6 +10,7 @@ import { esc, httpUrl, hostOf as host } from './util.js';
 import { normalizeUrl, extractUrl, feedId, fetchFeed, openWait, pool, parseOpml, buildOpml, cleanTitle, feedSig, backupDue, BACKUP_SNOOZE_MS } from './feeds.js';
 import { LANGS, getLang, setLang, loadI18n, applyI18n, getTheme, setTheme, applyTheme } from './i18n.js';
 import { OfflineStore, openReader, readerOpen } from './offline.js';
+import { resetStorage } from './reset.js';
 
 const VERSION = '0.8.31';
 
@@ -1361,17 +1362,6 @@ function showToast(msg, action, actionLabel) {
 ['mouseenter', 'focusin'].forEach((ev) => $('#toast').addEventListener(ev, () => clearTimeout(toastTimer)));
 ['mouseleave', 'focusout'].forEach((ev) => $('#toast').addEventListener(ev, (e) => { if (!$('#toast').contains(e.relatedTarget)) armToast(); }));
 
-// INFO: storage the browser can no longer open (a damaged profile) – delete what JavaScript still can, then the
-//       server's Clear-Site-Data (api/index.php) makes the browser delete the rest itself and leads back to the app.
-//       Each step may fail or hang.
-async function resetStorage() {
-  const step = (fn) => Promise.race([Promise.resolve().then(fn).catch(() => {}), new Promise((r) => setTimeout(r, 2000))]);
-  await step(() => new Promise((r) => { const q = indexedDB.deleteDatabase(db.DB_NAME); q.onsuccess = q.onerror = q.onblocked = r; }));
-  await step(async () => Promise.all((await caches.keys()).map((k) => caches.delete(k))));
-  await step(async () => Promise.all((await navigator.serviceWorker.getRegistrations()).map((r) => r.unregister())));
-  location.replace(new URL('../api/reset', location.href));
-}
-
 // INFO: a text question in the app's own dialog (window.prompt is unstyled and speaks the browser's language)
 async function ask({ title, label, value = '' }) {
   const body = `<label class="field"><span>${esc(label)}</span><input type="text" id="askIn" maxlength="80" autocomplete="off" value="${esc(value)}"></label>`;
@@ -1563,7 +1553,7 @@ document.addEventListener('click', async (ev) => {
       }
       return;
     case 'resetStorage':
-      if (await dialog({ title: t('dlg.reset_title'), body: t('dlg.reset_body'), ok: t('dlg.reset_ok'), danger: true })) await resetStorage();
+      if (await dialog({ title: t('dlg.reset_title'), body: t('dlg.reset_body'), ok: t('dlg.reset_ok'), danger: true })) await resetStorage({ dbName: db.DB_NAME, indexedDB, caches: globalThis.caches, serviceWorker: navigator.serviceWorker, location });
       return;
     case 'resetLocal':
       if (await dialog({ title: t('dlg.reset_title'), body: t('dlg.reset_body'), ok: t('dlg.reset_ok'), danger: true })) {

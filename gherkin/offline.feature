@@ -1,4 +1,4 @@
-# Source: app/js/offline.js, app/sw.js, app/js/app.js, app/js/db.js
+# Source: app/js/offline.js, app/js/reset.js, app/sw.js, app/js/app.js, app/js/db.js
 # Implementation: app/js/offline.js
 @app @offline
 Feature: The app and the Later list work without a connection

@@ -106,12 +106,7 @@ test('the reset can be cancelled', async ({ app, page }) => {
 test('without the server\'s part the reset still starts News fresh', async ({ app, page }) => {
   await app.open();
   await app.follow(`${FX()}/feeds/rss.xml`);
-  // INFO: a slow answer, as over a real network – the old page stays alive meanwhile, which also lets the coverage
-  //       snapshot taken at the start of the navigation arrive before the page is replaced
-  await page.route('**/api/reset', async (r) => {
-    await new Promise((done) => setTimeout(done, 500));
-    await r.fulfill({ status: 303, headers: { location: '../app/' } });
-  });
+  await page.route('**/api/reset', (r) => r.fulfill({ status: 303, headers: { location: '../app/' } }));
   await page.evaluate(() => { localStorage.setItem('nr.test.kept', '1'); sessionStorage.setItem('nr.test.breakOnce', '1'); });
   await page.addInitScript(() => {
     if (!sessionStorage.getItem('nr.test.breakOnce')) return;
