@@ -71,3 +71,23 @@ describe('never served', () => {
     assert.equal(api.json?.error?.code, 'NOT_FOUND');
   });
 });
+
+describe('storage reset', () => {
+  const reset = (method, site) => s.get('/api/reset', { method, headers: site ? { 'Sec-Fetch-Site': site } : {} });
+
+  it('the app\'s own POST makes the browser clear the storage of News', async () => {
+    const r = await reset('POST', 'same-origin');
+    assert.equal(r.status, 204);
+    assert.equal(r.header('clear-site-data'), '"cache", "storage"');
+    assert.match(r.header('cache-control') || '', /no-store/);
+  });
+
+  it('another site cannot wipe the data of News', async () => {
+    for (const site of ['cross-site', 'same-site', 'none', '']) {
+      const r = await reset('POST', site);
+      assert.equal(r.status, 204, site);
+      assert.equal(r.header('clear-site-data'), null, `Sec-Fetch-Site: ${site || '(missing)'}`);
+    }
+    assertError(await reset('GET', 'same-origin'), 405, 'METHOD_NOT_ALLOWED');
+  });
+});

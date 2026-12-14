@@ -19,6 +19,21 @@ if (PHP_VERSION_ID < 80500) {
 
 $nrPath = (string)parse_url((string)($_SERVER['REQUEST_URI'] ?? ''), PHP_URL_PATH);
 
+// INFO: "Reset this device" on the app's storage error screen – the browser deletes the storage of this origin itself,
+//       also what it can no longer open from JavaScript (a damaged profile). Nothing is stored or read here.
+// WARNING: only the app's own POST (Sec-Fetch-Site) gets the header – another site must not wipe the data of News.
+if (preg_match('#/api/reset/?$#', $nrPath)) {
+    if (($_SERVER['REQUEST_METHOD'] ?? 'GET') !== 'POST') {
+        nr_error('METHOD_NOT_ALLOWED', 'Use POST from the app.', 405);
+    }
+    header('Cache-Control: no-store');
+    if (($_SERVER['HTTP_SEC_FETCH_SITE'] ?? '') === 'same-origin') {
+        header('Clear-Site-Data: "cache", "storage"');
+    }
+    http_response_code(204);
+    exit;
+}
+
 // INFO: retention periods (privacy policy) must hold without cron – src/gc.php
 nr_gc_schedule(NR_RATE_DIR, 'nr_rate_gc');
 
@@ -45,7 +60,7 @@ if (preg_match('#/api/article/?$#', $nrPath)) {
     nr_article_handle();
 }
 if (!preg_match('#/api/(collect/?|index\.php)?$#', $nrPath)) {
-    nr_error('NOT_FOUND', 'Unknown endpoint. Use /api/collect, /api/article or /api/sync.', 404);
+    nr_error('NOT_FOUND', 'Unknown endpoint. Use /api/collect, /api/article, /api/sync or /api/reset.', 404);
 }
 
 require __DIR__ . '/../src/rules.php';

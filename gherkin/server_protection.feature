@@ -38,6 +38,15 @@ Feature: The server is safe to run on the open internet
     Scenario: IPv6 networks count together
       Then IPv6 clients are counted per /64 and additionally per /48
 
+  Rule: Only the app resets its own storage
+
+    Scenario: The storage reset answers only the app's own request
+      When the app sends POST /api/reset from its own origin
+      Then the answer is 204 with Clear-Site-Data "cache", "storage" and Cache-Control no-store
+      When another site or a plain link triggers /api/reset
+      Then no Clear-Site-Data is sent, so no other site can wipe the data of News
+      And GET is refused with 405 "METHOD_NOT_ALLOWED"
+
   Rule: Internal files are never served
 
     Scenario: Blocked paths

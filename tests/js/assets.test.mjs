@@ -134,6 +134,8 @@ for (const [file, base] of [['app/manifest.webmanifest', 'app/'], ['site.webmani
       assert.ok(m.start_url && m.display, 'start_url / display');
       assert.ok(m.icons.some((i) => /maskable/.test(i.purpose || '')), 'maskable icon');
       if (m.share_target) assert.ok(m.share_target.action && m.share_target.params, 'share_target');
+      // INFO: without it Chromium warns in the console of every page load
+      if (m.share_target) assert.ok(m.share_target.enctype, 'share_target.enctype');
     }
   });
 }

@@ -86,7 +86,7 @@
     "unreachable": "Server non raggiungibile – controlla l’indirizzo nelle impostazioni.",
     "http": "Il server ha detto di no (HTTP {status}).",
     "storage_title": "News non riesce a salvare nulla qui.",
-    "storage_hint": "Le finestre private spesso bloccano l’archiviazione – prova una finestra normale.",
+    "storage_hint": "La memoria di News in questo browser non si apre – forse è danneggiata. Reimposta questo dispositivo e News ripartirà. In una finestra privata la memoria può anche essere bloccata.",
     "storage_lost": "Il browser non riesce ad accedere alla memoria di News. Ricarica – se non basta, chiudi del tutto il browser e riapri News."
   },
   "inbox": {

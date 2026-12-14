@@ -65,3 +65,38 @@ test('lost storage is explained instead of failing silently', async ({ app, page
   await app.toast().getByRole('button', { name: 'Reload' }).click();
   await expect(page.locator('.nav [data-view="inbox"]')).toBeVisible();
 });
+
+// INFO: a damaged browser profile (Edge: "UnknownError: Internal error" from IndexedDB and CacheStorage, while an
+//       InPrivate window worked) could no longer open the storage of News, and the app only blamed private windows.
+//       The error screen now resets it in one step – no browser settings needed.
+test('damaged storage is reset from the error screen and News starts again', async ({ app, page }) => {
+  await app.open();
+  await app.follow(`${FX()}/feeds/rss.xml`);
+  await page.evaluate(() => localStorage.setItem('nr.test.damaged', '1'));
+  await page.addInitScript(() => {
+    if (!localStorage.getItem('nr.test.damaged')) return;
+    // INFO: like the damaged Edge profile: nothing can be opened or deleted from JavaScript
+    const broken = () => { throw new DOMException('Internal error.', 'UnknownError'); };
+    indexedDB.open = broken;
+    indexedDB.deleteDatabase = broken;
+    caches.keys = () => Promise.reject(new DOMException('Unexpected internal error.', 'UnknownError'));
+  });
+  await page.reload();
+  await expect(page.locator('#view')).toContainText('News can’t store anything here.');
+  await expect(page.locator('#view')).not.toContainText('Private windows often block');
+  await page.getByRole('button', { name: 'Reset this device' }).click();
+  await expect(page.locator('#dlg')).toContainText('Reset this device?');
+  await page.locator('#dlgOk').click();
+  // INFO: the empty Inbox appears only after a successful start – the feed followed above is gone with the old data
+  await expect(page.locator('#view')).toContainText('Your front page is empty');
+  // INFO: only the server's Clear-Site-Data removes localStorage – so the browser itself wiped the storage
+  expect(await page.evaluate(() => localStorage.getItem('nr.test.damaged'))).toBeNull();
+});
+
+test('the reset can be cancelled', async ({ app, page }) => {
+  await page.addInitScript(() => { indexedDB.open = () => { throw new DOMException('Internal error.', 'UnknownError'); }; });
+  await app.open();
+  await page.getByRole('button', { name: 'Reset this device' }).click();
+  await page.locator('#dlg').getByRole('button', { name: 'Cancel' }).click();
+  await expect(page.locator('#view')).toContainText('News can’t store anything here.');
+});

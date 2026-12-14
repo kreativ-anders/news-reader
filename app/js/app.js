@@ -11,7 +11,7 @@ import { normalizeUrl, extractUrl, feedId, fetchFeed, openWait, pool, parseOpml,
 import { LANGS, getLang, setLang, loadI18n, applyI18n, getTheme, setTheme, applyTheme } from './i18n.js';
 import { OfflineStore, openReader, readerOpen } from './offline.js';
 
-const VERSION = '0.8.30';
+const VERSION = '0.8.31';
 
 const PAGE = 150;
 // INFO: opening the app asks for fresh copies – not more often, the Collector ignores refresh=1 for younger copies anyway
@@ -1361,6 +1361,17 @@ function showToast(msg, action, actionLabel) {
 ['mouseenter', 'focusin'].forEach((ev) => $('#toast').addEventListener(ev, () => clearTimeout(toastTimer)));
 ['mouseleave', 'focusout'].forEach((ev) => $('#toast').addEventListener(ev, (e) => { if (!$('#toast').contains(e.relatedTarget)) armToast(); }));
 
+// INFO: storage the browser can no longer open (a damaged profile) – delete what JavaScript still can, then the
+//       server's Clear-Site-Data (api/index.php) makes the browser delete the rest itself. Each step may fail or hang.
+async function resetStorage() {
+  const step = (fn) => Promise.race([Promise.resolve().then(fn).catch(() => {}), new Promise((r) => setTimeout(r, 2000))]);
+  await step(() => new Promise((r) => { const q = indexedDB.deleteDatabase(db.DB_NAME); q.onsuccess = q.onerror = q.onblocked = r; }));
+  await step(async () => Promise.all((await caches.keys()).map((k) => caches.delete(k))));
+  await step(async () => Promise.all((await navigator.serviceWorker.getRegistrations()).map((r) => r.unregister())));
+  await step(() => fetch(new URL('../api/reset', location.href), { method: 'POST', cache: 'no-store' }));
+  location.replace(location.pathname);
+}
+
 // INFO: a text question in the app's own dialog (window.prompt is unstyled and speaks the browser's language)
 async function ask({ title, label, value = '' }) {
   const body = `<label class="field"><span>${esc(label)}</span><input type="text" id="askIn" maxlength="80" autocomplete="off" value="${esc(value)}"></label>`;
@@ -1550,6 +1561,9 @@ document.addEventListener('click', async (ev) => {
       if (await dialog({ title: t('dlg.wipe_title'), body: t('dlg.wipe_body'), ok: t('dlg.wipe_ok'), danger: true })) {
         try { await sync.wipeServer(); showToast(t('toast.server_deleted')); } catch (e) { showToast(errText(e.code, e.message)); }
       }
+      return;
+    case 'resetStorage':
+      if (await dialog({ title: t('dlg.reset_title'), body: t('dlg.reset_body'), ok: t('dlg.reset_ok'), danger: true })) await resetStorage();
       return;
     case 'resetLocal':
       if (await dialog({ title: t('dlg.reset_title'), body: t('dlg.reset_body'), ok: t('dlg.reset_ok'), danger: true })) {
@@ -2131,7 +2145,7 @@ function swipeTip() {
   // INFO: pruning runs before the first load, so pruned records never reach the lists
   const [, failed] = await Promise.all([useLanguage(getLang()), sync.maintain().catch(() => {}).then(() => loadAll()).then(() => null, (e) => e)]);
   if (failed) {
-    viewEl.innerHTML = `<div class="empty"><strong>${t('err.storage_title')}</strong>${esc(failed.message)}<br>${t('err.storage_hint')}</div>`;
+    viewEl.innerHTML = `<div class="empty"><strong>${t('err.storage_title')}</strong>${esc(failed.message)}<br>${t('err.storage_hint')}<span class="row"><button class="btn btn-danger" type="button" id="resetStorage">${t('settings.reset')}</button></span></div>`;
     return;
   }
   await sync.init();
