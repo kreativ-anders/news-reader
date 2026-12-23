@@ -24,7 +24,7 @@ Feature: Discover feeds – a short list of well-known sources to start with
 
   Scenario: The main navigation stays in place
     Given the page "Discover feeds"
-    Then the top bar shows the same links as the start page: Reader, Discover feeds, Sync, Collector, Self-host, FAQ and Open News
+    Then the top bar shows the same links as the start page: Reader, Discover feeds, Sync, Collector, FAQ and Open News
     And "Discover feeds" is marked as the current page
     And the other links lead to their section on the start page in the page language
 

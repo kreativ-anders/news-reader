@@ -303,35 +303,44 @@ test.describe('install button', () => {
   });
 });
 
-test('audience switch shows readers or admins their part of the page', async ({ page }) => {
-  await page.goto(API() + '/');
-  const sw = page.locator('[data-aud-switch]');
-  await expect(sw).toBeVisible();
-  await expect(page.locator('#reader')).toBeVisible();
-  await expect(page.locator('#build')).toBeHidden();
-  await sw.locator('button[data-aud="host"]').click();
-  await expect(sw.locator('button[data-aud="host"]')).toHaveAttribute('aria-pressed', 'true');
-  await expect(page.locator('#build')).toBeVisible();
-  await expect(page.locator('#collector')).toBeVisible();
-  await expect(page.locator('#reader')).toBeHidden();
-  await expect(page.locator('#build a[data-i18n="build.guide"]')).toHaveAttribute('href', 'https://github.com/kreativ-anders/news-reader/wiki');
-  await page.reload();
-  await expect(page.locator('#build')).toBeVisible();
-  await sw.locator('button[data-aud="reader"]').click();
-  await expect(page.locator('#build')).toBeHidden();
-  await page.locator('.nav a[href="#build"]').click();
-  await expect(page.locator('#build')).toBeVisible();
-  await expect(page.locator('#build-title')).toBeInViewport();
-});
+for (const [path, free] of [['/', 'Free'], ['/de/', 'Kostenlos']]) {
+  test(`${path}: the first phone screen names News, its proof and one main button`, async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto(API() + path);
+    const hero = page.locator('.hero');
+    await expect(hero.locator('h1')).toContainText('RSS');
+    await expect(hero.locator('.hero-note')).toContainText(free);
+    await expect(hero.locator('.hero-note')).toBeInViewport({ ratio: 1 });
+    const main = hero.locator('.cta .btn-primary:visible');
+    await expect(main).toHaveCount(1);
+    await expect(main).toBeInViewport({ ratio: 1 });
+    await expect(hero.locator('.cta a[href="./feeds.html"]')).toHaveClass(/btn-ghost/);
+    await expect(page.locator('.final .cta a[href="./feeds.html"]')).toHaveClass(/btn-ghost/);
+    await expect(hero.locator('.cta a[href^="https://github.com/"]')).toHaveCount(0);
+    await expect(page.locator('header a[href$="app/"]')).toHaveClass(/btn-primary/);
+    await expect(page.locator('a[href="#build"], a[href="./#build"]')).toHaveCount(0);
+    expect(await page.title()).not.toMatch(/host/i);
+    expect(await page.locator('meta[name="description"]').getAttribute('content')).not.toMatch(/server|host/i);
+    await expect(page.locator('#faq summary').nth(1)).toHaveAttribute('data-i18n', 'faq.cost');
+  });
+}
 
-test('without JavaScript every section shows and the switch stays hidden', async ({ browser }) => {
-  const ctx = await browser.newContext({ javaScriptEnabled: false });
-  const page = await ctx.newPage();
+test('self-hosters find the guide in the wiki, and the Collector shows for everyone', async ({ page }) => {
+  await page.addInitScript(() => {
+    window.__events = [];
+    window.pirsch = (name, opts) => { window.__events.push([name, opts.meta]); return Promise.resolve(); };
+  });
   await page.goto(API() + '/');
-  await expect(page.locator('[data-aud-switch]')).toBeHidden();
+  await expect(page.locator('[data-aud-switch]')).toHaveCount(0);
+  await expect(page.locator('#collector')).toBeVisible();
   await expect(page.locator('#reader')).toBeVisible();
-  await expect(page.locator('#build')).toBeVisible();
-  await ctx.close();
+  const WIKI = 'https://github.com/kreativ-anders/news-reader/wiki';
+  await expect(page.locator('#faq [data-i18n="faq.yes_it_is_mit"] a')).toHaveAttribute('href', WIKI);
+  const guide = page.locator('#build a[data-i18n="build.guide"]');
+  await expect(guide).toHaveAttribute('href', WIKI);
+  await page.evaluate(() => document.addEventListener('click', (e) => { if (e.target.closest('a')) e.preventDefault(); }));
+  await guide.click();
+  await expect.poll(() => page.evaluate(() => window.__events)).toContainEqual(['Self-host', { lang: 'en', position: 'build' }]);
 });
 
 test('without JavaScript /app/ has a title, a heading, a short text and a way back', async ({ browser, request }) => {

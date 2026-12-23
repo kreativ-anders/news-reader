@@ -34,15 +34,18 @@ Feature: The project site explains News in five languages
     Then it cycles light, dark and auto, says the current mode and sets the browser bar colour
     And the app uses the same choice
 
-  Scenario: Readers and admins each see their part of the page
+  Scenario: The start page leads readers to the app
+    Given the start page on a phone
+    Then without scrolling I see what News is, that it is free and needs no account, and one main button to open or install News
+    And the second button leads to Discover feeds, in the hero and in the final section
+    And title, description and navigation speak to readers – nothing asks me to host it myself
+    And the FAQ answers what News costs right after what it is
+
+  Scenario: Self-hosters find the guide in the wiki
     Given the start page
-    When I choose "host it myself" in the switch below the hero
-    Then the Collector and self-host sections show and the reader sections hide
-    And the self-host section links to the full guide in the self-hosting wiki
-    And the choice is remembered for my next visit
-    When I follow a link to a section of the other part, like "Self-host" in the navigation
-    Then the switch changes over before the page scrolls there
-    And without JavaScript there is no switch and every section shows
+    Then the Collector section shows for everyone
+    And a short self-host section and the FAQ link to the self-hosting wiki
+    And following the guide counts as the event "Self-host"
 
   Scenario: The app address explains itself without JavaScript
     When a search engine or a browser without JavaScript opens /app/
