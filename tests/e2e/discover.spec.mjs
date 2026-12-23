@@ -27,7 +27,7 @@ test('each language lists the sources of its country by topic, English the globa
 test('the main navigation stays in place and marks Discover feeds as current @mobile', async ({ page }) => {
   await page.goto(API() + '/de/feeds.html');
   const nav = page.locator('header nav');
-  await expect(nav.getByRole('link')).toHaveText(['News Reader', 'Reader', 'Feeds entdecken', 'Sync', 'Collector', 'Selbst hosten', 'FAQ', 'News öffnen']);
+  await expect(nav.getByRole('link')).toHaveText(['News Reader', 'Reader', 'Feeds entdecken', 'Sync', 'Collector', 'FAQ', 'News öffnen']);
   await expect(nav.locator('[aria-current="page"]')).toHaveAttribute('href', './feeds.html');
   await nav.getByRole('link', { name: 'FAQ' }).click();
   await expect(page).toHaveURL(/\/de\/#faq$/);
