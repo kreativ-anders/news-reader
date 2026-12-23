@@ -12,7 +12,7 @@ import { LANGS, getLang, setLang, loadI18n, applyI18n, getTheme, setTheme, apply
 import { OfflineStore, openReader, readerOpen } from './offline.js';
 import { resetStorage } from './reset.js';
 
-const VERSION = '0.8.31';
+const VERSION = '0.8.32';
 
 const PAGE = 150;
 // INFO: opening the app asks for fresh copies – not more often, the Collector ignores refresh=1 for younger copies anyway
@@ -440,34 +440,38 @@ async function refreshAll(force = false, auto = false) {
   const before = inboxEntries('').length;
   S.refreshing = true;
   paintRequests();
-  let done = 0;
-  if (feeds.length) { pulse(t('app.loading')); progress(0, feeds.length); }
-  // INFO: new posts show up while the other feeds are still loading – one redraw per PAINT_MS at most
-  let paintTimer = 0;
-  const paint = () => { paintTimer ||= setTimeout(() => { paintTimer = 0; renderSoft(); }, PAINT_MS); };
-  const results = await pool(feeds, FETCH_PARALLEL, (f) => refreshFeed(f, force).then((changed) => changed && paint()).finally(() => progress(++done, feeds.length)));
-  clearTimeout(paintTimer);
-  let failed = 0;
-  results.forEach((r, i) => {
-    if (!r.ok) {
-      S.fetch.set(feeds[i].id, failState(feeds[i].id, r.error));
-      if (!NOT_NOW.includes(r.error.code)) failed++;
-    }
-  });
-  const later = all.filter((f) => waiting(f, Date.now())).length;
-  S.lastRefresh = Date.now();
-  await db.kvSet('lastRefresh', S.lastRefresh);
-  await db.kvSet('fetchState', Object.fromEntries(S.fetch));
-  S.refreshing = false;
+  let done = 0, paintTimer = 0, failed = 0, later = 0, results = [];
+  // WARNING: whatever happens below, the header and the Refresh button must not stay busy – a refresh that never
+  //          ends would also block every later one (manual and on return)
+  try {
+    if (feeds.length) { pulse(t('app.loading')); progress(0, feeds.length); }
+    // INFO: new posts show up while the other feeds are still loading – one redraw per PAINT_MS at most
+    const paint = () => { paintTimer ||= setTimeout(() => { paintTimer = 0; renderSoft(); }, PAINT_MS); };
+    results = await pool(feeds, FETCH_PARALLEL, (f) => refreshFeed(f, force).then((changed) => changed && paint()).finally(() => progress(++done, feeds.length)));
+    results.forEach((r, i) => {
+      if (!r.ok) {
+        S.fetch.set(feeds[i].id, failState(feeds[i].id, r.error));
+        if (!NOT_NOW.includes(r.error.code)) failed++;
+      }
+    });
+    later = all.filter((f) => waiting(f, Date.now())).length;
+    S.lastRefresh = Date.now();
+    await db.kvSet('lastRefresh', S.lastRefresh);
+    await db.kvSet('fetchState', Object.fromEntries(S.fetch));
+  } finally {
+    clearTimeout(paintTimer);
+    S.refreshing = false;
+    progress(0, 0);
+    pulse('');
+    paintRequests();
+  }
   // INFO: an open that left every feed alone must not make Refresh wait
   if (force && (feeds.length || !auto)) coolDown('all');
   if (force && !auto) render(); else renderSoft();
   paintRequests();
   scheduleRetry();
-  progress(0, 0);
   const n = Math.max(0, inboxEntries('').length - before);
   if (auto && feeds.length) pulse(n ? t('toast.checked', { n }) : t('toast.checked_none'), 4000);
-  else pulse('');
   if (feeds.length && failed === feeds.length && results[0]?.error?.code === 'UNREACHABLE') showToast(results[0].error.message);
   else if (failed) showToast(t('toast.refresh_failed', { n: failed }), () => go('feeds'), t('toast.details'));
   else if (auto) return;
@@ -2096,6 +2100,7 @@ offline.addEventListener('change', () => {
 window.addEventListener('offline', () => sync.run());
 document.addEventListener('visibilitychange', () => {
   if (document.visibilityState !== 'visible') return;
+  db.reconnect();
   if (staleLists) loadAll().then(() => { staleLists = false; renderSoft(); }, () => {});
   flushOpened();
   sync.run();
