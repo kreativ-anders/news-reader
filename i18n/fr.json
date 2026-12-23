@@ -321,9 +321,10 @@
     "bm_copied": "Copié. Créez un nouveau favori et collez ceci comme adresse (URL).",
     "bm_copy_failed": "Votre navigateur n’autorise pas la copie ici. Glissez plutôt le bouton dans la barre.",
     "bm_phone": "Sur téléphone, installez d’abord News. Sur Android, News apparaît alors dans le menu Partager de chaque site. Sur iPhone, copiez l’adresse du site et collez-la dans News, sous Flux.",
-    "miss_title": "Il vous manque un flux ?",
-    "miss_text": "Dites-nous quel site a sa place ici, le vôtre compris. S’il convient, nous l’ajoutons.",
-    "miss_button": "Proposer un flux",
-    "miss_subject": "Proposition de flux pour News Reader"
+    "ad_title": "Votre site sur cette liste ?",
+    "ad_text": "Une place pour votre propre flux est une annonce payante. Elle est marquée « Annonce », se trouve en dernier dans son thème – une par thème – et dure le temps que vous réservez. Votre flux doit publier régulièrement. Indiquez-nous votre site, la durée et votre prix.",
+    "ad_button": "Demander une annonce",
+    "ad_subject": "Annonce sur News Reader",
+    "ad_body": "Site web :\nAdresse du flux :\nListe (langue/pays) :\nThème (Actualités, Politique, Sport, Tech, YouTube) :\nDébut souhaité :\nDurée :\nVotre proposition de prix (EUR) :\nOu, au lieu d’argent, un lien vers news-reader.app depuis (URL) :\n"
   }
 }

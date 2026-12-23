@@ -5,7 +5,7 @@ Feature: Discover feeds – a short list of well-known sources to start with
   RSS feels technical to many people. feeds.html lists a few well-known sources per language and topic, and
   "Add" opens the app with the feed filled in. English lists global sources, the other languages the sources of
   their country: German for Germany, French for France, Italian for Italy, Spanish for Spain. The list is curated by hand in tools/discover-feeds.json, sorted
-  by topic and never by popularity. Sites may suggest themselves; a paid place is possible but always marked.
+  by topic and never by popularity. A site's own place on the list is a paid ad, always marked and limited in time.
 
   Scenario: Well-known sources grouped by topic, for my country
     Given the page "Discover feeds" at /feeds.html, /de/feeds.html, /fr/feeds.html, /it/feeds.html or /es/feeds.html
@@ -21,6 +21,13 @@ Feature: Discover feeds – a short list of well-known sources to start with
     Then its entry carries the label "Ad" in the page language, also in the name of its Add button
     And it stands last in its topic
     And each topic holds at most one paid entry
+
+  Scenario: Paid entries run for the booked time
+    Given a site booked its place until a given day
+    Then its entry is listed up to and including that day
+    And the next build leaves it out
+    And the tests fail as soon as an entry has run out, until it is removed
+    And tools/check-discover-feeds.php names every ad that ends within 30 days
 
   Scenario: The main navigation stays in place
     Given the page "Discover feeds"
@@ -54,10 +61,12 @@ Feature: Discover feeds – a short list of well-known sources to start with
     Then the bookmark address is on my clipboard and the page says what to do with it
     And on a phone the page points to the Share menu of the installed app instead
 
-  Scenario: Suggesting a feed
-    Then the page invites sites to suggest themselves
-    When I choose "Suggest a feed"
+  Scenario: Asking about a paid ad
+    Then the page says that a site's own place on the list is a paid ad, how it is marked and that it runs for a booked time
+    When I choose "Ask about an ad"
     Then my e-mail program opens a message to the News Reader address with a subject in the page language
+    And the message lists, in the page language, what to fill in: site, feed address, list, topic, start, duration and a price proposal
+    And it offers a link to news-reader.app as an alternative to money
     And the address does not appear as plain text in the page source
     And without JavaScript the button leads to the imprint, which has the contact details
 

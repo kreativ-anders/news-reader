@@ -8,8 +8,9 @@ declare(strict_types=1);
 //       which only fills in the follow form – nothing is followed without the user's click.
 //       A channel often shares its name with the site (tagesschau), so YouTube links say so in their accessible name.
 //       Paid entries ("sponsored": true) carry a visible label, also in the accessible name, stand last in their topic
-//       and are capped at one per topic, so money never buys the top spot.
-function set_discover(string $html, array $list, string $lang, callable $t): string
+//       and are capped at one per topic, so money never buys the top spot. Each runs for a booked time: "until" is its
+//       last day, and from the day after the build leaves it out, so an expired ad never needs a hand edit, only a build.
+function set_discover(string $html, array $list, string $lang, callable $t, ?DateTimeImmutable $today = null): string
 {
     $re = '/(<!-- i18n:discover[^>]*-->\n)(.*?)([ \t]*<!-- \/i18n:discover -->)/s';
     if (!preg_match($re, $html)) return $html;
@@ -22,10 +23,16 @@ function set_discover(string $html, array $list, string $lang, callable $t): str
         . '<a class="btn btn-ghost" href="app/?add=' . $e(rawurlencode($f['url'])) . '" data-add="' . $e($f['cat']) . '" aria-label="'
         . $e(str_replace('{name}', $f['name'] . ($f['cat'] === 'youtube' ? ' (YouTube)' : '') . (!empty($f['sponsored']) ? " ($ad)" : ''), html_entity_decode(strip_tags((string)$t('discover.add_named')), ENT_QUOTES | ENT_HTML5, 'UTF-8'))) . '">'
         . $plain('discover.add') . "</a></li>\n", $feeds));
+    $today = ($today ?? new DateTimeImmutable('today'))->format('Y-m-d');
     $groups = [];
     foreach ($list['categories'] as $cat) {
         $feeds = array_values(array_filter($list['feeds'][$lang] ?? [], fn($f) => $f['cat'] === $cat));
         $paid = array_values(array_filter($feeds, fn($f) => !empty($f['sponsored'])));
+        foreach ($paid as $f) {
+            $until = DateTimeImmutable::createFromFormat('!Y-m-d', (string)($f['until'] ?? ''));
+            if (!$until || $until->format('Y-m-d') !== $f['until']) throw new RuntimeException("tools/discover-feeds.json: sponsored feed {$f['name']} needs \"until\" as YYYY-MM-DD");
+        }
+        $paid = array_values(array_filter($paid, fn($f) => $f['until'] >= $today));
         if (count($paid) > 1) throw new RuntimeException("tools/discover-feeds.json: $lang/$cat has more than one sponsored feed");
         $feeds = [...array_filter($feeds, fn($f) => empty($f['sponsored'])), ...$paid];
         if ($feeds) $groups["cat-$cat"] = [$plain("discover.cat_$cat"), "    <ul class=\"feedlist\">\n" . $items($feeds) . "    </ul>\n"];

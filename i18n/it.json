@@ -321,9 +321,10 @@
     "bm_copied": "Copiato. Crea un nuovo segnalibro e incolla questo come indirizzo (URL).",
     "bm_copy_failed": "Il tuo browser non permette di copiare qui. Trascina invece il pulsante nella barra.",
     "bm_phone": "Sul telefono installa prima News. Su Android trovi poi News nel menu Condividi di ogni sito. Su iPhone copia l’indirizzo del sito e incollalo in News, sotto Feed.",
-    "miss_title": "Ti manca un feed?",
-    "miss_text": "Scrivici quale sito dovrebbe esserci, anche il tuo. Se è adatto, lo aggiungiamo.",
-    "miss_button": "Suggerisci un feed",
-    "miss_subject": "Suggerimento di feed per News Reader"
+    "ad_title": "Il tuo sito in questa lista?",
+    "ad_text": "Un posto per il tuo feed è un annuncio a pagamento. È segnato come “Annuncio”, sta per ultimo nel suo tema – uno per tema – e dura il tempo che prenoti. Il tuo feed deve pubblicare con regolarità. Scrivici il tuo sito, la durata e il tuo prezzo.",
+    "ad_button": "Chiedi un annuncio",
+    "ad_subject": "Annuncio su News Reader",
+    "ad_body": "Sito web:\nIndirizzo del feed:\nLista (lingua/paese):\nTema (Notizie, Politica, Sport, Tech, YouTube):\nInizio desiderato:\nDurata:\nLa tua proposta di prezzo (EUR):\nOppure, invece del denaro, un link a news-reader.app da (URL):\n"
   }
 }

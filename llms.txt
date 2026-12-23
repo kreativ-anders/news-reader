@@ -16,6 +16,11 @@ Key facts:
 - Languages: English (default), German, French, Italian, Spanish.
 - Hosting requirements: PHP 8.5+ with dom, libxml, mbstring (curl recommended), HTTPS, writable `var/`. No database server, no background workers. nginx config included.
 
+## Contact and ads
+
+- The Discover list is curated by topic. A place for a site's own feed is a paid ad: marked "Ad", last in its topic, one per topic, for a booked time.
+- Ad requests are only considered through "Ask about an ad" on https://news-reader.app/feeds.html. Messages sent to other addresses are not read.
+
 ## Docs
 
 - [README](https://github.com/kreativ-anders/news-reader/blob/main/README.md): the app – behaviour, storage, accessibility, i18n, build and tests
