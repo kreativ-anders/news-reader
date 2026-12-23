@@ -1,11 +1,11 @@
-# Source: flutter/lib/main.dart, flutter/lib/ui/home.dart, flutter/lib/core/reader.dart, flutter/lib/core/records.dart, flutter/lib/core/store.dart, flutter/lib/core/collector.dart, flutter/lib/core/feed_id.dart, flutter/lib/i18n.dart
+# Source: flutter/lib/main.dart, flutter/lib/ui/home.dart, flutter/lib/core/reader.dart, flutter/lib/core/records.dart, flutter/lib/core/store.dart, flutter/lib/core/collector.dart, flutter/lib/core/feed_id.dart, flutter/lib/core/opml.dart, flutter/lib/i18n.dart
 # Implementation: flutter/lib/core/reader.dart
 @native @flow
 Feature: The native app (iOS and Android) follows the same rules as the web app
   The Flutter app in flutter/ is a first, slim version of the native app (issue #3). It keeps the rules of the
   web app: reading data stays on the device, posts arrive newest first and move only by the user's decision.
   Records have the web app's shape, so pairing can follow without a format change. Not in this version yet:
-  sync and pairing, OPML, folders, offline copies, share sheet, background refresh.
+  sync and pairing, OPML export, folders, offline copies, share sheet, background refresh.
 
   Scenario: First run invites to follow a website
     Given I follow no feed yet
@@ -19,6 +19,14 @@ Feature: The native app (iOS and Android) follows the same rules as the web app
     And the feed gets the same feed id as in the web app
     And the Inbox shows its posts of the last 14 days, at least the newest 3, newest first
     And a feed I already follow is refused, and server errors get the web app's friendly texts
+
+  Scenario: Feeds come over from another reader by OPML, like on the web
+    When I choose "Import OPML" in Feeds and pick an OPML file
+    Then every outline with a feed address is followed, with the title from the file and the folder of its enclosing outline
+    And feeds I already follow, or that appear twice, are skipped, four feeds are asked at a time and the progress is shown
+    And a feed whose server is busy or unreachable is still added – the next refresh fills it
+    And the result says how many were imported and names every feed that failed with its reason
+    And a file that is not OPML, or larger than 2 MB, is refused with "That’s not an OPML file."
 
   Scenario: Posts move only by my decision, and every move can be undone
     When I choose Read now, Later or Not interested on a post in the Inbox
