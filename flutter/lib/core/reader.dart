@@ -40,6 +40,23 @@ class ImportResult {
   final Map<String, Object> failed;
 }
 
+/// A search result: kind is view, filter (folder "g:name" or feed id) or post.
+class Hit {
+  Hit(this.kind, this.id, this.label, {this.sub = '', this.s = '', this.url = ''});
+
+  final String kind, id, label, sub, s, url;
+}
+
+// INFO: = norm in app/js/app.js – case and accents do not matter when searching
+const _accents = {
+  'a': 'àáâãäåāăą', 'c': 'çćč', 'd': 'ď', 'e': 'èéêëēėęě', 'i': 'ìíîïīį', 'l': 'ł', 'n': 'ñńň',
+  'o': 'òóôõöøōő', 'r': 'ř', 's': 'śšş', 't': 'ť', 'u': 'ùúûüūůűų', 'y': 'ýÿ', 'z': 'žźż',
+};
+final _plain = {for (final e in _accents.entries) for (final c in e.value.split('')) c: e.key};
+String _norm(String x) => x.toLowerCase().split('').map((c) => _plain[c] ?? c).join();
+
+const stateView = {'new': 'inbox', 'reading': 'later', 'later': 'later', 'done': 'done', 'dismissed': 'dismissed'};
+
 class Reader {
   Reader(this._store, this._collector, {int Function()? clock}) : _now = clock ?? (() => DateTime.now().millisecondsSinceEpoch);
 
@@ -247,6 +264,61 @@ class Reader {
               firstSeen: firstSeenOf(raw['id'] as String),
             ),
       ];
+
+  // ── Sources: folders and feeds as filters, like the PWA's Sources drawer ──
+
+  List<String> get folders => {for (final f in liveFeeds) if (f.str('g').isNotEmpty) f.str('g')}.toList()
+    ..sort((a, b) => a.toLowerCase().compareTo(b.toLowerCase()));
+
+  String folderOf(String feedId) => feeds[feedId]?.str('g') ?? '';
+
+  /// '' = all feeds, 'g:name' = a folder, else a feed id
+  bool inFilter(String feedId, String filter) =>
+      filter.isEmpty || (filter.startsWith('g:') ? folderOf(feedId) == filter.substring(2) : feedId == filter);
+
+  String filterName(String filter) => filter.startsWith('g:') ? filter.substring(2) : feedTitle(filter);
+
+  List<Post> postsIn(String view, [String filter = '']) =>
+      (view == 'inbox' ? inbox() : itemsIn(view)).where((p) => inFilter(p.feedId, filter)).toList();
+
+  /// feed id → number of posts in the view
+  Map<String, int> perFeed(String view) {
+    final m = <String, int>{};
+    for (final p in postsIn(view)) {
+      m[p.feedId] = (m[p.feedId] ?? 0) + 1;
+    }
+    return m;
+  }
+
+  /// Views, folders, feeds and posts whose words all appear – titles first, then newest first, at most 40 posts.
+  List<Hit> search(String q, String Function(String key) t) {
+    final words = _norm(q).split(RegExp(r'\s+')).where((w) => w.isNotEmpty).toList();
+    bool hit(List<String> xs) => words.every((w) => xs.any((x) => _norm(x).contains(w)));
+    final out = <Hit>[
+      for (final v in ['inbox', 'later', 'done', 'feeds', 'settings'])
+        if (hit([t(v == 'settings' ? 'app.settings' : 'nav.$v')])) Hit('view', v, t(v == 'settings' ? 'app.settings' : 'nav.$v')),
+      for (final g in folders)
+        if (hit([g])) Hit('filter', 'g:$g', g, sub: t('pal.folder')),
+      for (final f in liveFeeds)
+        if (hit([feedTitle(f.id), f.str('url')])) Hit('filter', f.id, feedTitle(f.id), sub: hostOf(f.str('url'))),
+    ];
+    if (words.isEmpty) return out;
+    final posts = <String, (Post, String)>{for (final p in inbox()) p.id: (p, 'new')};
+    for (final r in items.values) {
+      if (r.data['h'] == null) posts[r.id] = (_post(r.id), r.s);
+    }
+    final found = [
+      for (final (p, s) in posts.values)
+        if (p.title.isNotEmpty)
+          if (words.every((w) => _norm(p.title).contains(w))) (p, s, 1) else if (hit([p.title, p.summary])) (p, s, 0),
+    ]..sort((a, b) => a.$3 != b.$3 ? b.$3 - a.$3 : b.$1.time - a.$1.time);
+    for (final (p, s, _) in found.take(40)) {
+      final where = t(switch (stateView[s] ?? 'dismissed') { 'dismissed' => 'views.done.show_dismissed', final v => 'nav.$v' });
+      final feed = feedTitle(p.feedId);
+      out.add(Hit('post', p.id, p.title, sub: '${feed.isNotEmpty ? feed : hostOf(p.url)} · $where', s: s, url: p.url));
+    }
+    return out;
+  }
 
   // ── Posts ──────────────────────────────────────────────────────────────
 
