@@ -572,7 +572,7 @@ export function cryptoAvailable() {
   return !!(window.isSecureContext && crypto?.subtle);
 }
 
-async function deriveVaultKeys(key) {
+export async function deriveVaultKeys(key) {
   const base = await crypto.subtle.importKey('raw', b64uDecode(key), 'HKDF', false, ['deriveBits', 'deriveKey']);
   const hkdf = (info) => ({ name: 'HKDF', hash: 'SHA-256', salt: new Uint8Array(0), info: new TextEncoder().encode(`newsreader-sync-v1 ${info}`) });
   const token = b64uEncode(new Uint8Array(await crypto.subtle.deriveBits(hkdf('auth'), base, 256)));
@@ -589,7 +589,7 @@ async function wrapSecret(shared, id) {
   );
 }
 
-async function wrapKey(vaultKey, id, pub) {
+export async function wrapKey(vaultKey, id, pub) {
   const peer = await crypto.subtle.importKey('raw', b64uDecode(pub), ECDH, false, []);
   const eph = await crypto.subtle.generateKey(ECDH, true, ['deriveBits']);
   const aes = await wrapSecret(await crypto.subtle.deriveBits({ name: 'ECDH', public: peer }, eph.privateKey, 256), id);
@@ -603,7 +603,7 @@ async function wrapKey(vaultKey, id, pub) {
   };
 }
 
-async function unwrapKey(env, priv) {
+export async function unwrapKey(env, priv) {
   try {
     const epk = await crypto.subtle.importKey('raw', b64uDecode(env.epk), ECDH, false, []);
     const aes = await wrapSecret(await crypto.subtle.deriveBits({ name: 'ECDH', public: epk }, priv, 256), env.id);
@@ -615,7 +615,7 @@ async function unwrapKey(env, priv) {
   }
 }
 
-async function encrypt(aes, obj, magic, aad) {
+export async function encrypt(aes, obj, magic, aad) {
   let plain = new TextEncoder().encode(JSON.stringify(obj));
   let flags = 0;
   if ('CompressionStream' in window) {
@@ -632,8 +632,8 @@ async function encrypt(aes, obj, magic, aad) {
   return out;
 }
 
-// INFO: { forward: bool, data }
-async function decrypt(aes, buf) {
+// INFO: { forward: bool, data } – exported like encrypt() for the JS ↔ Dart test vectors (tests/js/sync-vectors.test.mjs)
+export async function decrypt(aes, buf) {
   const is = (magic) => magic.every((b, i) => buf[i] === b);
   const forward = is(MAGIC_FORWARD);
   if (buf.length < 33 || (!forward && !is(MAGIC))) throw Object.assign(new Error('Unknown vault format on the server.'), { code: 'format' });

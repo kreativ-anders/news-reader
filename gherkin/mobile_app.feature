@@ -1,11 +1,11 @@
-# Source: flutter/lib/main.dart, flutter/lib/ui/home.dart, flutter/lib/core/reader.dart, flutter/lib/core/records.dart, flutter/lib/core/store.dart, flutter/lib/core/collector.dart, flutter/lib/core/feed_id.dart, flutter/lib/core/opml.dart, flutter/lib/i18n.dart
+# Source: flutter/lib/main.dart, flutter/lib/ui/home.dart, flutter/lib/core/reader.dart, flutter/lib/core/records.dart, flutter/lib/core/store.dart, flutter/lib/core/collector.dart, flutter/lib/core/feed_id.dart, flutter/lib/core/opml.dart, flutter/lib/core/sync.dart, flutter/lib/core/sync_rules.dart, flutter/lib/core/vault.dart, flutter/lib/i18n.dart
 # Implementation: flutter/lib/core/reader.dart
 @native @flow
 Feature: The native app (iOS and Android) follows the same rules as the web app
   The Flutter app in flutter/ is a first, slim version of the native app (issue #3). It keeps the rules of the
   web app: reading data stays on the device, posts arrive newest first and move only by the user's decision.
-  Records have the web app's shape, so pairing can follow without a format change. Not in this version yet:
-  sync and pairing, OPML export, folders, offline copies, share sheet, background refresh.
+  Records have the web app's shape and the sync core speaks the web app's format. Not in this version yet:
+  pairing in the screens, removing other devices, OPML export, folders, offline copies, share sheet, background refresh.
 
   Scenario: First run invites to follow a website
     Given I follow no feed yet
@@ -90,6 +90,14 @@ Feature: The native app (iOS and Android) follows the same rules as the web app
     And CI only reads the iOS certificates, it never creates or revokes them
     And a platform whose secrets are missing is skipped with a notice
     And fastlane sends no usage data
+
+  Scenario: The app and the web app read and write the same sync data
+    Given the sync core of the app (not yet reachable from its screens – pairing follows)
+    Then it seals and opens sync data byte for byte like the web app: the same key derivation, gzip and AES-GCM
+    And a phone with the app and a browser with the web app open each other's sync data and forwards, proven in CI by pinned vectors in tests/fixtures/sync/vectors.json from both sides
+    And a sync round works like the web app's: fetch, merge by newest change, upload only what is newer, start over on a conflict
+    And it follows a forward to a new key, goes back to local only when another device removed it, and shrinks sync data over the server limit
+    And record checks, pruning, slimming, unsorted posts that travel along and inactive devices run from the same executable features as the web app
 
   Scenario: The app speaks the web app's texts
     Then every text comes from app/i18n/*.json, copied to flutter/assets/i18n/ by tool/copy_i18n.dart
