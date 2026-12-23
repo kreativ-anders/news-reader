@@ -119,9 +119,9 @@ export function startFixtures(opts = {}) {
 }
 
 /** Sandbox + API server. `stop()` also removes the sandbox. */
-export async function startApi(profile = 'lab', overrides = {}) {
+export async function startApi(profile = 'lab', overrides = {}, { workers } = {}) {
   const dir = makeSandbox(profile, overrides);
-  const server = await startPhp({ docroot: dir, router: join(dir, 'router.php') });
+  const server = await startPhp({ docroot: dir, router: join(dir, 'router.php'), workers });
   return {
     ...server,
     dir,

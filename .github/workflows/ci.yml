@@ -142,8 +142,9 @@ jobs:
       - name: Collect PHP coverage
         run: tests/support/coverage-ini.sh >> "$GITHUB_ENV"
 
+      # INFO: headless tests run in Chromium's headless shell – the full browser was a download nobody used
       - name: Install Chromium
-        run: npx playwright install --with-deps chromium
+        run: npx playwright install --with-deps --only-shell chromium
 
       - name: Playwright
         run: npx playwright test
