@@ -12,6 +12,11 @@ import { ROOT } from '../support/servers.mjs';
 export const API = () => process.env.NR_E2E_API;
 export const FX = () => process.env.NR_E2E_FIXTURES;
 
+/** `data-i18n` keys still shown as raw text – one check in the page instead of two browser round trips per element. */
+export const rawI18nKeys = (page) => page.locator('[data-i18n]').evaluateAll((els) => els
+  .filter((el) => el.textContent.replace(/\s+/g, ' ').trim() === el.dataset.i18n)
+  .map((el) => el.dataset.i18n));
+
 const ALLOWED_CONSOLE = [
   /Failed to load resource: the server responded with a status of (4\d\d|50[234])/, // Collector / article errors, PHP down
   /Failed to load resource: net::ERR_(INTERNET_DISCONNECTED|CONNECTION_REFUSED)/, // offline / unreachable-server tests

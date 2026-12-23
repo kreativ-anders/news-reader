@@ -1,6 +1,6 @@
 // Landing site: every language page loads, is consistent for SEO and has no broken local links.
 // Gherkin: gherkin/site.feature, gherkin/privacy.feature
-import { test, expect, API } from './fixtures.mjs';
+import { test, expect, API, rawI18nKeys } from './fixtures.mjs';
 
 const LANGS = ['en', 'de', 'fr', 'it', 'es'];
 const PAGES = ['', 'feeds.html', 'privacy.html', 'imprint.html', 'thanks.html']
@@ -20,9 +20,7 @@ for (const [path, lang] of PAGES) {
     expect((await page.title()).length).toBeLessThanOrEqual(60);
     expect((await page.locator('meta[name="description"]').getAttribute('content')).length).toBeLessThanOrEqual(155);
     // no untranslated markers
-    for (const el of await page.locator('[data-i18n]').all()) {
-      await expect(el).not.toHaveText(await el.getAttribute('data-i18n'));
-    }
+    await expect.poll(() => rawI18nKeys(page)).toEqual([]);
   });
 
   test(`${path}: all local links and assets resolve`, async ({ page, request }) => {
@@ -34,11 +32,9 @@ for (const [path, lang] of PAGES) {
         .map((u) => u.split('#')[0]),
     )]);
     expect(urls.length).toBeGreaterThan(5);
-    for (const url of urls) {
-      if (url.includes('/api/')) continue;
-      const r = await request.get(url);
-      expect(r.status(), url).toBeLessThan(400);
-    }
+    const statuses = await Promise.all(urls.filter((url) => !url.includes('/api/'))
+      .map(async (url) => [url, (await request.get(url)).status()]));
+    for (const [url, status] of statuses) expect(status, url).toBeLessThan(400);
   });
 }
 

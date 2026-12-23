@@ -3,7 +3,8 @@
 import { startApi, startFixtures } from '../support/servers.mjs';
 
 export default async function globalSetup() {
-  const [fx, api] = await Promise.all([startFixtures({ workers: 4 }), startApi('lab')]);
+  // INFO: every browser worker loads pages, the service worker and the Collector at once – 4 PHP workers queued them
+  const [fx, api] = await Promise.all([startFixtures({ workers: 8 }), startApi('lab', {}, { workers: 8 })]);
   process.env.NR_E2E_API = api.url;
   process.env.NR_E2E_FIXTURES = fx.url;
   process.env.NR_E2E_API_DIR = api.dir;
