@@ -9,9 +9,9 @@ name: Flutter
 on:
   push:
     branches: [main]
-    paths: ['flutter/**', 'app/i18n/**', 'gherkin/**', '.github/workflows/flutter.yml', '.github/actions/setup-flutter/**']
+    paths: ['flutter/**', 'app/i18n/**', 'app/js/sync.js', 'tests/fixtures/sync/**', 'gherkin/**', '.github/workflows/flutter.yml', '.github/actions/setup-flutter/**']
   pull_request:
-    paths: ['flutter/**', 'app/i18n/**', 'gherkin/**', '.github/workflows/flutter.yml', '.github/actions/setup-flutter/**']
+    paths: ['flutter/**', 'app/i18n/**', 'app/js/sync.js', 'tests/fixtures/sync/**', 'gherkin/**', '.github/workflows/flutter.yml', '.github/actions/setup-flutter/**']
   workflow_dispatch:
   # INFO: mobile-release.yml runs these checks before it bumps the version
   workflow_call:

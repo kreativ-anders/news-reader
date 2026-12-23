@@ -1,0 +1,59 @@
+{
+  "info": "Pinned sync vectors – tools/sync-vectors.mjs (pwa) and flutter/test/vault_test.dart (flutter). Test data only.",
+  "vaultKey": "If9AKE8PCVq0I9lAh310ye7oCaHnd1SblLH-T16qnPk",
+  "token": "XcndeUCqMnJA7xwi2Tfs9XAyUf1I-AuDL9nKJziXOLQ",
+  "device": {
+    "id": "dev-vectors",
+    "pkcs8": "MIGHAgEAMBMGByqGSM49AgEGCCqGSM49AwEHBG0wawIBAQQgj3zVcMvFvwuzCzEEMoMWSh1aMqZQljnyMANQ1smcAVyhRANCAAQDe-BoW6S-_ABdELr_Q8zhA-bqThczSvJyof9baUyyPRibWs8wkcBbdCNx84-KIE9fOw3slQchF0otwJ2G9k52",
+    "pub": "BAN74GhbpL78AF0Quv9DzOED5upOFzNK8nKh_1tpTLI9GJtazzCRwFt0I3Hzj4ogT187DeyVByEXSi3AnYb2TnY"
+  },
+  "snapshot": {
+    "v": 1,
+    "at": 1800000000003,
+    "records": [
+      {
+        "kind": "feed",
+        "id": "f1lyx2l3zp6b",
+        "updatedAt": 1800000000000,
+        "data": {
+          "url": "https://blog.example.org/ümlaut/feed?x=1&y=ä",
+          "title": "Blög – €",
+          "g": "News"
+        }
+      },
+      {
+        "kind": "item",
+        "id": "e1",
+        "updatedAt": 1800000000001,
+        "data": {
+          "s": "later",
+          "t": "Ein Titel mit „Zeichen“ 🎉",
+          "u": "https://example.org/1",
+          "f": "f1lyx2l3zp6b",
+          "p": "2026-12-01T10:00:00Z"
+        }
+      },
+      {
+        "kind": "device",
+        "id": "d1",
+        "updatedAt": 1800000000002,
+        "data": {
+          "name": "Phone",
+          "platform": "iPhone",
+          "since": 1,
+          "seen": 2,
+          "pub": "x"
+        }
+      }
+    ]
+  },
+  "newKey": "cTrKTJ8c8rkz_3sFOlDJPQdShx3SYia42KhFFs3z5vU",
+  "pwa": {
+    "snapshot": "TlJTMQGd35xf-yBBecK-xIPfAmks3NBIz-QpTD-WFDarzi5Fqy_gM4JPI2RJIYVDx1KSkon8FF38Ny1sFsULkM_zg-VapGIcYZ_E0N1BeW8toQaG_y4zuFC6LOY9c4jXXppOvaO8kFrwc8fMuy-EW6joolxsydiKMuNKKGp5gq8izxW5rJX72aiPb8-1J0fmJ-QPU3z6kdvcxWK34H40bGSu4JS7C1_v35_GBoWvbWAHMctmPhLSSJywX4l7wTBoG17imRUK-JcCfJQ6qfsCGH63NL34WWSehrpmV1iwKwm399hPAXzfv63R9Iy_9c5FynfmXDr_fmFWXzVf8p-c3_9JzYfvQ3DORCvJx5ankNXa2mMo6c5mESlME1Imjw8bWrR9j9AKYA7rOOwYdSn-C_Q3HAYAnSaGZiwqLcM-QUcQhi-9Im1P7QIZbJnEIkDYUGlTIij3bgGNVzdZVJjA3_K2V6NRZjA",
+    "forward": "TlJGMQE5y8a5AHKliXVw2TOY3oW4z3akAe7mpK9B8oUYZSuJ9vQFGRXfaSHTQwIaKA2pH_FpUjmM2ASxEhwIZ949Z5_0TN3iwISKocw-4PwLqRhR1U1GNg5MX189kIGDi-rzOXuwPJOHTjgjGnJ2T9L5ubweXjYJOMNqzPbbErojykjwHxLbuSy7zwtsm9x4byEtOzEDcC1HcoU-SboneSXattyd6rRSGqGjKPb78Zw57V3IQGOHiczeHj9nEmN9CntywPp_fPuSAfhCTobW-Hylw9PSrj4nvvD0DqJ3d7bQQszs60XLKMHGg6gNP8u-Sg5nwNtKWjhZJh65smpLeFs1cDyzWXLbAEHJ9N75PtA"
+  },
+  "flutter": {
+    "snapshot": "TlJTMQFryoQdWsAZE7mCv1JxwaJCR1tTQF2G0qQ6_16IizvvykAoTwi8qR9pxIYGqzY-znASUFisq9jXkWc67Vz11XdFjxQ3IEL0FFB3-9oPTugLl0M6NxN24fJ_eh72bGwEnY1KZQ6sD1qvP30NnmPtKcVPxkMSBimAbHjhri28Pgm8zuQmfnOftOX9WEG3NMYe3OFOefARRaH4BX7jDqERVJz36cAbmpQ-J9gt0Df5UXokJYCPCUd3vBINP2Xw9TNXEnOhwJzFY-oOGTcixkkamtkb2_7aNfnEAtGg8ahcMVdICWfPYX-UGrMuKzTG1Yk6_Q6vyBTg80Ea7U2J3RBoFm-APhJFMG96I9lVW6QjKKqn3vSRPPwXP0W8VvrAM688h8v3TKAOXETijRiFZstCJjB9N7h2pYiVHfT3i7wixc9t42liXMqX23ASiw9F1pJOqQaAx7PyW647YQO3602P5AEx06Hagjg",
+    "forward": "TlJGMQFMva8zeoXGMKbvfNGpQPTFtMSf6RLjnX-4ZgZrr0VOI-I0PL2uTckA7ysISx_6oR0of6dXjGE7OZ9kZNWoo1gPelw7DkDpOyTOEpaWVruXu4pQXLEWtohL4dDcPWBF9oqoLLF_8UozF4ToWsyFEvLAn2ALp6YQUFDR7ij-fx7Qek5j17idzu0ar92GI1wQJ2d4tiLUjL0jNW8WKnAKvOaWZCKuGmejNbmzmzSzgDFF_dQghI5vlaRTQ0bkbBwXAistpBY5Oe9kBcizQ3zG5QwZRD3nYrNmdu27V4_IhlQmri8mSe77Af5FSxl4VV2dAW9WGHq4I_46H6u4-suFZ6T_qItxicnlv-hQHA"
+  }
+}

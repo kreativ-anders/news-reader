@@ -12,7 +12,7 @@ import { LANGS, getLang, setLang, loadI18n, applyI18n, getTheme, setTheme, apply
 import { OfflineStore, openReader, readerOpen } from './offline.js';
 import { resetStorage } from './reset.js';
 
-const VERSION = '0.8.33';
+const VERSION = '0.8.34';
 
 const PAGE = 150;
 // INFO: opening the app asks for fresh copies – not more often, the Collector ignores refresh=1 for younger copies anyway

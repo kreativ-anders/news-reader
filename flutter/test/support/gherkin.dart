@@ -3,17 +3,21 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 
 // INFO: the Dart twin of tests/support/gherkin.mjs – runs a feature of ../gherkin/executable/ against Dart step
-//       definitions, so PWA and native app share one spec. Supports Rule, Scenario, Scenario Outline + Examples.
+//       definitions, so PWA and native app share one spec. Supports Background, Rule, Scenario, Scenario Outline + Examples.
 //       Every step needs exactly one definition, and every definition must be used.
 
 class Steps {
   final _defs = <(RegExp, void Function(List<String>))>[];
   final _used = <RegExp>{};
 
+  /// {string} = "…", {int} = an integer – like Cucumber expressions in tests/support/gherkin.mjs
   void step(String pattern, void Function(List<String> args) fn) {
-    final re = RegExp('^${RegExp.escape(pattern).replaceAll(r'\{string\}', '"([^"]*)"')}\$');
+    final re = RegExp('^${RegExp.escape(pattern).replaceAll(r'\{string\}', '"([^"]*)"').replaceAll(r'\{int\}', r'(-?\d+)')}\$');
     _defs.add((re, fn));
   }
+
+  /// A regular expression step, for the features whose JS twin uses one.
+  void re(String pattern, void Function(List<String> args) fn) => _defs.add((RegExp(pattern), fn));
 
   void run(String featurePath) {
     final scenarios = _parse(File(featurePath).readAsLinesSync());
@@ -25,7 +29,7 @@ class Steps {
             expect(hits.length, 1, reason: 'step "$s" needs exactly one definition');
             _used.add(hits.single.$1);
             final m = hits.single.$1.firstMatch(s)!;
-            hits.single.$2([for (var g = 1; g <= m.groupCount; g++) m.group(g)!]);
+            hits.single.$2([for (var g = 1; g <= m.groupCount; g++) m.group(g) ?? '']);
           }
         });
       }
@@ -43,14 +47,22 @@ class Steps {
     var steps = <String>[];
     List<String>? header;
     var outline = false;
+    // INFO: Background steps run before every scenario of the feature
+    final background = <String>[];
+    var inBackground = false;
 
     void flush() {
-      if (name != null && !outline) out.add((name, steps));
+      if (name != null && !outline) out.add((name, [...background, ...steps]));
     }
 
     for (final raw in lines) {
       final l = raw.trim();
-      if (l.startsWith('Scenario Outline:') || l.startsWith('Scenario:')) {
+      if (l.startsWith('Background:')) {
+        inBackground = true;
+      } else if (inBackground && _kw.hasMatch(l)) {
+        background.add(_kw.firstMatch(l)!.group(2)!);
+      } else if (l.startsWith('Scenario Outline:') || l.startsWith('Scenario:')) {
+        inBackground = false;
         flush();
         outline = l.startsWith('Scenario Outline:');
         name = l.substring(l.indexOf(':') + 1).trim();
@@ -59,6 +71,7 @@ class Steps {
       } else if (l.startsWith('Rule:') || l.startsWith('Feature:')) {
         flush();
         name = null;
+        inBackground = false;
       } else if (_kw.hasMatch(l) && name != null) {
         steps.add(_kw.firstMatch(l)!.group(2)!);
       } else if (l.startsWith('|') && outline && name != null) {
@@ -75,7 +88,7 @@ class Steps {
           return s;
         }
 
-        out.add(('$name (${cells.join(', ')})', [for (final s in steps) fill(s)]));
+        out.add(('$name (${cells.join(', ')})', [...background, for (final s in steps) fill(s)]));
       }
     }
     flush();

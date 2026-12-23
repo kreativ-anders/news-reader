@@ -1,4 +1,4 @@
-# Source: app/js/db.js
+# Source: app/js/db.js, flutter/lib/core/sync_rules.dart
 # Implementation: app/js/db.js
 # Executable: tests/js/vault-records.bdd.test.mjs
 @executable @sync @sync-format

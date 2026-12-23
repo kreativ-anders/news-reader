@@ -1,4 +1,4 @@
-# Source: app/js/sync.js
+# Source: app/js/sync.js, flutter/lib/core/sync_rules.dart
 # Implementation: app/js/sync.js
 # Executable: tests/js/idle-devices.bdd.test.mjs
 @executable @sync @devices

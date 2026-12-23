@@ -3,6 +3,7 @@ import 'feed_id.dart';
 import 'opml.dart';
 import 'records.dart';
 import 'store.dart';
+import 'sync_rules.dart';
 
 // INFO: the app state without any Flutter – the rules of app/js/app.js: posts arrive newest first and move only by
 //       the user's decision (new → later / dismissed / done). Lists are derived from the records on every read.
@@ -67,6 +68,8 @@ class Reader {
 
   final Map<String, Rec> feeds = {};
   final Map<String, Rec> items = {};
+  // INFO: paired devices (sync.js touchDevice) – own map, so they never show up as posts
+  final Map<String, Rec> devices = {};
   final Map<String, Entry> entries = {};
   final Set<String> _outbox = {};
   final Map<String, Object?> kv = {};
@@ -83,7 +86,7 @@ class Reader {
   Future<void> load() async {
     final s = await _store.load();
     for (final r in s.records) {
-      (r.kind == 'feed' ? feeds : items)[r.id] = r;
+      _mapOf(r.kind)[r.id] = r;
     }
     for (final e in s.entries) {
       entries[e.id] = e;
@@ -94,7 +97,7 @@ class Reader {
   }
 
   Future<void> _save() => _store.save(Snapshot(
-        records: [...feeds.values, ...items.values],
+        records: records,
         entries: entries.values.toList(),
         outbox: Set.of(_outbox),
         kv: Map.of(kv),
@@ -102,12 +105,98 @@ class Reader {
 
   Future<void> _commit(List<Rec> records) async {
     for (final r in records) {
-      (r.kind == 'feed' ? feeds : items)[r.id] = r;
+      _mapOf(r.kind)[r.id] = r;
       _outbox.add('${r.kind}:${r.id}');
     }
     // INFO: lists change before the write finishes – a swiped card must be gone in the very next frame
     _changed();
     await _save();
+  }
+
+  Map<String, Rec> _mapOf(String kind) => kind == 'feed' ? feeds : kind == 'device' ? devices : items;
+
+  List<Rec> get records => [...feeds.values, ...items.values, ...devices.values];
+
+  // ── Store operations of the sync round (= db.js) ────────────────────────
+
+  /// Records changed here and not yet in the sync data.
+  int get pending => _outbox.length;
+
+  Future<void> putLocal(List<Rec> recs) => _commit(recs);
+
+  /// "kind:id" → updatedAt of every record waiting in the outbox, taken before an upload
+  Map<String, int> outboxSnapshot() => {
+        for (final k in _outbox)
+          if (_mapOf(k.substring(0, k.indexOf(':')))[k.substring(k.indexOf(':') + 1)] case final r?) k: r.updatedAt,
+      };
+
+  /// = outboxAck: a marker goes only if the record was not changed again meanwhile.
+  void outboxAck(Map<String, int> sent) {
+    sent.forEach((k, at) {
+      final i = k.indexOf(':');
+      if (_mapOf(k.substring(0, i))[k.substring(i + 1)]?.updatedAt == at || _mapOf(k.substring(0, i))[k.substring(i + 1)] == null) _outbox.remove(k);
+    });
+  }
+
+  void outboxAll() => _outbox.addAll([for (final r in records) '${r.kind}:${r.id}']);
+
+  void outboxClear() => _outbox.clear();
+
+  /// = db.prune: drops records (and their outbox markers), returns the rest – the snapshot for the sync data.
+  List<Rec> prune(bool Function(Rec) drop) {
+    final keep = <Rec>[];
+    for (final r in records) {
+      if (drop(r)) {
+        _mapOf(r.kind).remove(r.id);
+        _outbox.remove('${r.kind}:${r.id}');
+      } else {
+        keep.add(r);
+      }
+    }
+    return keep;
+  }
+
+  /// = db.applyRemote: last write wins; invalid records, timestamps too far ahead and skip(r) are ignored. A local
+  ///   record with such a timestamp loses against any valid one. Entries of feeds unfollowed elsewhere go too.
+  List<Rec> applyRemote(Iterable<Object?> raw, bool Function(Rec) skip, int now) {
+    final applied = <Rec>[];
+    for (final x in raw) {
+      if (!validRecord(x, now)) continue;
+      final r = recFromJson(x as Map);
+      if (skip(r)) continue;
+      final cur = _mapOf(r.kind)[r.id];
+      if (cur == null || r.updatedAt > cur.updatedAt || cur.updatedAt > now + maxSkewMs) {
+        _mapOf(r.kind)[r.id] = r;
+        applied.add(r);
+        if (r.kind == 'feed' && r.gone) entries.removeWhere((_, e) => e.feedId == r.id);
+      }
+    }
+    return applied;
+  }
+
+  /// = db.addCarried: unsorted posts from the sync data become entries – only for followed feeds, never over a
+  ///   decision or an entry this device fetched itself.
+  List<Rec> addCarried(Iterable<Rec> recs, int minTime) {
+    final live = {for (final f in feeds.values) if (!f.gone) f.id};
+    final skip = {...entries.keys, ...items.keys};
+    final added = <Rec>[];
+    for (final r in recs) {
+      final url = httpUrl(r.data['u']), f = r.data['f'], t = r.data['t'], p = r.data['p'];
+      if (skip.contains(r.id) || !live.contains(f) || url.isEmpty || r.updatedAt < minTime) continue;
+      skip.add(r.id);
+      entries[r.id] = Entry(
+        id: r.id, feedId: f as String, url: url, title: t is String && t.isNotEmpty ? t : url,
+        image: httpUrl(r.data['i']), publishedAt: p is String ? p : null, firstSeen: r.updatedAt,
+      );
+      added.add(r);
+    }
+    return added;
+  }
+
+  /// Saves after a sync round and redraws.
+  Future<void> persist() async {
+    await _save();
+    _changed();
   }
 
   Future<void> setKv(String key, Object? value) async {
@@ -175,6 +264,8 @@ class Reader {
     for (final e in fresh) {
       entries[e.id] = e;
     }
+    // INFO: = carryAt in the PWA – new unsorted posts travel with the next upload, without an outbox entry each
+    if (fresh.isNotEmpty) kv['carryAt'] = now;
     if (pending != null) {
       failed[id] = pending;
     } else {
@@ -232,6 +323,7 @@ class Reader {
           final keep = {for (final e in fresh) e.id};
           entries.removeWhere((id, e) => e.feedId == f.id && !keep.contains(id) && e.firstSeen < now - keepUnseenMs);
           for (final e in fresh) {
+            if (!known.containsKey(e.id)) kv['carryAt'] = now;
             entries[e.id] = e;
           }
           failed.remove(f.id);
