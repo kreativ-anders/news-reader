@@ -2,7 +2,7 @@
 // Gherkin: gherkin/settings.feature, gherkin/offline.feature, gherkin/keyboard_accessibility.feature
 import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { test, expect, API } from './fixtures.mjs';
+import { test, expect, API, rawI18nKeys } from './fixtures.mjs';
 import { startApi } from '../support/servers.mjs';
 
 test.describe('boot', () => {
@@ -112,10 +112,7 @@ test.describe('languages', () => {
       await expect(page.locator('html')).toHaveAttribute('lang', lang);
       if (inbox) await expect(page.locator('.nav [data-view="inbox"] [data-i18n]')).toHaveText(inbox);
       // no raw keys like "nav.inbox" left in the UI
-      for (const el of await page.locator('[data-i18n]').all()) {
-        const key = await el.getAttribute('data-i18n');
-        await expect(el).not.toHaveText(key);
-      }
+      await expect.poll(() => rawI18nKeys(page)).toEqual([]);
       for (const view of ['feeds', 'settings']) {
         await page.locator(`[data-view="${view}"]`).first().click();
         await expect(page.locator('#view')).not.toContainText(/\b(feeds|settings|sync|nav|err|toast|act)\.[a-z_]+\b/);

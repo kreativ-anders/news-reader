@@ -25,6 +25,7 @@ function position(el) {
 const LINKS = [
   ['a[href$="app/"]', 'Open app'],
   ['a[href="#build"]', 'Self-host'],
+  ['a[href^="https://github.com/kreativ-anders/news-reader/wiki"]', 'Self-host'],
   ['a[href^="https://github.com/"]', 'GitHub'],
   ['a[href^="https://buy.stripe.com/"]', 'Support'],
   ['a[href$="docs/api/"]', 'API docs'],

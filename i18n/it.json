@@ -1,9 +1,9 @@
 {
   "meta": {
-    "title": "News Reader – lettore RSS self-hosting con sync cifrata",
-    "description": "Lettore RSS tranquillo per smartphone e desktop: leggi ora, più tardi o salta. Sync cifrata, senza account né tracciamento. Open source.",
+    "title": "News Reader – lettore RSS gratis per smartphone e desktop",
+    "description": "Lettore RSS tranquillo per smartphone e desktop: leggi ora, più tardi o salta. Gratis, senza account né tracciamento, sync cifrata. Si apre nel browser.",
     "og_title": "News – leggi ciò che conta, salta il resto",
-    "og_description": "Un lettore RSS tranquillo con sync cifrata end-to-end. Niente account, niente tracciamento, niente algoritmo. Open source – ospitalo tu.",
+    "og_description": "Un lettore RSS tranquillo con sync cifrata end-to-end. Gratis, niente account, niente tracciamento, niente algoritmo.",
     "og_image_tagline": "Lettore RSS tranquillo · sync cifrata · open source"
   },
   "ui": {
@@ -21,7 +21,6 @@
     "reader": "Lettore",
     "sync": "Sync",
     "collector": "Collector",
-    "build_your_own": "Self-hosting",
     "faq": "FAQ",
     "open_news": "Apri News",
     "main_label": "Menu principale",
@@ -29,11 +28,10 @@
     "discover": "Scopri feed"
   },
   "hero": {
-    "news_reader": "Lettore RSS open source",
+    "news_reader": "Lettore RSS per smartphone e desktop",
     "read_what_matters_skip": "Leggi ciò che conta. <em class=\"accent\">Salta il resto.</em>",
-    "news_is_a_calm": "News è un lettore RSS open source e tranquillo per smartphone e desktop. Vedi gli articoli delle tue fonti, dai più recenti, e nessun algoritmo li riordina. Ogni nuovo articolo riceve una decisione veloce: leggi ora, più tardi o non mi interessa. I tuoi dispositivi restano sincronizzati con cifratura end-to-end, e non ti serve un account.",
+    "news_is_a_calm": "Le tue fonti, dalle più recenti, senza algoritmi di mezzo. Ogni articolo riceve una decisione: leggi ora, più tardi o non mi interessa. I tuoi dispositivi restano sincronizzati, con cifratura end-to-end.",
     "open_news": "Apri News",
-    "host_your_own": "Ospitalo tu",
     "free_amp_open_source": "Gratis &amp; open source · si apre subito, senza account · funziona offline",
     "synced": "Sincronizzato 09:41",
     "inbox": "In arrivo",
@@ -56,11 +54,6 @@
     "sum_3": "Abbiamo misurato quanto costa davvero aprire una pagina – dal data center allo smartphone – e dove va la maggior parte dell’energia.",
     "nav_sources": "Fonti",
     "feeds": "Feed"
-  },
-  "aud": {
-    "label": "Voglio",
-    "reader": "leggere i feed",
-    "host": "ospitarlo io"
   },
   "reader": {
     "the_reader": "Il lettore",
@@ -99,13 +92,8 @@
   "sync": {
     "sync": "Sync",
     "sync_that_has_nothing": "Una sync che non ha nulla da far trapelare.",
-    "your_devices_share_one": "I tuoi dispositivi condividono una chiave segreta. La copi tu stesso sugli altri dispositivi – non raggiunge mai il server. Tutto viene prima cifrato sul tuo dispositivo, quindi il server conserva solo un file sigillato che non può aprire. Niente database, niente account, niente e-mail.",
+    "your_devices_share_one": "Leggi un articolo sullo smartphone e sparisce anche da In arrivo sul tuo portatile. Feed, In arrivo e lista di lettura sono uguali su ogni dispositivo – e solo i tuoi dispositivi possono leggerli. Copia una volta la chiave di sync e sono associati.",
     "end_to_end_encrypted": "Cifrata end-to-end",
-    "aes_256_gcm_keys": "– AES-256-GCM, con chiavi che esistono solo sui tuoi dispositivi.",
-    "no_database": "Niente database",
-    "one_opaque_file_per": "– un file sigillato per gruppo di dispositivi. Niente da interrogare, copiare o violare.",
-    "minimal_surface": "Superficie d’attacco minima",
-    "one_endpoint_three_verbs": "– un solo indirizzo di sync, con limiti rigorosi di dimensione e frequenza.",
     "leaves_no_trace": "Non lascia tracce",
     "delete_with_one_click": "– si cancella con un clic; i dati di sync inutilizzati spariscono dopo 180 giorni.",
     "phone_and_laptop_hold": "Smartphone e laptop custodiscono la chiave e si scambiano tramite il server solo un file cifrato, che il server non può leggere",
@@ -116,7 +104,12 @@
     "browser": "browser",
     "your_server": "Il tuo server",
     "one_sealed_file": "un file sigillato",
-    "no_database_no_key": "niente database · niente chiave"
+    "no_database_no_key": "niente database · niente chiave",
+    "e2e_text": "– la chiave ce l’hanno solo i tuoi dispositivi. Nemmeno noi possiamo leggere.",
+    "no_account": "Niente account",
+    "no_account_text": "– nessuna registrazione, nessun indirizzo e-mail, nessuna password da dimenticare.",
+    "server_blind": "Niente di leggibile sul server",
+    "server_blind_text": "– solo un file sigillato che non può aprire. Niente database."
   },
   "collector": {
     "under_the_hood_collector": "Sotto il cofano · Collector",
@@ -147,27 +140,10 @@
     "variants_label": "Strategie di risoluzione"
   },
   "build": {
-    "build_your_own": "Self-hosting · sovranità digitale",
-    "your_server_your_name": "Il tuo server. I tuoi dati. Le tue regole.",
-    "news_reader_is_open": "News Reader è open source con licenza MIT. Fallo girare per te, il tuo team o l’intera organizzazione – sulla tua infrastruttura, con il tuo dominio e il tuo marchio. Nessun fornitore decide dove stanno i tuoi dati, quanto costa ogni postazione o quando il servizio finisce.",
-    "clone": "Clona",
-    "a_handful_of_php": "Una manciata di file PHP e una web app statica. Niente server di database, niente build, niente container.",
-    "rebrand": "Personalizza",
-    "colours_and_fonts_live": "Colori e font stanno in <code>app/theme.css</code>. Cambia le icone e il nome dell’app nel manifest – fatto. I tuoi utenti vedono il tuo lettore, non il nostro.",
-    "deploy": "Pubblica",
-    "any_web_server_with": "Un web server con PHP 8.5+ e HTTPS. La config nginx inclusa serve solo il sito, l’app e l’API – tutto il resto rimane privato.",
-    "requires_php": "Richiede PHP 8.5+ con <code>dom</code>, <code>libxml</code>, <code>mbstring</code> (<code>curl</code> consigliato) e una cartella <code>var/</code> scrivibile. Tutto qui.",
-    "guide": "La guida completa – installazione, configurazione, API e sicurezza – è nel wiki per il self-hosting (in inglese)",
-    "sov_label": "Sovranità digitale",
-    "sov_data": "I dati restano in casa",
-    "sov_data_text": "Feed, liste di lettura e dati di sincronizzazione stanno su server che controlli tu – il tuo data center, la tua regione cloud, la tua giurisdizione.",
-    "sov_gdpr": "Conforme al GDPR per progettazione",
-    "sov_gdpr_text": "Nessun account utente, nessun profilo personale, nessun database. I dati sincronizzati sono cifrati end-to-end – nemmeno i tuoi amministratori possono leggerli.",
-    "sov_lockin": "Nessun vendor lock-in",
-    "sov_lockin_text": "Licenza MIT, OPML in entrata e in uscita, PHP semplice. Nessun costo per postazione, nessun aggiornamento forzato, nessuna roadmap altrui.",
-    "sov_audit": "Verificabile e pronto per l’intranet",
-    "sov_audit_text": "Ogni riga è aperta alla tua revisione di sicurezza. Le fonti interne su host privati si possono abilitare esplicitamente con un’unica impostazione.",
-    "terminal_label": "Installare News Reader"
+    "build_your_own": "Self-hosting",
+    "guide": "Leggi la guida al self-hosting",
+    "title": "Preferisci il tuo server?",
+    "text": "News Reader è open source con licenza MIT. Usalo per te, il tuo team o la tua organizzazione – sul tuo dominio, con il tuo marchio e tutti i dati in casa. Basta un server web con PHP."
   },
   "faq": {
     "questions_amp_answers": "Domande &amp; risposte",
@@ -193,22 +169,19 @@
     "the_collector_is_the": "La parte di News Reader che recupera le tue fonti. Dagli l’indirizzo di un sito o di un feed e trova i nuovi articoli – dal feed del sito se c’è, altrimenti dalla sitemap o direttamente dalla pagina. Se un sito rifiuta il server, l’app prova a caricarlo direttamente dal tuo dispositivo. Gli sviluppatori possono usarlo come piccola API web: <code>GET /api/collect?url=…</code>.",
     "what_if_a_website": "E se un sito non ha un feed RSS?",
     "news_can_still_follow": "News può seguirlo lo stesso. Il Collector legge allora la sitemap del sito oppure prende gli articoli più recenti direttamente dalla pagina.",
-    "can_i_host_my": "Posso ospitare il mio News Reader con il mio marchio?",
-    "yes_it_is_mit": "Sì – ha licenza MIT. Colori e font stanno in un file di tema, nome e icone nel manifest della web app. Usalo per te, la tua famiglia, il tuo team o i tuoi lettori, sul tuo dominio.",
-    "for_organisations": "News Reader è adatto ad aziende ed enti pubblici?",
-    "for_organisations_text": "Sì. Lo gestisci sulla tua infrastruttura, quindi tutti i dati restano sotto il tuo controllo e nella tua giurisdizione. Non ci sono account utente, profili personali né database, la sincronizzazione è cifrata end-to-end e la licenza MIT significa nessun costo per postazione e nessuna dipendenza da un fornitore. Le fonti interne su host privati si possono consentire esplicitamente.",
-    "what_do_i_need": "Cosa mi serve per ospitarlo?",
-    "php_with": "PHP 8.5+ con dom, libxml e mbstring (curl consigliato), un web server con HTTPS e una cartella var/ scrivibile. Niente server di database, niente build, niente processi in background. Una config nginx è inclusa.",
+    "can_i_host_my": "Posso usare News Reader sul mio server?",
+    "yes_it_is_mit": "Sì – ha licenza MIT. Usalo per te, il tuo team o la tua organizzazione, sul tuo dominio e con il tuo marchio. La <a href=\"https://github.com/kreativ-anders/news-reader/wiki\" rel=\"noopener\">wiki per il self-hosting</a> spiega installazione, configurazione e sicurezza.",
     "can_i_switch": "Posso portare i miei feed da un altro lettore?",
     "yes_export_opml": "Sì. Quasi tutti i lettori di feed esportano le tue iscrizioni come file OPML – importalo in News sotto Feed ed è fatta. Anche News esporta in OPML, quindi sei libero di andartene quando vuoi.",
     "how_find_feed": "Come trovo il feed RSS di un sito?",
-    "how_find_feed_text": "Di solito non serve. Incolla in News l’indirizzo normale del sito e News trova il feed da solo. Per iniziare in fretta, <a href=\"./feeds.html\">Scopri feed</a> elenca fonti conosciute da aggiungere con un clic."
+    "how_find_feed_text": "Di solito non serve. Incolla in News l’indirizzo normale del sito e News trova il feed da solo. Per iniziare in fretta, <a href=\"./feeds.html\">Scopri feed</a> elenca fonti conosciute da aggiungere con un clic.",
+    "cost": "Quanto costa News?",
+    "cost_text": "Niente. News è gratis – senza pubblicità, senza abbonamento a pagamento, senza prova che scade. Il server è pagato da chi contribuisce con quanto vuole, e News resta gratis per tutti."
   },
   "final": {
     "start_reading": "Inizia a leggere.",
-    "open_news_in_your": "Apri News nel browser, segui il tuo primo sito e aggiungilo alla schermata Home del tuo smartphone – ci vuole un minuto. Oppure fai girare il tuo News Reader, per te, il tuo team o l’intera organizzazione.",
+    "open_news_in_your": "Apri News nel browser, segui il tuo primo sito e aggiungilo alla schermata Home del tuo smartphone – ci vuole un minuto. Senza account e senza app store.",
     "open_news": "Apri News",
-    "source_on_github": "Codice sorgente su GitHub",
     "support": "News Reader è gratuito e resterà tale. Se per te vale qualcosa: <a href=\"https://buy.stripe.com/aFa9ATbxpe2u03T2aies002\" rel=\"noopener\">paga quanto vuoi</a>."
   },
   "install": {
