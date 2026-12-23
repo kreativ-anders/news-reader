@@ -1,4 +1,4 @@
-# Source: app/js/app.js, app/js/feeds.js, app/js/sync.js
+# Source: app/js/app.js, app/js/db.js, app/js/feeds.js, app/js/sync.js
 # Implementation: app/js/app.js
 @app @refresh
 Feature: New posts are fetched without nagging the sources
@@ -25,6 +25,14 @@ Feature: New posts are fetched without nagging the sources
     And new posts appear in the Inbox while other feeds are still loading, at most one redraw every 0.6 seconds
     And a feed without new or changed posts causes no redraw
     And posts already shown stay in place with their pictures instead of being drawn again
+
+  Scenario: A refresh never stays stuck
+    Given the browser's storage stops answering, as iOS does after the app sat in the background
+    When I return to the app
+    Then the app opens a fresh connection to its storage before it looks for new posts
+    And a storage call that does not answer within 20 seconds fails, and the next one gets a fresh connection
+    And when a refresh fails along the way, the header, its progress line and the busy Refresh button still clear
+    And the next refresh works again without reloading the app
 
   Scenario: Refresh forces every feed
     When I choose Refresh or press "r"
