@@ -21,6 +21,11 @@ Feature: Paired devices can be seen, renamed and removed
     Then all paired devices keep syncing with the new key
     And old sync keys and pairing links no longer pair a device
 
+  Scenario: A removed device gets no warning before it is locked out
+    When I remove a device
+    Then the removed device sees nothing of its removal while the new key is being set up
+    And its removal shows up only together with the new key, so it cannot get in the way
+
   Scenario: A removed device cannot sneak back
     Given a device was removed
     When it sends its device record with a future timestamp or a swapped public key

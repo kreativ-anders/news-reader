@@ -277,7 +277,8 @@ export class Sync extends EventTarget {
       }
       if (!done) continue;
 
-      // INFO: re-mark after the merge, so a removed device cannot undo its removal in the new vault
+      // INFO: marked only after the merge and only in the new vault: a removed device cannot undo its removal, and
+      //       the old vault never shows it, so it cannot write its own forward before ours is final
       for (const id of exclude) await this.markRemoved(id);
       const now = Date.now();
       const newKey = randomKey();
@@ -422,7 +423,6 @@ export class Sync extends EventTarget {
     if (!navigator.onLine) throw Object.assign(new Error('offline'), { code: 'offline' });
     const revoked = await db.kvGet('revoked', []);
     if (!revoked.includes(id)) await db.kvSet('revoked', [...revoked, id]);
-    await this.removeDevice(id, { sync: false });
     await this.rotateKey({ exclude: [id] });
   }
 
