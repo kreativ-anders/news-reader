@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The mark of app/icons/news.svg, inside the 66 dp safe zone so round and squircle masks keep it whole -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
+    <path android:fillColor="#FFFFA500" android:pathData="M32.4,32.4H37.8A2.7,2.7 0 0 1 40.5,35.1V40.5A2.7,2.7 0 0 1 37.8,43.2H32.4A2.7,2.7 0 0 1 29.7,40.5V35.1A2.7,2.7 0 0 1 32.4,32.4Z"/>
+    <path android:fillColor="#FFFFFFFF" android:pathData="M48.6,32.4H75.6A2.7,2.7 0 0 1 78.3,35.1V40.5A2.7,2.7 0 0 1 75.6,43.2H48.6A2.7,2.7 0 0 1 45.9,40.5V35.1A2.7,2.7 0 0 1 48.6,32.4Z"/>
+    <path android:fillColor="#FF858585" android:pathData="M31.5,52.2H76.5A1.8,1.8 0 0 1 78.3,54V58.5A1.8,1.8 0 0 1 76.5,60.3H31.5A1.8,1.8 0 0 1 29.7,58.5V54A1.8,1.8 0 0 1 31.5,52.2Z"/>
+    <path android:fillColor="#FF858585" android:pathData="M31.5,67.5H62.1A1.8,1.8 0 0 1 63.9,69.3V73.8A1.8,1.8 0 0 1 62.1,75.6H31.5A1.8,1.8 0 0 1 29.7,73.8V69.3A1.8,1.8 0 0 1 31.5,67.5Z"/>
+</vector>
