@@ -1,8 +1,12 @@
+import 'dart:convert';
+
+import 'package:file_selector/file_selector.dart';
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../core/collector.dart';
 import '../core/feed_id.dart';
+import '../core/opml.dart';
 import '../core/reader.dart';
 import '../core/records.dart';
 import '../i18n.dart';
@@ -337,10 +341,20 @@ class FeedsView extends StatefulWidget {
   State<FeedsView> createState() => _FeedsViewState();
 }
 
+/// Lets the user pick an OPML file; null when cancelled. Replaced in widget tests.
+Future<String?> Function() pickOpml = () async {
+  // INFO: no type filter – OPML has no common MIME type or UTI, the parser decides
+  final f = await openFile();
+  if (f == null) return null;
+  if (await f.length() > maxOpmlBytes) return '';
+  return utf8.decode(await f.readAsBytes(), allowMalformed: true);
+};
+
 class _FeedsViewState extends State<FeedsView> {
   final url = TextEditingController();
   bool busy = false;
   String? error, done;
+  String? importText, importError;
 
   @override
   void dispose() {
@@ -361,6 +375,38 @@ class _FeedsViewState extends State<FeedsView> {
       error = errText(widget.i18n, e);
     }
     if (mounted) setState(() => busy = false);
+  }
+
+  Future<void> _import() async {
+    final i = widget.i18n;
+    final text = await pickOpml();
+    if (text == null || !mounted) return;
+    List<OpmlFeed> list;
+    try {
+      list = parseOpml(text);
+    } on FormatException {
+      setState(() {
+        importText = null;
+        importError = i.t('feeds.import_invalid');
+      });
+      return;
+    }
+    setState(() {
+      busy = true;
+      importError = null;
+      importText = i.t('feeds.importing', {'n': list.length});
+    });
+    final res = await widget.reader.importOpml(list, progress: (d, n) {
+      if (mounted) setState(() => importText = i.t('feeds.importing_progress', {'done': d, 'n': n}));
+    });
+    if (!mounted) return;
+    setState(() {
+      busy = false;
+      importText = res.todo == 0
+          ? i.t('feeds.import_nothing', {'n': res.found})
+          : i.t('feeds.imported', {'ok': res.todo - res.failed.length, 'n': res.todo});
+      importError = res.failed.isEmpty ? null : [for (final e in res.failed.entries) '${e.key}: ${errText(i, e.value)}'].join('\n');
+    });
   }
 
   Future<void> _unfollow(Rec f) async {
@@ -399,6 +445,19 @@ class _FeedsViewState extends State<FeedsView> {
         padding: const EdgeInsets.only(top: 8),
         child: Align(alignment: Alignment.centerLeft, child: FilledButton(onPressed: busy ? null : _follow, child: Text(i.t('feeds.follow')))),
       ),
+      Padding(
+        padding: const EdgeInsets.only(top: 16),
+        child: Align(
+          alignment: Alignment.centerLeft,
+          child: OutlinedButton.icon(onPressed: busy ? null : _import, icon: const Icon(Icons.upload_file), label: Text(i.t('feeds.import'))),
+        ),
+      ),
+      if (importText != null) Padding(padding: const EdgeInsets.only(top: 8), child: Semantics(liveRegion: true, child: Text(importText!))),
+      if (importError != null)
+        Padding(
+          padding: const EdgeInsets.only(top: 8),
+          child: Semantics(liveRegion: true, child: Text(importError!, style: TextStyle(color: Theme.of(context).colorScheme.error))),
+        ),
       const SizedBox(height: 24),
       Text(feeds.isEmpty ? i.t('feeds.none') : i.t('feeds.count', {'n': feeds.length}), style: text.titleMedium),
       for (final f in feeds)
