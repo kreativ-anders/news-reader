@@ -129,6 +129,73 @@ test('refresh buttons pause for a minute after a manual refresh – no repeated 
   await expect.poll(() => calls).toBe(3);
 });
 
+// INFO: plays iOS after a stay in the background – the app's storage connection is still there but never answers
+const deadStorage = (page) => page.addInitScript(() => {
+  window.conns = [];
+  const open = IDBFactory.prototype.open;
+  IDBFactory.prototype.open = function (...a) {
+    const req = open.apply(this, a);
+    req.addEventListener('success', () => window.conns.push(req.result));
+    return req;
+  };
+  const hang = new Proxy(function () {}, { get: (_, k) => (k === 'then' ? undefined : hang), apply: () => hang, set: () => true });
+  window.killStorage = () => window.conns.splice(0).forEach((c) => { c.transaction = () => hang; });
+});
+
+test('storage that stops answering ends the refresh, clears the header and recovers', async ({ app, page }) => {
+  await deadStorage(page);
+  await page.clock.install();
+  await app.open();
+  await app.follow(`${FX()}/feeds/atom.xml`);
+  await page.evaluate(() => window.killStorage());
+  const btn = page.locator('#refreshBtn');
+  await btn.click();
+  await expect(page.locator('#pulse')).toHaveText('Looking for new posts…');
+  await expect(btn).toHaveAttribute('aria-busy', 'true');
+  // the storage gives up after 20 seconds and the next call gets a fresh connection
+  await page.clock.fastForward(21_000);
+  await expect(page.locator('#pulse')).toBeHidden();
+  await expect(page.locator('#progress')).toBeHidden();
+  await expect(btn).not.toHaveAttribute('aria-busy', 'true');
+  await expect(app.toast()).toContainText('1 feed couldn’t be refreshed');
+  await page.clock.fastForward(61_000);
+  await btn.click();
+  await expect(app.toast()).toContainText('Checked –');
+  expect(await app.kv('lastRefresh')).toBeGreaterThan(0);
+});
+
+test('a refresh whose last step fails does not stay busy', async ({ app, page }) => {
+  await page.addInitScript(() => {
+    const put = IDBObjectStore.prototype.put;
+    IDBObjectStore.prototype.put = function (v, ...a) {
+      if (window.failLastRefresh && v?.k === 'lastRefresh') throw new DOMException('Internal error.', 'UnknownError');
+      return put.call(this, v, ...a);
+    };
+  });
+  await app.open();
+  await app.follow(`${FX()}/feeds/atom.xml`);
+  await page.evaluate(() => { window.failLastRefresh = true; });
+  await page.locator('#refreshBtn').click();
+  await expect(app.toast()).toContainText('can’t reach the storage');
+  await expect(page.locator('#pulse')).toBeHidden();
+  await expect(page.locator('#progress')).toBeHidden();
+  await expect(page.locator('#refreshBtn')).not.toHaveAttribute('aria-busy', 'true');
+});
+
+test('returning to the app opens a fresh storage connection – the one from before may be dead', async ({ app, page }) => {
+  await deadStorage(page);
+  await app.open();
+  await app.follow(`${FX()}/feeds/atom.xml`);
+  await app.go('inbox');
+  await page.evaluate(() => { window.killStorage(); document.dispatchEvent(new Event('visibilitychange')); });
+  // the return refreshes (the last refresh lies more than 15 minutes back) – within moments, not after a stall
+  await expect(page.locator('#refreshBtn')).not.toHaveAttribute('aria-busy', 'true', { timeout: 3_000 });
+  expect(await app.kv('lastRefresh')).toBeGreaterThan(0);
+  await page.locator('#refreshBtn').click();
+  await expect(app.toast()).toContainText('Checked –');
+  await expect(app.cards()).toHaveCount(3);
+});
+
 test('opening the app looks for new posts on its own and says so in the header', async ({ app, page }) => {
   await app.open();
   await app.follow(`${FX()}/feeds/atom.xml`);

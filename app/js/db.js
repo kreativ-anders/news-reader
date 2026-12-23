@@ -45,12 +45,31 @@ async function transaction(stores, mode = 'readonly') {
   }
 }
 
-const done = (req) => new Promise((resolve, reject) => {
+// WARNING: iOS may also keep a connection that no longer answers at all after a stay in the background – calls on it
+//          neither succeed nor fail. Back in the foreground the app starts over with a fresh one; close() lets
+//          transactions still running on the old one finish.
+export function reconnect() {
+  const old = dbPromise;
+  dbPromise = null;
+  old?.then((db) => db.close(), () => {});
+}
+
+// WARNING: a call that neither succeeds nor fails would keep its caller waiting forever (the refresh stayed on
+//          "Looking for new posts…") – it gives up after STALL_MS, and the next call opens a fresh connection
+export const STALL_MS = 20 * 1000;
+function settle(fn) {
+  return new Promise((resolve, reject) => {
+    const timer = setTimeout(() => { reconnect(); reject(new DOMException('Storage did not answer.', 'UnknownError')); }, STALL_MS);
+    fn((v) => { clearTimeout(timer); resolve(v); }, (e) => { clearTimeout(timer); reject(e); });
+  });
+}
+
+const done = (req) => settle((resolve, reject) => {
   req.onsuccess = () => resolve(req.result);
   req.onerror = () => reject(req.error);
 });
 
-const txDone = (tx) => new Promise((resolve, reject) => {
+const txDone = (tx) => settle((resolve, reject) => {
   tx.oncomplete = () => resolve();
   tx.onerror = () => reject(tx.error);
   tx.onabort = () => reject(tx.error || new Error('Transaction aborted'));
