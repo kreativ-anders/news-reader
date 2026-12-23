@@ -119,4 +119,43 @@ void main() {
     await r.setServer('');
     expect(r.server, defaultServer);
   });
+
+  test('filters and counts per source, like the PWA', () async {
+    final (r, _) = await makeReader(FakeCollector({
+      url: feedResponse('A', 3),
+      'https://b.example/feed': feedResponse('B', 2, prefix: 'b'),
+    }));
+    await r.follow(url, folder: 'Tech');
+    await r.follow('https://b.example/feed');
+    final a = feedId(url), b = feedId('https://b.example/feed');
+    expect(r.folders, ['Tech']);
+    expect(r.perFeed('inbox'), {a: 3, b: 2});
+    expect(r.postsIn('inbox', 'g:Tech').map((p) => p.id), ['e0', 'e1', 'e2']);
+    expect(r.postsIn('inbox', b).map((p) => p.id), ['b0', 'b1']);
+    expect([r.filterName('g:Tech'), r.filterName(b)], ['Tech', 'B']);
+    await r.setState(['b0'], 'later');
+    expect(r.perFeed('later'), {b: 1});
+  });
+
+  test('search finds views, folders, feeds and posts – accents and case do not matter, titles first', () async {
+    final (r, _) = await makeReader(FakeCollector({
+      url: {
+        'source': {'title': 'Café Blog'},
+        'entries': [
+          {'id': 'x', 'url': 'https://example.com/x', 'title': 'Other', 'summary': 'about résumé', 'publishedAt': iso(now)},
+          {'id': 'y', 'url': 'https://example.com/y', 'title': 'Résumé tips', 'publishedAt': iso(now - 86400000)},
+        ],
+      },
+    }));
+    await r.follow(url, folder: 'Écrits');
+    String t(String k) => const {'nav.inbox': 'Inbox', 'nav.later': 'Later', 'nav.done': 'Done', 'nav.feeds': 'Feeds', 'app.settings': 'Settings', 'pal.folder': 'Folder'}[k] ?? k;
+    expect(r.search('', t).map((h) => h.kind), ['view', 'view', 'view', 'view', 'view', 'filter', 'filter']);
+    expect(r.search('ecr', t).single.id, 'g:Écrits');
+    expect(r.search('CAFE', t).single.label, 'Café Blog');
+    final posts = r.search('resume', t);
+    expect(posts.map((h) => h.id), ['y', 'x']);
+    expect(posts.first.sub, 'Café Blog · Inbox');
+    await r.setState(['y'], 'dismissed');
+    expect(r.search('tips', t).single.sub, 'Café Blog · views.done.show_dismissed');
+  });
 }

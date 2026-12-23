@@ -1,9 +1,11 @@
 // Gherkin: gherkin/mobile_app.feature
+import 'dart:ui' show Tristate;
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:news_reader/i18n.dart';
 import 'package:news_reader/main.dart';
-import 'package:news_reader/ui/home.dart' show pickOpml;
+import 'package:news_reader/ui/home.dart' show NavBar, pickOpml;
 
 import 'support/fake.dart';
 
@@ -49,11 +51,17 @@ void main() {
       final i = (await tester.runAsync(() => I18n.load(l)))!;
       await tester.pumpWidget(NewsApp(key: ValueKey(l), reader: r, i18n: i));
       await tester.pumpAndSettle();
-      for (var n = 0; n < 5; n++) {
-        await tester.tap(find.byType(NavigationDestination).at(n));
+      for (final key in ['nav.inbox', 'nav.later', 'nav.done', 'nav.feeds']) {
+        await tester.tap(find.descendant(of: find.byType(NavBar), matching: find.text(i.t(key))));
         await tester.pumpAndSettle();
-        expect(tester.takeException(), isNull, reason: '$l view $n');
+        expect(tester.takeException(), isNull, reason: '$l $key');
       }
+      await tester.tap(find.byTooltip(i.t('app.settings')));
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull, reason: '$l settings');
+      await tester.tap(find.text(i.t('nav.sources')));
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull, reason: '$l sources');
     }
   });
 
@@ -65,7 +73,7 @@ void main() {
     pickOpml = () async => file;
     await tester.pumpWidget(NewsApp(reader: r, i18n: i));
     await tester.pumpAndSettle();
-    await tester.tap(find.byType(NavigationDestination).at(3));
+    await tester.tap(find.text('Feeds'));
     await tester.pumpAndSettle();
 
     await tester.tap(find.text('Import OPML'));
@@ -84,5 +92,94 @@ void main() {
     await tester.tap(find.text('Import OPML'));
     await tester.pumpAndSettle();
     expect(find.text('That’s not an OPML file.'), findsOneWidget);
+  });
+
+  testWidgets('the web app\'s layout: top bar, bottom bar Sources · Inbox · Later · Done · Feeds', (tester) async {
+    final r = memoryReader(FakeCollector({url: feedResponse('Example', 2)}));
+    final i = (await tester.runAsync(() => I18n.load('en')))!;
+    await tester.pumpWidget(NewsApp(reader: r, i18n: i));
+    await tester.pumpAndSettle();
+
+    final bar = find.byType(NavBar);
+    final labels = tester.widgetList<Text>(find.descendant(of: bar, matching: find.byType(Text))).map((t) => t.data).toList();
+    expect(labels, ['Sources', 'Inbox', 'Later', 'Done', 'Feeds']);
+    expect(find.byType(DrawerButton), findsNothing, reason: 'Sources opens the drawer, not a menu button');
+    for (final tip in ['Search and go to', 'Not paired – everything stays on this device', 'Refresh feeds (r)', 'Settings']) {
+      expect(find.byTooltip(tip), findsOneWidget, reason: tip);
+    }
+    expect(find.text('Local only'), findsOneWidget);
+    // INFO: up to 420 px wide the sync status is an icon only, like the PWA
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpAndSettle();
+    expect(find.text('Local only'), findsNothing);
+    expect(tester.takeException(), isNull);
+
+    bool inboxSelected() => tester.getSemantics(find.descendant(of: bar, matching: find.text('Inbox'))).flagsCollection.isSelected == Tristate.isTrue;
+    expect(inboxSelected(), isTrue);
+    await tester.tap(find.byTooltip('Settings'));
+    await tester.pumpAndSettle();
+    expect(find.text('English'), findsWidgets);
+    expect(inboxSelected(), isFalse, reason: 'Settings is no view of the bottom bar');
+  });
+
+  testWidgets('Sources filters the view by folder or feed, the chip leads back to all feeds', (tester) async {
+    final r = memoryReader(FakeCollector({
+      url: feedResponse('Example', 2),
+      'https://other.example/feed': feedResponse('Other', 1, prefix: 'o'),
+    }));
+    await r.follow(url, folder: 'Tech');
+    await r.follow('https://other.example/feed');
+    final i = (await tester.runAsync(() => I18n.load('en')))!;
+    await tester.pumpWidget(NewsApp(reader: r, i18n: i));
+    await tester.pumpAndSettle();
+    expect(find.text('Post 0'), findsNWidgets(2));
+
+    await tester.tap(find.text('Sources'));
+    await tester.pumpAndSettle();
+    expect(find.text('All feeds'), findsOneWidget);
+    expect(find.text('Tech'), findsOneWidget);
+    await tester.tap(find.text('Other'));
+    await tester.pumpAndSettle();
+    expect(find.text('Post 0'), findsOneWidget);
+    expect(find.widgetWithText(InputChip, 'Other'), findsOneWidget);
+
+    await tester.tap(find.byTooltip('All feeds'));
+    await tester.pumpAndSettle();
+    expect(find.text('Post 0'), findsNWidgets(2));
+
+    await tester.tap(find.text('Sources'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Tech'));
+    await tester.pumpAndSettle();
+    expect(find.text('Post 1'), findsOneWidget);
+    expect(find.widgetWithText(InputChip, 'Tech'), findsOneWidget);
+  });
+
+  testWidgets('search goes to views, feeds and posts', (tester) async {
+    final r = memoryReader(FakeCollector({url: feedResponse('Example', 2)}));
+    await r.follow(url);
+    await r.setState(['e1'], 'later');
+    final i = (await tester.runAsync(() => I18n.load('en')))!;
+    await tester.pumpWidget(NewsApp(reader: r, i18n: i));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byTooltip('Search and go to'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField), 'post 1');
+    await tester.pumpAndSettle();
+    expect(find.text('1 result'), findsOneWidget);
+    expect(find.text('Example · Later'), findsOneWidget);
+    await tester.tap(find.text('Post 1'));
+    await tester.pumpAndSettle();
+    expect(find.text(i.t('views.later.text')), findsOneWidget);
+
+    await tester.tap(find.byTooltip('Search and go to'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField), 'feeds');
+    await tester.testTextInput.receiveAction(TextInputAction.go);
+    await tester.pumpAndSettle();
+    expect(find.text('Import OPML'), findsOneWidget);
   });
 }
