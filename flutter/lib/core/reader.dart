@@ -1,5 +1,6 @@
 import 'collector.dart';
 import 'feed_id.dart';
+import 'opml.dart';
 import 'records.dart';
 import 'store.dart';
 
@@ -12,6 +13,9 @@ const initialMinEntries = 3;
 // INFO: dismissed/new records are pruned after 30 days by sync – older entries must not come back as new
 const keepUnseenMs = 30 * 86400000;
 const _refreshParallel = 3;
+const _importParallel = 4;
+// INFO: an imported feed is added even if the server is busy or unreachable – the next refresh fills it
+const _retryLater = {'RATE_LIMITED', 'BUSY', 'TIMEOUT', 'UNREACHABLE'};
 
 class ReaderError implements Exception {
   ReaderError(this.key);
@@ -25,6 +29,15 @@ class FollowResult {
 
   final String title;
   final int count;
+}
+
+class ImportResult {
+  ImportResult(this.found, this.todo, this.failed);
+
+  /// feeds in the file, feeds that were not followed yet
+  final int found, todo;
+  /// address → error of the feeds that could not be added
+  final Map<String, Object> failed;
 }
 
 class Reader {
@@ -113,12 +126,20 @@ class Reader {
     return added < now - keepUnseenMs ? (since > now - keepUnseenMs ? since : now - keepUnseenMs) : since;
   }
 
-  Future<FollowResult> follow(String input) async {
+  Future<FollowResult> follow(String input, {String title = '', String folder = '', bool later = false}) async {
     final url = normalizeUrl(input);
     if (url.isEmpty) throw ReaderError('err.invalid_url');
     final id = feedId(url);
     if (feeds[id] != null && !feeds[id]!.gone) throw ReaderError('err.already_following');
-    final res = await _collector.collect(server, url);
+    Map<String, Object?> res;
+    CollectorError? pending;
+    try {
+      res = await _collector.collect(server, url);
+    } on CollectorError catch (e) {
+      if (!later || !_retryLater.contains(e.code)) rethrow;
+      res = const {};
+      pending = e;
+    }
     final source = res['source'] is Map ? Map<String, Object?>.from(res['source'] as Map) : const <String, Object?>{};
     // INFO: two addresses of the same site (page and feed) resolve to one feed
     final resolved = httpUrl(source['feedUrl']);
@@ -130,14 +151,46 @@ class Reader {
     final times = fresh.map((e) => e.time).toList()..sort((a, b) => b - a);
     final nth = times.isEmpty ? null : times[(times.length < initialMinEntries ? times.length : initialMinEntries) - 1];
     final since = nth == null || now - initialWindowMs < nth ? now - initialWindowMs : nth;
-    final title = cleanTitle(source['title'] as String?);
-    final rec = Rec('feed', id, {'url': url, 'title': title.isNotEmpty ? title : hostOf(url), 'since': since, 'added': now}, now);
+    final name = cleanTitle(title.isNotEmpty ? title : source['title'] as String?);
+    final rec = Rec('feed', id, {'url': url, 'title': name.isNotEmpty ? name : hostOf(url), 'since': since, 'added': now}, now);
+    final g = folder.trim();
+    if (g.isNotEmpty) rec.data['g'] = g.length > 60 ? g.substring(0, 60) : g;
     for (final e in fresh) {
       entries[e.id] = e;
     }
-    failed.remove(id);
+    if (pending != null) {
+      failed[id] = pending;
+    } else {
+      failed.remove(id);
+    }
     await _commit([rec]);
     return FollowResult(rec.str('title'), fresh.length);
+  }
+
+  /// Follows the feeds of an OPML file that are not followed yet, four at a time, like the PWA.
+  Future<ImportResult> importOpml(List<OpmlFeed> list, {void Function(int done, int total)? progress}) async {
+    final seen = <String>{};
+    final todo = [
+      for (final f in list)
+        if (normalizeUrl(f.url) case final u when u.isNotEmpty && !(feeds[feedId(u)]?.gone == false) && seen.add(feedId(u))) f,
+    ];
+    final failed = <String, Object>{};
+    final queue = todo.toList();
+    var done = 0;
+    Future<void> worker() async {
+      while (queue.isNotEmpty) {
+        final f = queue.removeAt(0);
+        try {
+          await follow(f.url, title: f.title, folder: f.folder, later: true);
+        } catch (e) {
+          failed[f.url] = e;
+        }
+        progress?.call(++done, todo.length);
+      }
+    }
+
+    await Future.wait([for (var i = 0; i < _importParallel; i++) worker()]);
+    return ImportResult(list.length, todo.length, failed);
   }
 
   Future<void> unfollow(String id) async {
