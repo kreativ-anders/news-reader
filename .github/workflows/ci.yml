@@ -3,7 +3,8 @@
 #   php     lint (incl. deprecations) + unit tests + API tests on PHP 8.5 (the minimum and only supported version),
 #           plus one run without ext-curl (stream-wrapper fallback in src/http.php)
 #   static  JS unit tests, i18n checks, "generated language pages are up to date"
-#   e2e     Playwright: app + site in Chromium (desktop + mobile), incl. two-device sync and offline mode
+#   e2e     Playwright: app + site in Chromium (desktop + mobile), incl. two-device sync and offline mode, split over
+#           two runners (e2e-shard); the job named e2e only reports their result under the required check's name
 #   coverage merges the coverage the jobs above collected (JS: unit + E2E, PHP: unit + API + E2E via pcov) and
 #           fails when a changed code line is run by no test or coverage drops below tests/coverage-baseline.json
 #
@@ -119,10 +120,15 @@ jobs:
             exit 1
           fi
 
-  e2e:
-    name: E2E (Playwright)
+  # INFO: one runner is CPU-bound with more than 4 browsers – two runners halve the time of the longest job
+  e2e-shard:
+    name: E2E shard ${{ matrix.shard }}/2
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
@@ -147,26 +153,42 @@ jobs:
         run: npx playwright install --with-deps --only-shell chromium
 
       - name: Playwright
-        run: npx playwright test
+        run: npx playwright test --shard=${{ matrix.shard }}/2
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: coverage-e2e
+          name: coverage-e2e-${{ matrix.shard }}
           path: var/coverage/
           retention-days: 7
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: failure()
         with:
-          name: playwright-report
+          name: playwright-report-${{ matrix.shard }}
           path: |
             playwright-report/
             test-results/
           retention-days: 14
 
+  # INFO: keeps the required check "E2E (Playwright)" – a skipped job would count as passed, so it runs unless the
+  #       run was cancelled and fails when a shard did not pass
+  e2e:
+    name: E2E (Playwright)
+    needs: e2e-shard
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: All shards passed
+        env:
+          RESULT: ${{ needs.e2e-shard.result }}
+        run: |
+          [ "$RESULT" = success ] || { echo "::error::E2E shards: $RESULT"; exit 1; }
+          echo "E2E shards: $RESULT"
+
   coverage:
     name: Coverage
-    needs: [php, static, e2e]
+    needs: [php, static, e2e-shard]
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
