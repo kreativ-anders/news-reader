@@ -93,6 +93,62 @@ test('devices are listed and renamed; removing one locks it out with a new key',
   await c.ctx.close();
 });
 
+// INFO: a tampered device could otherwise see its removal in the old vault and write its own forward first
+test('the removed device sees nothing of its removal before the new key is final', async ({ app, page, browser }) => {
+  const oldKey = await createVault(app, page);
+  const c = await paired(browser, oldKey);
+  await syncNow(page);
+  await openSettings(app);
+  const cId = await c.app.kv('deviceId');
+  const cSynced = await c.app.kv('lastSync');
+
+  let held;
+  const reached = new Promise((resolve) => { held = resolve; });
+  let release;
+  const go = new Promise((resolve) => { release = resolve; });
+  let first = true;
+  await page.route('**/api/sync**', async (route) => {
+    const body = route.request().postDataBuffer();
+    if (route.request().method() === 'PUT' && body?.subarray(0, 4).toString() === 'NRF1' && first) {
+      first = false;
+      held();
+      await go;
+    }
+    await route.continue();
+  });
+
+  await page.locator(`#devices [data-device="${cId}"] [data-device-act="remove"]`).click();
+  await page.locator('#dlgOk').click();
+  await reached;
+  // the forward is not written yet – C syncs with the old key and must not learn that it is being removed
+  await expect(async () => {
+    if (!await c.page.locator('#dlg').isVisible()) await c.page.locator('#syncPill').click({ timeout: 2_000 });
+    expect(await c.app.kv('lastSync')).toBeGreaterThan(cSynced);
+  }).toPass({ timeout: 15_000 });
+  expect(await c.app.kv('vaultKey')).toBe(oldKey);
+  const own = await c.page.evaluate((id) => new Promise((resolve, reject) => {
+    const req = indexedDB.open('news');
+    req.onerror = () => reject(req.error);
+    req.onsuccess = () => {
+      const get = req.result.transaction('records').objectStore('records').get(['device', id]);
+      get.onsuccess = () => { resolve(get.result ?? null); req.result.close(); };
+      get.onerror = () => reject(get.error);
+    };
+  }), cId);
+  expect(own?.data?.pub).toBeTruthy();
+  expect(own.data.r).toBeUndefined();
+  release();
+
+  await expect(page.locator('#toast')).toContainText('Device removed', { timeout: 15_000 });
+  await expect(rows(page)).toHaveCount(1);
+  expect(await app.kv('vaultKey')).not.toBe(oldKey);
+  await expect(async () => {
+    if (!await c.page.locator('#dlg').isVisible()) await c.page.locator('#syncPill').click({ timeout: 2_000 });
+    await expect(c.page.locator('#dlgTitle')).toHaveText('This device was removed', { timeout: 2_000 });
+  }).toPass({ timeout: 15_000 });
+  await c.ctx.close();
+});
+
 test('changing the key keeps devices in sync and invalidates old pairing links', async ({ app, page, browser }) => {
   const oldKey = await createVault(app, page);
   await app.follow(`${FX()}/feeds/atom.xml`);
