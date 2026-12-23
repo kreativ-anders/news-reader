@@ -12,8 +12,9 @@ import '../core/records.dart';
 import '../i18n.dart';
 import '../main.dart' show version;
 
-// INFO: views in the PWA's order – Inbox, Later, Done, Feeds, Settings (nav and keys 1–5 there)
+// INFO: the PWA's layout – bottom bar Sources, Inbox, Later, Done, Feeds; Settings sits in the top bar
 const views = ['inbox', 'later', 'done', 'feeds', 'settings'];
+const postViews = ['inbox', 'later', 'done'];
 const langNames = {'en': 'English', 'de': 'Deutsch', 'fr': 'Français', 'it': 'Italiano', 'es': 'Español'};
 
 // INFO: = ERRC in app/js/app.js – server error codes → errc.* texts
@@ -47,8 +48,11 @@ class Home extends StatefulWidget {
 }
 
 class _HomeState extends State<Home> with WidgetsBindingObserver {
-  int index = 0;
+  String view = 'inbox';
+  // INFO: '' = all feeds, 'g:name' = a folder, else a feed id – like S.filter in the PWA
+  String filter = '';
   bool refreshing = false;
+  final _scaffold = GlobalKey<ScaffoldState>();
 
   Reader get r => widget.reader;
   I18n get i => widget.i18n;
@@ -112,48 +116,261 @@ class _HomeState extends State<Home> with WidgetsBindingObserver {
     _toast(i.t('toast.$target'), undo: () => r.restore([p.id], before));
   }
 
+  void _go(String v, [String f = '']) => setState(() {
+        view = v;
+        filter = f;
+      });
+
+  // INFO: the drawer filters the current post view; from Feeds or Settings it filters the Inbox
+  String get drawerView => postViews.contains(view) ? view : 'inbox';
+
+  Future<void> _search() async {
+    final hit = await showDialog<Hit>(context: context, builder: (_) => SearchDialog(reader: r, i18n: i));
+    if (hit == null || !mounted) return;
+    if (hit.kind == 'view') return _go(hit.id);
+    if (hit.kind == 'filter') return _go('inbox', hit.id);
+    final v = stateView[hit.s];
+    // INFO: a post opens where it lives, or in the browser when it is under Not interested
+    if (v == null || v == 'dismissed') return _open(hit.url);
+    _go(v);
+  }
+
   @override
   Widget build(BuildContext context) {
-    final inboxCount = r.inbox().length;
-    final view = views[index];
-    final dest = [
-      (Icons.inbox_outlined, Icons.inbox, 'nav.inbox'),
-      (Icons.bookmark_outline, Icons.bookmark, 'nav.later'),
-      (Icons.check_circle_outline, Icons.check_circle, 'nav.done'),
-      (Icons.rss_feed_outlined, Icons.rss_feed, 'nav.feeds'),
-      (Icons.settings_outlined, Icons.settings, 'app.settings'),
-    ];
+    final narrow = MediaQuery.sizeOf(context).width <= 420;
+    final theme = Theme.of(context);
     return Scaffold(
+      key: _scaffold,
       appBar: AppBar(
-        title: Text(i.t(dest[index].$3)),
+        // INFO: the drawer opens from Sources in the bottom bar, like in the PWA – no menu button at the top
+        automaticallyImplyLeading: false,
+        centerTitle: false,
+        title: Semantics(
+          button: true,
+          label: i.t('app.home'),
+          child: InkWell(onTap: () => _go('inbox'), child: const ExcludeSemantics(child: Text('News'))),
+        ),
         actions: [
-          if (view == 'inbox' && r.liveFeeds.isNotEmpty)
-            IconButton(
-              tooltip: i.t('inbox.check'),
-              onPressed: refreshing ? null : () => _refresh(force: true),
-              icon: refreshing ? const SizedBox.square(dimension: 20, child: CircularProgressIndicator(strokeWidth: 2)) : const Icon(Icons.refresh),
+          IconButton(tooltip: i.t('app.search_label'), onPressed: _search, icon: const Icon(Icons.search)),
+          // INFO: = the sync pill; not paired yet, so it says "Local only" and leads to the settings
+          Tooltip(
+            message: i.t('sync.local_long'),
+            child: TextButton.icon(
+              onPressed: () => _go('settings'),
+              icon: const Icon(Icons.cloud_off_outlined),
+              label: narrow ? const SizedBox.shrink() : Text(i.t('sync.local')),
+              style: TextButton.styleFrom(foregroundColor: theme.colorScheme.onSurfaceVariant, minimumSize: const Size(48, 48)),
             ),
+          ),
+          IconButton(
+            tooltip: i.t('app.refresh'),
+            onPressed: refreshing || r.liveFeeds.isEmpty ? null : () => _refresh(force: true),
+            icon: refreshing ? const SizedBox.square(dimension: 20, child: CircularProgressIndicator(strokeWidth: 2)) : const Icon(Icons.refresh),
+          ),
+          IconButton(
+            tooltip: i.t('app.settings'),
+            isSelected: view == 'settings',
+            onPressed: () => _go('settings'),
+            icon: const Icon(Icons.settings_outlined),
+            selectedIcon: const Icon(Icons.settings),
+          ),
+          const SizedBox(width: 4),
         ],
       ),
+      drawer: SourcesDrawer(reader: r, i18n: i, view: drawerView, filter: view == drawerView ? filter : null, onPick: (f) {
+        Navigator.pop(context);
+        _go(drawerView, f);
+      }),
       body: SafeArea(
         child: switch (view) {
           'feeds' => FeedsView(reader: r, i18n: i),
           'settings' => SettingsView(reader: r, i18n: i, onLanguage: widget.onLanguage, onTheme: widget.onTheme, open: _open),
-          _ => PostList(view: view, reader: r, i18n: i, onMove: _move, onRefresh: () => _refresh(force: true), onAddFeed: () => setState(() => index = 3)),
+          _ => PostList(
+              key: ValueKey(view),
+              view: view,
+              filter: filter,
+              reader: r,
+              i18n: i,
+              onMove: _move,
+              onRefresh: () => _refresh(force: true),
+              onAddFeed: () => _go('feeds'),
+              onClearFilter: () => _go(view),
+            ),
         },
       ),
-      bottomNavigationBar: NavigationBar(
-        selectedIndex: index,
-        onDestinationSelected: (n) => setState(() => index = n),
-        destinations: [
-          for (var n = 0; n < dest.length; n++)
-            NavigationDestination(
-              icon: n == 0 && inboxCount > 0 ? Badge(label: Text('$inboxCount'), child: Icon(dest[n].$1)) : Icon(dest[n].$1),
-              selectedIcon: Icon(dest[n].$2),
-              label: i.t(dest[n].$3),
-            ),
-        ],
+      bottomNavigationBar: NavBar(
+        i18n: i,
+        view: view,
+        filtered: filter.isNotEmpty,
+        counts: {'inbox': r.inbox().length, 'later': r.itemsIn('later').length},
+        onSources: () => _scaffold.currentState?.openDrawer(),
+        onView: _go,
       ),
+    );
+  }
+}
+
+// ── Bottom bar, Sources drawer, search ────────────────────────────────────
+
+/// The PWA's bottom bar: Sources opens the drawer, the other buttons switch views. Nothing is marked in Settings.
+class NavBar extends StatelessWidget {
+  const NavBar({super.key, required this.i18n, required this.view, required this.filtered, required this.counts, required this.onSources, required this.onView});
+
+  final I18n i18n;
+  final String view;
+  final bool filtered;
+  final Map<String, int> counts;
+  final VoidCallback onSources;
+  final void Function(String) onView;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = Theme.of(context).colorScheme;
+    Widget item(IconData icon, String label, bool on, VoidCallback tap, {int count = 0}) => Expanded(
+          child: Semantics(
+            selected: on,
+            button: true,
+            child: InkWell(
+              onTap: tap,
+              child: Padding(
+                padding: const EdgeInsets.symmetric(vertical: 8),
+                child: Column(mainAxisSize: MainAxisSize.min, children: [
+                  Badge(isLabelVisible: count > 0, label: Text('$count'), child: Icon(icon, color: on ? c.primary : c.onSurfaceVariant)),
+                  const SizedBox(height: 4),
+                  Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12, fontWeight: on ? FontWeight.w700 : FontWeight.w500, color: on ? c.primary : c.onSurfaceVariant)),
+                ]),
+              ),
+            ),
+          ),
+        );
+    return Material(
+      color: c.surfaceContainer,
+      child: SafeArea(
+        top: false,
+        child: Semantics(
+          label: i18n.t('app.views'),
+          container: true,
+          child: Row(children: [
+            item(Icons.menu, i18n.t('nav.sources'), false, onSources),
+            item(Icons.inbox_outlined, i18n.t('nav.inbox'), view == 'inbox' && !filtered, () => onView('inbox'), count: counts['inbox'] ?? 0),
+            item(Icons.bookmark_outline, i18n.t('nav.later'), view == 'later', () => onView('later'), count: counts['later'] ?? 0),
+            item(Icons.check, i18n.t('nav.done'), view == 'done', () => onView('done')),
+            item(Icons.rss_feed, i18n.t('nav.feeds'), view == 'feeds', () => onView('feeds')),
+          ]),
+        ),
+      ),
+    );
+  }
+}
+
+/// = the PWA's Sources drawer: All feeds, then folders with their feeds, then feeds without folder – counts per view.
+class SourcesDrawer extends StatelessWidget {
+  const SourcesDrawer({super.key, required this.reader, required this.i18n, required this.view, required this.filter, required this.onPick});
+
+  final Reader reader;
+  final I18n i18n;
+  final String view;
+  /// the active filter of this view, null when another view is shown
+  final String? filter;
+  final void Function(String) onPick;
+
+  @override
+  Widget build(BuildContext context) {
+    final r = reader, n = r.perFeed(view), text = Theme.of(context).textTheme;
+    final total = r.postsIn(view).length;
+    Widget row(String f, IconData icon, String label, int count, {double indent = 0}) => ListTile(
+          contentPadding: EdgeInsets.only(left: 16 + indent, right: 16),
+          leading: Icon(icon),
+          title: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis),
+          trailing: count > 0 ? Text('$count') : null,
+          selected: filter == f,
+          textColor: count > 0 ? null : Theme.of(context).colorScheme.onSurfaceVariant,
+          onTap: () => onPick(f),
+        );
+    final loose = r.liveFeeds.where((f) => f.str('g').isEmpty);
+    return Drawer(
+      child: SafeArea(
+        child: ListView(children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 16, 8, 8),
+            child: Row(children: [
+              Expanded(
+                child: Semantics(
+                  header: true,
+                  child: Text.rich(TextSpan(text: '${i18n.t('nav.sources')} ', style: text.titleLarge, children: [
+                    TextSpan(text: i18n.t('nav.$view'), style: text.bodyMedium),
+                  ])),
+                ),
+              ),
+              IconButton(tooltip: i18n.t('nav.close'), icon: const Icon(Icons.close), onPressed: () => Navigator.pop(context)),
+            ]),
+          ),
+          row('', Icons.all_inbox_outlined, i18n.t('inbox.all_feeds'), total),
+          for (final g in r.folders) ...[
+            row('g:$g', Icons.folder_outlined, g, r.liveFeeds.where((f) => f.str('g') == g).fold(0, (sum, f) => sum + (n[f.id] ?? 0))),
+            for (final f in r.liveFeeds.where((f) => f.str('g') == g)) row(f.id, Icons.rss_feed, r.feedTitle(f.id), n[f.id] ?? 0, indent: 24),
+          ],
+          for (final f in loose) row(f.id, Icons.rss_feed, r.feedTitle(f.id), n[f.id] ?? 0),
+        ]),
+      ),
+    );
+  }
+}
+
+/// = the PWA's "Search and go to" palette: views, folders, feeds and posts.
+class SearchDialog extends StatefulWidget {
+  const SearchDialog({super.key, required this.reader, required this.i18n});
+
+  final Reader reader;
+  final I18n i18n;
+
+  @override
+  State<SearchDialog> createState() => _SearchDialogState();
+}
+
+class _SearchDialogState extends State<SearchDialog> {
+  late List<Hit> hits = widget.reader.search('', widget.i18n.t);
+  String q = '';
+
+  @override
+  Widget build(BuildContext context) {
+    final i = widget.i18n;
+    IconData icon(Hit h) => switch (h.kind) {
+          'view' => const {'inbox': Icons.inbox_outlined, 'later': Icons.bookmark_outline, 'done': Icons.check, 'feeds': Icons.rss_feed}[h.id] ?? Icons.settings_outlined,
+          'filter' => h.id.startsWith('g:') ? Icons.folder_outlined : Icons.rss_feed,
+          _ => Icons.article_outlined,
+        };
+    return Dialog(
+      alignment: Alignment.topCenter,
+      insetPadding: const EdgeInsets.fromLTRB(12, 48, 12, 24),
+      child: Column(mainAxisSize: MainAxisSize.min, children: [
+        Padding(
+          padding: const EdgeInsets.all(12),
+          child: TextField(
+            autofocus: true,
+            textInputAction: TextInputAction.go,
+            decoration: InputDecoration(prefixIcon: const Icon(Icons.search), hintText: i.t('pal.placeholder'), labelText: i.t('app.search_label')),
+            onChanged: (v) => setState(() {
+              q = v;
+              hits = widget.reader.search(v, i.t);
+            }),
+            onSubmitted: (_) => Navigator.pop(context, hits.isEmpty ? null : hits.first),
+          ),
+        ),
+        if (q.trim().isNotEmpty)
+          Semantics(liveRegion: true, child: Text(hits.isEmpty ? i.t('pal.empty') : i.t('pal.count', {'n': hits.length}), style: Theme.of(context).textTheme.labelMedium)),
+        Flexible(
+          child: ListView(shrinkWrap: true, children: [
+            for (final h in hits)
+              ListTile(
+                leading: Icon(icon(h)),
+                title: Text(h.label, maxLines: 2, overflow: TextOverflow.ellipsis),
+                subtitle: h.sub.isEmpty ? null : Text(h.sub, maxLines: 1, overflow: TextOverflow.ellipsis),
+                onTap: () => Navigator.pop(context, h),
+              ),
+          ]),
+        ),
+      ]),
     );
   }
 }
@@ -169,9 +386,20 @@ const actions = {
 };
 
 class PostList extends StatefulWidget {
-  const PostList({super.key, required this.view, required this.reader, required this.i18n, required this.onMove, required this.onRefresh, required this.onAddFeed});
+  const PostList({
+    super.key,
+    required this.view,
+    this.filter = '',
+    required this.reader,
+    required this.i18n,
+    required this.onMove,
+    required this.onRefresh,
+    required this.onAddFeed,
+    required this.onClearFilter,
+  });
 
-  final String view;
+  final String view, filter;
+  final VoidCallback onClearFilter;
   final Reader reader;
   final I18n i18n;
   final Future<void> Function(Post, String) onMove;
@@ -189,8 +417,22 @@ class _PostListState extends State<PostList> {
   Widget build(BuildContext context) {
     final i = widget.i18n, r = widget.reader;
     final view = widget.view == 'done' && showDismissed ? 'dismissed' : widget.view;
-    final posts = view == 'inbox' ? r.inbox() : r.itemsIn(view);
+    final posts = r.postsIn(view, widget.filter);
     final header = <Widget>[
+      // INFO: = the crumb in the PWA's heading – which source the list is filtered to, and the way back to all
+      if (widget.filter.isNotEmpty)
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+          child: Align(
+            alignment: Alignment.centerLeft,
+            child: InputChip(
+              avatar: Icon(widget.filter.startsWith('g:') ? Icons.folder_outlined : Icons.rss_feed, size: 18),
+              label: Text(r.filterName(widget.filter)),
+              onDeleted: widget.onClearFilter,
+              deleteButtonTooltipMessage: i.t('inbox.all_feeds'),
+            ),
+          ),
+        ),
       if (view == 'inbox' && posts.isNotEmpty) _Intro(i.t('inbox.count', {'n': posts.length})),
       if (view == 'later') _Intro(i.t('views.later.text')),
       if (view == 'done' || view == 'dismissed')

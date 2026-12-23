@@ -13,6 +13,26 @@ Feature: The native app (iOS and Android) follows the same rules as the web app
     Then the Inbox says my front page is empty
     And "Add your first feed" opens Feeds
 
+  Scenario: The app has the web app's layout
+    When I open the app
+    Then the top bar shows "News", Search, the sync status, Refresh and Settings, like the web app
+    And the bottom bar shows Sources, Inbox, Later, Done and Feeds in this order, Inbox and Later with their counts
+    And up to 420 points wide the sync status is an icon with its text as tooltip, like on a narrow browser window
+    And Settings opens from the top bar, and no button of the bottom bar is marked there
+
+  Scenario: Sources filter a view by folder or feed, like the drawer on the web
+    When I choose Sources
+    Then a drawer lists All feeds, the folders with their feeds, then the feeds without folder, each with its count in the current view
+    And outside Inbox, Later and Done it filters the Inbox
+    When I pick a folder or feed
+    Then the list shows only its posts, a chip names the filter, and removing the chip shows all feeds again
+
+  Scenario: Search goes to views, folders, feeds and posts, like the web's palette
+    When I choose Search and type
+    Then views, folders, feeds and posts appear whose words all match, regardless of case and accents
+    And posts whose title matches come first, then newest first, at most 40, each naming its feed and where it lives
+    And picking a view or a post opens that view, a folder or feed filters the Inbox, and a post under Not interested opens in the browser
+
   Scenario: Following a website fills the Inbox like on the web
     When I follow "example.com/feed" in Feeds
     Then the app asks the Collector of my server, never the source directly
@@ -74,4 +94,4 @@ Feature: The native app (iOS and Android) follows the same rules as the web app
   Scenario: The app speaks the web app's texts
     Then every text comes from app/i18n/*.json, copied to flutter/assets/i18n/ by tool/copy_i18n.dart
     And plurals and placeholders follow app/js/i18n.js
-    And views appear in the web app's order: Inbox, Later, Done, Feeds, Settings
+    And views appear in the web app's order: Sources, Inbox, Later, Done, Feeds, with Settings in the top bar
