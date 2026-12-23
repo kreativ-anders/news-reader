@@ -11,6 +11,7 @@ import '../core/reader.dart';
 import '../core/records.dart';
 import '../i18n.dart';
 import '../main.dart' show version;
+import 'mark.dart';
 
 // INFO: the PWA's layout – bottom bar Sources, Inbox, Later, Done, Feeds; Settings sits in the top bar
 const views = ['inbox', 'later', 'done', 'feeds', 'settings'];
@@ -148,7 +149,17 @@ class _HomeState extends State<Home> with WidgetsBindingObserver {
         title: Semantics(
           button: true,
           label: i.t('app.home'),
-          child: InkWell(onTap: () => _go('inbox'), child: const ExcludeSemantics(child: Text('News'))),
+          child: InkWell(
+            onTap: () => _go('inbox'),
+            borderRadius: BorderRadius.circular(8),
+            child: ExcludeSemantics(
+              child: Row(mainAxisSize: MainAxisSize.min, children: [
+                NewsMark(ink: theme.colorScheme.onSurface),
+                const SizedBox(width: 10),
+                const Text('News'),
+              ]),
+            ),
+          ),
         ),
         actions: [
           IconButton(tooltip: i.t('app.search_label'), onPressed: _search, icon: const Icon(Icons.search)),

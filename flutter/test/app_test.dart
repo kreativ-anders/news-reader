@@ -6,6 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:news_reader/i18n.dart';
 import 'package:news_reader/main.dart';
 import 'package:news_reader/ui/home.dart' show NavBar, pickOpml;
+import 'package:news_reader/ui/mark.dart';
 
 import 'support/fake.dart';
 
@@ -104,6 +105,10 @@ void main() {
     final labels = tester.widgetList<Text>(find.descendant(of: bar, matching: find.byType(Text))).map((t) => t.data).toList();
     expect(labels, ['Sources', 'Inbox', 'Later', 'Done', 'Feeds']);
     expect(find.byType(DrawerButton), findsNothing, reason: 'Sources opens the drawer, not a menu button');
+    // INFO: the web app's logo next to "News" – its headline bar takes the text colour of the appearance
+    final mark = tester.widget<NewsMark>(find.byType(NewsMark));
+    expect(mark.ink, Theme.of(tester.element(find.byType(NewsMark))).colorScheme.onSurface);
+    expect(find.bySemanticsLabel('News – Inbox'), findsOneWidget);
     for (final tip in ['Search and go to', 'Not paired – everything stays on this device', 'Refresh feeds (r)', 'Settings']) {
       expect(find.byTooltip(tip), findsOneWidget, reason: tip);
     }

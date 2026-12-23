@@ -1,4 +1,4 @@
-# Source: flutter/lib/main.dart, flutter/lib/ui/home.dart, flutter/lib/core/reader.dart, flutter/lib/core/records.dart, flutter/lib/core/store.dart, flutter/lib/core/collector.dart, flutter/lib/core/feed_id.dart, flutter/lib/core/opml.dart, flutter/lib/core/sync.dart, flutter/lib/core/sync_rules.dart, flutter/lib/core/vault.dart, flutter/lib/i18n.dart
+# Source: flutter/lib/main.dart, flutter/lib/ui/home.dart, flutter/lib/ui/mark.dart, flutter/lib/core/reader.dart, flutter/lib/core/records.dart, flutter/lib/core/store.dart, flutter/lib/core/collector.dart, flutter/lib/core/feed_id.dart, flutter/lib/core/opml.dart, flutter/lib/core/sync.dart, flutter/lib/core/sync_rules.dart, flutter/lib/core/vault.dart, flutter/lib/i18n.dart
 # Implementation: flutter/lib/core/reader.dart
 @native @flow
 Feature: The native app (iOS and Android) follows the same rules as the web app
@@ -15,7 +15,8 @@ Feature: The native app (iOS and Android) follows the same rules as the web app
 
   Scenario: The app has the web app's layout
     When I open the app
-    Then the top bar shows "News", Search, the sync status, Refresh and Settings, like the web app
+    Then the top bar shows the web app's logo and "News", Search, the sync status, Refresh and Settings, like the web app
+    And the logo's headline bar is black in light and white in dark appearance, and the home screen icon is the web app's icon
     And the bottom bar shows Sources, Inbox, Later, Done and Feeds in this order, Inbox and Later with their counts
     And up to 420 points wide the sync status is an icon with its text as tooltip, like on a narrow browser window
     And Settings opens from the top bar, and no button of the bottom bar is marked there
