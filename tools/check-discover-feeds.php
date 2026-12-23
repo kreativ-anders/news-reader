@@ -5,6 +5,7 @@
 //       A feed fails when the Collector cannot read it, finds no posts, or its newest post is older than --max-days.
 //       The list holds 75 feeds, more than the Collector's 60 fetches per 10 minutes: on HTTP 429 the check waits
 //       for Retry-After and asks again, so a full run can take about ten minutes.
+//       Ads that end within 30 days are named first, so there is time to ask about an extension.
 declare(strict_types=1);
 
 if (PHP_SAPI !== 'cli') {
@@ -19,6 +20,13 @@ $list = json_decode((string)file_get_contents(dirname(__DIR__) . '/tools/discove
 if (!is_array($list)) {
     fwrite(STDERR, "✗ tools/discover-feeds.json is not valid JSON\n");
     exit(1);
+}
+
+$soon = (new DateTimeImmutable('today +30 days'))->format('Y-m-d');
+foreach ($list['feeds'] as $lang => $feeds) {
+    foreach ($feeds as $f) {
+        if (!empty($f['sponsored']) && (string)($f['until'] ?? '') <= $soon) printf("⏳ %s ad %s ends on %s\n", $lang, $f['name'], $f['until'] ?? '?');
+    }
 }
 
 $failed = 0;

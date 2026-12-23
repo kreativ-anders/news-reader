@@ -348,9 +348,10 @@
     "bm_copied": "Kopiert. Leg ein neues Lesezeichen an und füg das als Adresse (URL) ein.",
     "bm_copy_failed": "Dein Browser lässt das Kopieren hier nicht zu. Zieh den Button stattdessen in die Leiste.",
     "bm_phone": "Am Handy installierst du zuerst News. Auf Android steht News dann im Teilen-Menü jeder Seite. Auf dem iPhone kopierst du die Adresse und fügst sie in News unter Feeds ein.",
-    "miss_title": "Dir fehlt ein Feed?",
-    "miss_text": "Schreib uns, welche Seite hierher gehört, gern auch deine eigene. Passt sie, nehmen wir sie auf.",
-    "miss_button": "Feed vorschlagen",
-    "miss_subject": "Feed-Vorschlag für News Reader"
+    "ad_title": "Deine Seite auf dieser Liste?",
+    "ad_text": "Ein Platz für deinen eigenen Feed ist eine bezahlte Anzeige. Sie ist als „Anzeige“ markiert, steht zuletzt in ihrem Thema – eine pro Thema – und läuft so lange, wie du buchst. Dein Feed sollte regelmäßig neue Beiträge haben. Schreib uns deine Seite, die Dauer und deinen Preis.",
+    "ad_button": "Anzeige anfragen",
+    "ad_subject": "Anzeige auf News Reader",
+    "ad_body": "Website:\nFeed-Adresse:\nListe (Sprache/Land):\nThema (Nachrichten, Politik, Sport, Tech, YouTube):\nGewünschter Start:\nDauer:\nDein Preisvorschlag (EUR):\nOder statt Geld – ein Link auf news-reader.app von (URL):\n"
   }
 }

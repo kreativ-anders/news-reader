@@ -348,9 +348,10 @@
     "bm_copied": "Copied. Add a new bookmark and paste this as its address (URL).",
     "bm_copy_failed": "Your browser doesn’t allow copying here. Drag the button to the bar instead.",
     "bm_phone": "On your phone, install News first. On Android, News then shows up in every site’s Share menu. On iPhone, copy the site’s address and paste it into News under Feeds.",
-    "miss_title": "Missing a feed?",
-    "miss_text": "Tell us which site belongs here, your own included. If it fits, we add it.",
-    "miss_button": "Suggest a feed",
-    "miss_subject": "Feed suggestion for News Reader"
+    "ad_title": "Your site on this list?",
+    "ad_text": "A place for your own feed is a paid ad. It is marked “Ad”, stands last in its topic – one per topic – and runs for the time you book. Your feed needs to post regularly. Tell us your site, how long and your price.",
+    "ad_button": "Ask about an ad",
+    "ad_subject": "Ad on News Reader",
+    "ad_body": "Website:\nFeed address:\nList (language/country):\nTopic (News, Politics, Sport, Tech, YouTube):\nPreferred start:\nDuration:\nYour price proposal (EUR):\nOr instead of money – a link to news-reader.app from (URL):\n"
   }
 }

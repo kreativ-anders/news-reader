@@ -1,4 +1,4 @@
-// "Discover feeds" (feeds.html): curated list per language, Add into the app, bookmark, suggestion by e-mail, links to the page.
+// "Discover feeds" (feeds.html): curated list per language, Add into the app, bookmark, paid ad request by e-mail, links to the page.
 // Gherkin: gherkin/discover.feature
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -16,7 +16,7 @@ test('each language lists the sources of its country by topic, English the globa
   await expect(page.locator('main')).not.toContainText(LIST.feeds.en[0].name);
   await expect(page.locator('.checked time')).toHaveAttribute('datetime', LIST.checked);
   await expect(page.locator('.checked')).toContainText('als „Anzeige“ markiert');
-  await expect(page.locator('#suggest + p')).toContainText('deine eigene');
+  await expect(page.locator('#ad + p')).toContainText('bezahlte Anzeige');
   await expect(page.locator('main')).toContainText('im Menü deines Browsers ein');
   await page.goto(API() + '/feeds.html');
   await expect(page.locator('main')).toContainText('from around the world');
@@ -56,13 +56,18 @@ test('the bookmark points at this server, does nothing on click and can be copie
   expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(await bm.getAttribute('href'));
 });
 
-test('Suggest a feed opens an e-mail in the page language; the address is not in the source', async ({ page, request }) => {
+test('Ask about an ad opens a prefilled e-mail in the page language; the address is not in the source', async ({ page, request }) => {
   const source = await (await request.get(API() + '/fr/feeds.html')).text();
   expect(source).not.toContain('news-reader@kreativ-anders.de');
   expect(source).toMatch(/<a [^>]*href="\.\/imprint\.html"[^>]*data-mail="news-reader"/);
   await page.goto(API() + '/fr/feeds.html');
-  await expect(page.getByRole('link', { name: 'Proposer un flux' }))
-    .toHaveAttribute('href', 'mailto:news-reader@kreativ-anders.de?subject=' + encodeURIComponent('Proposition de flux pour News Reader'));
+  const href = await page.getByRole('link', { name: 'Demander une annonce' }).getAttribute('href');
+  const mail = new URL(href);
+  expect(mail.protocol + mail.pathname).toBe('mailto:news-reader@kreativ-anders.de');
+  expect(mail.searchParams.get('subject')).toBe('Annonce sur News Reader');
+  const body = mail.searchParams.get('body');
+  for (const field of ['Site web :', 'Adresse du flux :', 'Durée :', 'Votre proposition de prix (EUR) :', 'news-reader.app']) expect(body).toContain(field);
+  expect(body).toContain('\r\n');
 });
 
 test('start page and app lead to the list', async ({ page }) => {

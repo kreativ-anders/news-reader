@@ -12,15 +12,16 @@ const all = () => Object.entries(LIST.feeds).flatMap(([lang, feeds]) => feeds.ma
 const addLinks = (html) => [...html.matchAll(/<a [^>]*href="([^"]*\?add=([^"]*))"[^>]*data-add="[^"]*"/g)].map((m) => [m[1], decodeURIComponent(m[2])]);
 
 // INFO: renders a list through tools/discover-render.php with the German texts, as the build does
-const render = (list) => {
+const render = (list, today = '2026-12-06') => {
   const php = `require 'tools/discover-render.php';
     $d = array_replace_recursive(json_decode(file_get_contents('i18n/en.json'), true), json_decode(file_get_contents('i18n/de.json'), true));
     $t = function (string $k) use ($d) { foreach (explode('.', $k) as $p) $d = $d[$p] ?? null; return $d; };
-    try { echo set_discover("<!-- i18n:discover -->\n<!-- /i18n:discover -->", json_decode($argv[1], true), 'de', $t); }
+    try { echo set_discover("<!-- i18n:discover -->\n<!-- /i18n:discover -->", json_decode($argv[1], true), 'de', $t, new DateTimeImmutable($argv[2])); }
     catch (RuntimeException $e) { fwrite(STDERR, $e->getMessage()); exit(1); }`;
-  return spawnSync('php', ['-r', php, JSON.stringify(list)], { cwd: ROOT, encoding: 'utf8' });
+  return spawnSync('php', ['-r', php, JSON.stringify(list), today], { cwd: ROOT, encoding: 'utf8' });
 };
-const tech = (name, sponsored) => ({ cat: 'tech', name, site: 'example.org', url: `https://example.org/${encodeURIComponent(name)}`, ...(sponsored && { sponsored }) });
+const tech = (name, until) => ({ cat: 'tech', name, site: 'example.org', url: `https://example.org/${encodeURIComponent(name)}`, ...(until && { sponsored: true, until }) });
+const names = (out) => [...out.stdout.matchAll(/<span class="fl-name">([^<]+)</g)].map((m) => m[1]);
 
 runFeature('gherkin/executable/discover_list.feature', (s) => {
   s.step('the curated feed list', (w) => { w.list = LIST; });
@@ -48,8 +49,8 @@ runFeature('gherkin/executable/discover_list.feature', (s) => {
     assert.equal(d.toISOString().slice(0, 10), LIST.checked);
     assert.ok(d <= new Date());
   });
-  s.step('{string} has {int} feeds in every topic', (w, lang, n) => {
-    const feeds = LIST.feeds[lang] || [];
+  s.step('{string} has {int} free feeds in every topic', (w, lang, n) => {
+    const feeds = (LIST.feeds[lang] || []).filter((f) => !f.sponsored);
     for (const cat of LIST.categories) assert.equal(feeds.filter((f) => f.cat === cat).length, n, `${lang}: ${cat}`);
   });
 
@@ -59,17 +60,34 @@ runFeature('gherkin/executable/discover_list.feature', (s) => {
       for (const cat of LIST.categories) assert.ok(feeds.filter((f) => f.cat === cat && f.sponsored).length <= 1, `${lang}/${cat}`);
     }
   });
-  s.step('a German list with a paid tech feed first and two free ones', (w) => {
-    w.list = { checked: '2026-12-06', categories: ['tech'], feeds: { de: [tech('Paid Tech', true), tech('Free One'), tech('Free Two')] } };
+  s.step('every sponsored feed has an {string} day that is today or later', (w, key) => {
+    const today = new Date().toISOString().slice(0, 10);
+    for (const f of all().filter((x) => x.sponsored)) {
+      assert.match(String(f[key]), /^\d{4}-\d{2}-\d{2}$/, `${f.lang}: ${f.name} needs "${key}"`);
+      assert.ok(f[key] >= today, `${f.lang}: the ad ${f.name} ended on ${f[key]} – remove it and run php tools/build-i18n.php`);
+    }
   });
-  s.step('a German list with two paid tech feeds', (w) => {
-    w.list = { checked: '2026-12-06', categories: ['tech'], feeds: { de: [tech('Paid A', true), tech('Paid B', true)] } };
+  const list = (...feeds) => ({ checked: '2026-12-06', categories: ['tech'], feeds: { de: feeds } });
+  s.step('a German list with a paid tech feed first and two free ones', (w) => { w.list = list(tech('Paid Tech', '2027-12-31'), tech('Free One'), tech('Free Two')); });
+  s.step('a German list with two paid tech feeds', (w) => { w.list = list(tech('Paid A', '2027-12-31'), tech('Paid B', '2027-12-31')); });
+  s.step('a German list with a paid tech feed until {string}', (w, until) => { w.list = list(tech('Paid Tech', until), tech('Free One'), tech('Free Two')); });
+  s.step('a German list with a paid tech feed until {string} and another until {string}', (w, a, b) => {
+    w.list = list(tech('Paid Old', a), tech('Paid New', b), tech('Free One'), tech('Free Two'));
   });
   s.step('the list is rendered', (w) => { w.out = render(w.list); });
+  s.step('the list is rendered on {string}', (w, day) => { w.out = render(w.list, day); });
   s.step('the paid feed is the last tech entry', (w) => {
     assert.equal(w.out.status, 0, w.out.stderr);
-    const names = [...w.out.stdout.matchAll(/<span class="fl-name">([^<]+)</g)].map((m) => m[1]);
-    assert.deepEqual(names, ['Free One', 'Free Two', 'Paid Tech']);
+    assert.deepEqual(names(w.out), ['Free One', 'Free Two', 'Paid Tech']);
+  });
+  s.step('only the free tech feeds are listed', (w) => {
+    assert.equal(w.out.status, 0, w.out.stderr);
+    assert.deepEqual(names(w.out), ['Free One', 'Free Two']);
+    assert.doesNotMatch(w.out.stdout, /class="fl-ad"/);
+  });
+  s.step('only the second paid feed is listed as an ad', (w) => {
+    assert.equal(w.out.status, 0, w.out.stderr);
+    assert.deepEqual(names(w.out), ['Free One', 'Free Two', 'Paid New']);
   });
   s.step('it shows the label {string}', (w, label) => {
     assert.match(w.out.stdout, new RegExp(`Paid Tech</span><span class="fl-ad">${label}</span>`));

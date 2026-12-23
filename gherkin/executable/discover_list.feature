@@ -24,9 +24,9 @@ Feature: The curated feed list follows a few simple rules
       Given the curated feed list
       Then its check date is a valid day up to today
 
-    Scenario Outline: Every language has three sources per topic
+    Scenario Outline: Every language has three sources per topic, ads come on top
       Given the curated feed list
-      Then "<lang>" has 3 feeds in every topic
+      Then "<lang>" has 3 free feeds in every topic
 
       Examples:
         | lang |
@@ -39,6 +39,10 @@ Feature: The curated feed list follows a few simple rules
     Scenario: At most one paid entry per topic
       Given the curated feed list
       Then "sponsored" is true or missing, and no language has two sponsored feeds in one topic
+
+    Scenario: Every paid entry has a booked end that is not over
+      Given the curated feed list
+      Then every sponsored feed has an "until" day that is today or later
 
   Rule: Paid entries are marked and never on top
 
@@ -53,6 +57,28 @@ Feature: The curated feed list follows a few simple rules
       Given a German list with two paid tech feeds
       When the list is rendered
       Then the build stops with "more than one sponsored feed"
+
+  Rule: A paid entry runs for its booked time
+
+    Scenario: The ad shows up to and including its last day
+      Given a German list with a paid tech feed until "2027-03-31"
+      When the list is rendered on "2027-03-31"
+      Then the paid feed is the last tech entry
+
+    Scenario: From the next day the build leaves the ad out
+      Given a German list with a paid tech feed until "2027-03-31"
+      When the list is rendered on "2027-04-01"
+      Then only the free tech feeds are listed
+
+    Scenario: An expired ad leaves room for the next one in its topic
+      Given a German list with a paid tech feed until "2027-03-31" and another until "2027-09-30"
+      When the list is rendered on "2027-04-01"
+      Then only the second paid feed is listed as an ad
+
+    Scenario: A paid entry without a valid end stops the build
+      Given a German list with a paid tech feed until "2027-02-30"
+      When the list is rendered
+      Then the build stops with "needs .until. as YYYY-MM-DD"
 
   Rule: Each page offers exactly its list
 

@@ -70,9 +70,11 @@ if (bm) {
   });
 }
 
-// INFO: the suggestion address is joined only here, so it does not sit readable in the page source; without JS the link leads to the imprint
+// INFO: the contact address is joined only here, so it does not sit readable in the page source; without JS the link leads to the imprint.
+//       The body is a form to fill in; mailto wants CRLF line breaks (RFC 6068), some mail programs drop a lone LF.
 document.querySelectorAll('a[data-mail]').forEach((a) => {
-  a.href = `mailto:${a.dataset.mail}@${a.dataset.mailHost}?subject=${encodeURIComponent(a.dataset.subject || '')}`;
+  const body = a.dataset.body ? `&body=${encodeURIComponent(a.dataset.body.replace(/\r?\n/g, '\r\n'))}` : '';
+  a.href = `mailto:${a.dataset.mail}@${a.dataset.mailHost}?subject=${encodeURIComponent(a.dataset.subject || '')}${body}`;
 });
 if (motion) {
   motion.addEventListener('click', () => {
