@@ -9,3 +9,8 @@
 /playwright-report/
 .DS_Store
 /var/coverage/
+
+# Local secrets
+.env
+.env.*
+!.env.example
